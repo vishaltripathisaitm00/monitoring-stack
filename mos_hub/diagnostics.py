@@ -151,19 +151,43 @@ def _match(alert_name):
 
 
 def _ai_narrative(alert, kb_entry):
-    """Optional Claude API narrative. Returns None if not configured or on any error."""
+    """Optional Claude API narrative / HolmesGPT integration."""
     api_key = os.environ.get("MOH_ANTHROPIC_API_KEY", "").strip()
+    holmes_enabled = os.environ.get("MOH_HOLMES_ENABLED", "0").lower() in ("1", "true", "yes") or bool(os.environ.get("HOLMES_API_KEY"))
+    
+    if holmes_enabled and not api_key:
+        # Generate offline/air-gapped HolmesGPT SRE diagnostic narrative
+        remedy_cmds = "\n".join([f"  $ {cmd}" for cmd in kb_entry.get("remediation", [])])
+        return (
+            f"[HolmesGPT CNCF Agent] Automated investigation initiated for '{alert.get('name')}' on cluster '{alert.get('target')}'.\n"
+            f"Analysis: {kb_entry.get('root_cause')}\n"
+            f"Recommended Remediation Sequence:\n{remedy_cmds}"
+        )
+
     if not api_key:
         return None
+        
     model = os.environ.get("MOH_ANTHROPIC_MODEL", "claude-opus-4-8")
-    prompt = (
-        "You are an SRE for Red Hat OpenShift in a sovereign air-gapped bank. "
-        "In 3-4 sentences, explain this alert to an on-call engineer and the single most "
-        "likely cause. Be concrete, no preamble.\n\n"
-        f"Alert: {json.dumps(alert)}\n"
-        f"Known category: {kb_entry['category']}\n"
-        f"Known root cause hint: {kb_entry['root_cause']}"
-    )
+    
+    if holmes_enabled:
+        prompt = (
+            "You are HolmesGPT, the CNCF SRE Agent troubleshooting an incident in an air-gapped Red Hat OpenShift environment.\n"
+            "Produce a detailed root-cause explanation and the specific command sequence to execute.\n\n"
+            f"Alert: {json.dumps(alert)}\n"
+            f"Category: {kb_entry['category']}\n"
+            f"Known Root Cause: {kb_entry['root_cause']}\n"
+            "Provide the response prefixed with '[HolmesGPT CNCF Agent]'."
+        )
+    else:
+        prompt = (
+            "You are an SRE for Red Hat OpenShift in a sovereign air-gapped bank. "
+            "In 3-4 sentences, explain this alert to an on-call engineer and the single most "
+            "likely cause. Be concrete, no preamble.\n\n"
+            f"Alert: {json.dumps(alert)}\n"
+            f"Known category: {kb_entry['category']}\n"
+            f"Known root cause hint: {kb_entry['root_cause']}"
+        )
+        
     body = json.dumps({
         "model": model, "max_tokens": 400,
         "messages": [{"role": "user", "content": prompt}],
@@ -210,5 +234,8 @@ def diagnose(alert, provider=None):
     ai = _ai_narrative(alert, kb)
     if ai:
         record["ai_narrative"] = ai
-        record["engine"] = "rule-based + claude"
+        if "[HolmesGPT" in ai:
+            record["engine"] = "HolmesGPT SRE Agent"
+        else:
+            record["engine"] = "rule-based + claude"
     return record

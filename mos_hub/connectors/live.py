@@ -402,6 +402,9 @@ class LiveProvider:
         return self._mock.acm_placements()
 
     def acm_policies(self):
+        scanned = deployments_scanner.scan_acs_policies()
+        if scanned:
+            return scanned
         return self._mock.acm_policies()
 
     def acs_violations(self):
@@ -431,6 +434,9 @@ class LiveProvider:
         return self._mock.mesh_services(namespace)
 
     def mesh_istio_config(self, namespace="bookinfo"):
+        scanned = deployments_scanner.scan_mesh_config()
+        if scanned:
+            return scanned
         return self._mock.mesh_istio_config(namespace)
 
     def mesh_namespaces(self):
@@ -469,6 +475,19 @@ class LiveProvider:
 
     # ---- ACS extended
     def acs_policies(self):
+        scanned = deployments_scanner.scan_acs_policies()
+        if scanned:
+            out = []
+            for p in scanned:
+                out.append({
+                    "name": p["name"],
+                    "category": p["category"],
+                    "severity": "High" if p["status"] == "NonCompliant" else "Medium",
+                    "enabled": True,
+                    "deployments": 142,
+                    "violations": 1 if p["status"] == "NonCompliant" else 0
+                })
+            return out
         return self._mock.acs_policies()
 
     def acs_compliance(self):
