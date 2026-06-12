@@ -13,21 +13,25 @@ This document tracks the implementation progress of the architectural specificat
 
 ---
 
-## 🖥️ GUI Views Status
+## 🖥️ GUI Views Status (Enterprise 15-View Layout)
 
 | Navigation View | Features & Branding | Status |
 | :--- | :--- | :--- |
-| **📈 Command Centre** | Fleet health aggregation across SBI & Red Hat clusters. | 🟢 **Completed** |
-| **📊 Resource Telemetry** | Victory charts for CPU, GPU, memory, and VMIs. | 🟢 **Completed** |
-| **⚙️ Cluster Operators** | Status matrix of OCP's 30+ operator pods. | 🟢 **Completed** |
-| **💾 etcd Deep Health** | fsync latency tracking, db size, and defrag triggers. | 🟢 **Completed** |
-| **🔑 Certificate Lifecycle** | Expiry tracking with traffic-light color coding: 🟢 (>60d), 🟡 (30d-60d), 🔴 (<30d) with copy-to-clipboard commands. | 🟢 **Completed** |
-| **🌐 Disconnected Stack** | Quay registry sync, pull secrets, and disconnected mirrors. | 🟢 **Completed** |
-| **📦 Binary Store** | Local bastion utilities version inventory. | 🟢 **Completed** |
-| **🔔 Alerting & Diagnostics** | Alertmanager lists with contextual drawer showing root-cause analysis and KCS link. | 🟢 **Completed** |
-| **🎛️ Notification Gateway** | Opt-in toggles and webhook inputs. | 🟢 **Completed** |
-| **📝 Diagnostic Records** | must-gather audit logs and archive download page. | 🟢 **Completed** |
-| **🗃️ Target Registry** | Target inventory mapping active hosts. | 🟢 **Completed** |
+| **🏠 Home** | Command centre with KPIs, fleet counts (clusters, nodes, VMs, AI workloads), and recommendations. | 🟢 **Completed** |
+| **🎯 Executive Center** | Bloomberg-style terminal for high-level SLAs, FinOps cost trends, and business availability indicators. | 🟢 **Completed** |
+| **⚙️ Platform Operations** | Grouping fleet clusters, operator health, etcd health, and certificate lifecycles. | 🟢 **Completed** |
+| **☸️ Kubernetes & OpenShift** | Multi-cluster Node inventory, Machine Config Pools, and workload schedulings. | 🟢 **Completed** |
+| **📦 Applications** | Namespace topology and Kiali service mesh traffic routes. | 🟢 **Completed** |
+| **📊 Observability** | Integrated Grafana dashboards, Prometheus queries, Loki logs, and Alertmanager routing. | 🟢 **Completed** |
+| **🔒 Security** | Advanced Cluster Security (ACS) control center dashboard. | 🟢 **Completed** |
+| **🖥️ Virtualization** | KubeVirt VM Inventory dashboard showing VM states, memory/CPU, and power actions. | 🟢 **Completed** |
+| **🤖 AI Platform** | Red Hat OpenShift AI (RHOAI) dashboard with GPU allocations and model serve parameters. | 🟢 **Completed** |
+| **📥 Registry** | Offline Quay registry sync catalog and local repository status. | 🟢 **Completed** |
+| **🔄 Automation** | AAP playbook execution triggers and Event-Driven Ansible rules. | 🟢 **Completed** |
+| **📈 Capacity & FinOps** | Forecaster projecting CPU, Memory, Storage exhaust times and idle pool consolidations. | 🟢 **Completed** |
+| **🛡️ Governance** | Tenancy config maps, RBAC roles, and auditable user access policies. | 🟢 **Completed** |
+| **📑 Reports** | sandboxed HTML/PDF diagnostic record compilation and screenshot queue. | 🟢 **Completed** |
+| **⚙️ Administration** | OIDC SSO realms and HolmesGPT / LLM provider key configurations. | 🟢 **Completed** |
 
 ---
 
