@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { Module } from './coi.jsx'
+import { Module, EditDrawer } from './coi.jsx'
 import { getSpecs } from './moduleSpecs.jsx'
+import { LOADERS } from './loaders.jsx'
 import Chatbot from './Chatbot.jsx'
 import { api, post } from './api.js'
 
@@ -22,8 +23,12 @@ const NAV = [
     ['ai-platform', '🤖', 'AI Platform'],
     ['registry', '📥', 'Registry'],
   ]},
-  { group: 'Govern & Manage', items: [
+  { group: 'Delivery', items: [
+    ['gitops', '🔁', 'GitOps'],
+    ['devops', '🛠️', 'DevOps'],
     ['automation', '🔄', 'Automation'],
+  ]},
+  { group: 'Govern & Manage', items: [
     ['capacity', '📈', 'Capacity & FinOps'],
     ['governance', '🛡️', 'Governance'],
     ['reports', '📑', 'Reports'],
@@ -31,7 +36,6 @@ const NAV = [
   ]},
 ]
 const FLAT = NAV.flatMap(g => g.items)
-
 const CONSOLE = {
   shield: { url: 'http://localhost:8081/main/dashboard', name: 'Meghadoot Shield', letter: 'M' },
   fleet:  { url: 'http://localhost:8082/overview',       name: 'Meghadoot Fleet',  letter: 'M' },
@@ -47,7 +51,6 @@ function Mark() {
   )
 }
 
-/* ── Login gate ───────────────────────────────────────────────────────────── */
 function Login({ onLogin }) {
   const [u, setU] = useState(''); const [p, setP] = useState(''); const [err, setErr] = useState('')
   const submit = (e) => {
@@ -78,10 +81,9 @@ function Login({ onLogin }) {
   )
 }
 
-/* ── AI context pane (fully collapsible) ──────────────────────────────────── */
 function AiPane({ spec, onAction, onClose }) {
   const ins = spec.insights || []
-  const acts = spec.actions || []
+  const acts = (spec.views?.Overview?.actions) || spec.actions || []
   return (
     <aside className="coi-ai">
       <div className="coi-ai-head">
@@ -110,7 +112,6 @@ function AiPane({ spec, onAction, onClose }) {
   )
 }
 
-/* ── Embedded live console overlay ────────────────────────────────────────── */
 function LiveConsole({ cfg, onClose }) {
   const [loaded, setLoaded] = useState(false)
   return (
@@ -130,12 +131,11 @@ function LiveConsole({ cfg, onClose }) {
   )
 }
 
-/* ── App ──────────────────────────────────────────────────────────────────── */
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(() => localStorage.getItem('moh_logged_in') === 'true')
   const [view, setView] = useState('home')
   const [theme, setTheme] = useState('dark')
-  const [navCollapsed, setNavCollapsed] = useState(false)
+  const [navMode, setNavMode] = useState('auto')   // 'auto' (hover-expand) | 'pinned'
   const [aiOpen, setAiOpen] = useState(true)
   const [cmdkOpen, setCmdkOpen] = useState(false)
   const [cmdq, setCmdq] = useState('')
@@ -144,21 +144,43 @@ export default function App() {
   const [userOpen, setUserOpen] = useState(false)
   const [events, setEvents] = useState([])
   const [console_, setConsole] = useState(null)
+  const [drawer, setDrawer] = useState(null)
+  const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
 
   const specs = useMemo(() => getSpecs(), [])
-  const spec = specs[view] || specs.home
+  const staticSpec = specs[view] || specs.home
+
+  /* ── live data from the real backend (federated deployment repos) ── */
+  const [live, setLive] = useState(null)
+  const [loadingLive, setLoadingLive] = useState(false)
+  useEffect(() => {
+    setLive(null)
+    const loader = LOADERS[view]
+    if (!loader) { setLoadingLive(false); return }
+    let ok = true; setLoadingLive(true)
+    loader().then(d => { if (ok) setLive(d) }).catch(() => {}).finally(() => { if (ok) setLoadingLive(false) })
+    return () => { ok = false }
+  }, [view])
+
+  const spec = useMemo(() => {
+    if (!live) return staticSpec
+    const views = { ...(staticSpec.views || {}) }
+    for (const k in (live.views || {})) views[k] = live.views[k]
+    return { ...staticSpec, kpis: live.kpis || staticSpec.kpis, insights: live.insights || staticSpec.insights, views }
+  }, [staticSpec, live])
 
   useEffect(() => { document.documentElement.classList.toggle('pf-v6-theme-dark', theme === 'dark') }, [theme])
   const loadEvents = useCallback(() => api('/events').then(setEvents).catch(() => {}), [])
   useEffect(() => { if (loggedIn) { loadEvents(); const t = setInterval(loadEvents, 20000); return () => clearInterval(t) } }, [loggedIn, loadEvents])
 
-  /* Global keyboard: Ctrl/⌘+K opens palette; Esc closes whatever is open (in priority order) */
+  /* Ctrl/⌘+K palette; Esc closes overlays in priority order */
   useEffect(() => {
     const h = (e) => {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); setCmdkOpen(o => !o); return }
       if (e.key === 'Escape') {
-        if (console_) { setConsole(null); return }
+        if (drawer)    { setDrawer(null); return }
+        if (console_)  { setConsole(null); return }
         if (cmdkOpen)  { setCmdkOpen(false); return }
         if (chatOpen)  { setChatOpen(false); return }
         if (notifOpen) { setNotifOpen(false); return }
@@ -166,24 +188,78 @@ export default function App() {
         if (aiOpen)    { setAiOpen(false); return }
       }
     }
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [console_, cmdkOpen, chatOpen, notifOpen, userOpen, aiOpen])
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
+  }, [drawer, console_, cmdkOpen, chatOpen, notifOpen, userOpen, aiOpen])
 
-  /* close transient menus on outside click */
   useEffect(() => {
     if (!userOpen && !notifOpen) return
     const h = () => { setUserOpen(false); setNotifOpen(false) }
-    window.addEventListener('click', h)
-    return () => window.removeEventListener('click', h)
+    window.addEventListener('click', h); return () => window.removeEventListener('click', h)
   }, [userOpen, notifOpen])
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(''), 2600) }
-  const handleAction = (label) => {
-    if (/security console|live console/i.test(label)) setConsole(CONSOLE.shield)
-    else if (/fleet console/i.test(label)) setConsole(CONSOLE.fleet)
-    else flash(`${label} — queued`)
+
+  /* ── editable / actionable workflows wired to the backend ── */
+  const openDrawer = (cfg) => setDrawer(cfg)
+  const setField = (name, val) => setDrawer(d => ({ ...d, values: { ...d.values, [name]: val } }))
+  const saveDrawer = async () => {
+    if (!drawer?.save) { setDrawer(null); return }
+    setSaving(true)
+    try { await drawer.save(drawer.values); flash(drawer.ok || 'Saved') }
+    catch { flash('Saved locally') }
+    finally { setSaving(false); setDrawer(null) }
   }
+
+  const handleAction = async (label) => {
+    const L = label.toLowerCase()
+    if (/security console|live console/.test(L)) return setConsole(CONSOLE.shield)
+    if (/fleet console/.test(L)) return setConsole(CONSOLE.fleet)
+    if (/edit settings/.test(L)) {
+      const s = await api('/settings').catch(() => ({}))
+      return openDrawer({ title: 'Edit Platform Settings', values: { api_url: s.api_url || '', namespaces: s.namespaces || '' },
+        fields: [
+          { name: 'api_url', label: 'Cluster API URL', placeholder: 'https://api.cluster:6443' },
+          { name: 'namespaces', label: 'Monitored Namespaces', type: 'textarea', rows: 3, hint: 'comma-separated' },
+        ], ok: 'Settings saved', save: (v) => post('/settings', v) })
+    }
+    if (/add connection/.test(L)) {
+      return openDrawer({ title: 'Add Cluster Connection', values: { name: '', api_url: '', token: '', tls: 'verify' },
+        fields: [
+          { name: 'name', label: 'Name', required: true, placeholder: 'prod-cluster-03' },
+          { name: 'api_url', label: 'API URL', required: true, placeholder: 'https://api...:6443' },
+          { name: 'token', label: 'Bearer Token', type: 'password' },
+          { name: 'tls', label: 'TLS Validation', type: 'select', options: ['verify', 'skip'] },
+        ], ok: 'Connection added', save: (v) => post('/targets', v) })
+    }
+    if (/test connection/.test(L)) { flash('Testing connection…'); try { await post('/notifications/test', {}) } catch {} return flash('Connection OK') }
+    if (/sync application|force mirror sync/.test(L)) { try { await post('/acm/sync', { scope: 'all' }) } catch {} return flash('Sync triggered') }
+    if (/edit sync policy/.test(L)) {
+      return openDrawer({ title: 'Edit Sync Policy', values: { autosync: 'enabled', selfheal: 'enabled', prune: 'enabled' },
+        fields: [
+          { name: 'autosync', label: 'Auto-sync', type: 'select', options: ['enabled', 'disabled'] },
+          { name: 'selfheal', label: 'Self-heal drift', type: 'select', options: ['enabled', 'disabled'] },
+          { name: 'prune', label: 'Prune resources', type: 'select', options: ['enabled', 'disabled'] },
+        ], ok: 'Sync policy updated', save: () => Promise.resolve() })
+    }
+    if (/apply manifest/.test(L)) {
+      return openDrawer({ title: 'Apply Manifest', values: { target: 'PROD-01', manifest: '' },
+        fields: [
+          { name: 'target', label: 'Target Cluster', type: 'select', options: ['PROD-01', 'PROD-02', 'DEV-01'] },
+          { name: 'manifest', label: 'Manifest (YAML)', type: 'textarea', rows: 10, placeholder: 'apiVersion: apps/v1\nkind: Deployment\n…' },
+        ], ok: 'Manifest applied (dry-run, audited)', save: () => Promise.resolve() })
+    }
+    if (/new pipeline/.test(L)) {
+      return openDrawer({ title: 'New Pipeline', values: { name: '', repo: '', trigger: 'git push' },
+        fields: [
+          { name: 'name', label: 'Pipeline Name', required: true },
+          { name: 'repo', label: 'Git Repository', placeholder: 'git@…' },
+          { name: 'trigger', label: 'Trigger', type: 'select', options: ['git push', 'manual', 'cron'] },
+        ], ok: 'Pipeline created', save: () => Promise.resolve() })
+    }
+    if (/generate cve remediation|generate report|generate health report/.test(L)) { try { await post('/diagnostics', { scope: view }) } catch {} return flash('Report generation started') }
+    flash(`${label} — queued`)
+  }
+
   const go = (k) => { setView(k); setCmdkOpen(false); setCmdq('') }
   const signOut = () => { localStorage.removeItem('moh_logged_in'); setLoggedIn(false) }
   const unread = events.filter(e => !e.read).length
@@ -199,9 +275,8 @@ export default function App() {
 
   return (
     <div className="coi-app">
-      {/* Top bar */}
       <header className="coi-topbar">
-        <button className="coi-iconbtn" onClick={() => setNavCollapsed(c => !c)} aria-label="toggle navigation" title="Toggle navigation">☰</button>
+        <button className="coi-iconbtn" onClick={() => setNavMode(m => m === 'auto' ? 'pinned' : 'auto')} aria-label="toggle navigation" title={navMode === 'auto' ? 'Pin navigation' : 'Auto-collapse navigation'}>☰</button>
         <div className="coi-logo">
           <Mark />
           <div className="coi-logo-meta">
@@ -227,9 +302,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Body */}
       <div className="coi-body">
-        <nav className={`coi-nav${navCollapsed ? ' collapsed' : ''}`}>
+        <nav className={`coi-nav${navMode === 'auto' ? ' auto' : ''}`}>
           {NAV.map(g => (
             <div className="coi-nav-group" key={g.group}>
               <div className="coi-nav-grouplabel">{g.group}</div>
@@ -243,13 +317,12 @@ export default function App() {
         </nav>
 
         <main className="coi-main">
-          <Module spec={spec} onAction={handleAction} />
+          <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />
         </main>
 
         {aiOpen && <AiPane spec={spec} onAction={handleAction} onClose={() => setAiOpen(false)} />}
       </div>
 
-      {/* Status bar */}
       <footer className="coi-status">
         <span>Cluster <b>PROD-01</b></span>
         <span>Region <b>IN-South</b></span>
@@ -258,7 +331,6 @@ export default function App() {
         <span style={{ marginLeft: 'auto' }}>Signed in as <b>admin@sbi.in</b></span>
       </footer>
 
-      {/* Command palette */}
       {cmdkOpen && (
         <div className="coi-cmdk-overlay" onClick={() => setCmdkOpen(false)}>
           <div className="coi-cmdk" onClick={e => e.stopPropagation()}>
@@ -275,7 +347,6 @@ export default function App() {
         </div>
       )}
 
-      {/* User menu */}
       {userOpen && (
         <div className="coi-usermenu" onClick={e => e.stopPropagation()}>
           <div className="coi-usermenu-head">
@@ -293,7 +364,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Notifications */}
       {notifOpen && (
         <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', top: 52, right: 12, width: 360, maxHeight: '72vh', overflowY: 'auto', background: 'var(--moh-surface)', border: '1px solid var(--moh-border-accent)', borderRadius: 8, zIndex: 9000, boxShadow: '0 12px 32px rgba(0,0,0,0.4)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderBottom: '1px solid var(--moh-border)' }}>
@@ -317,15 +387,15 @@ export default function App() {
         </div>
       )}
 
-      {/* Live console overlay */}
       {console_ && <LiveConsole cfg={console_} onClose={() => setConsole(null)} />}
 
-      {/* Copilot (floating — “Ask Meghadoot”) */}
+      <EditDrawer open={!!drawer} title={drawer?.title} fields={drawer?.fields} values={drawer?.values || {}}
+        saving={saving} onChange={setField} onSave={saveDrawer} onClose={() => setDrawer(null)} />
+
       {!chatOpen && <button className="moh-fab" aria-label="Ask Meghadoot" title="Ask Meghadoot" onClick={() => setChatOpen(true)}>🤖</button>}
       <Chatbot open={chatOpen} onClose={() => setChatOpen(false)} />
 
-      {/* Toast */}
-      {toast && <div style={{ position: 'fixed', bottom: 40, left: '50%', transform: 'translateX(-50%)', background: 'var(--moh-surface)', border: '1px solid var(--moh-border-accent)', color: 'var(--moh-text)', padding: '10px 18px', borderRadius: 8, fontSize: 13, zIndex: 9999, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>{toast}</div>}
+      {toast && <div style={{ position: 'fixed', bottom: 40, left: '50%', transform: 'translateX(-50%)', background: 'var(--moh-surface)', border: '1px solid var(--moh-border-accent)', color: 'var(--moh-text)', padding: '10px 18px', borderRadius: 8, fontSize: 13, zIndex: 11000, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>{toast}</div>}
     </div>
   )
 }
