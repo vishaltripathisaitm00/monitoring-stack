@@ -205,7 +205,7 @@ export function Module({ spec, onAction, live, loading }) {
       )}
       {view.custom}
 
-      <ActionBar actions={isOverview ? spec.actions : view.actions} onAction={onAction} />
+      <ActionBar actions={view.actions || (isOverview ? spec.actions : null)} onAction={onAction} />
     </div>
   )
 }
