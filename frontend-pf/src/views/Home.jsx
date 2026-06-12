@@ -37,7 +37,7 @@ export default function Home({ setView }) {
           <Kpi value="98.4%" label="Platform Health" sub="Sovereign Cluster Fleet" accent="var(--state-ok)" />
         </GridItem>
         <GridItem md={3} sm={6}>
-          <Kpi value="94 / 100" label="Security Score" sub="ACS Deep Vulnerabilities" accent="var(--sbi-teal)" />
+          <Kpi value="94 / 100" label="Security Score" sub="Platform Vulnerabilities" accent="var(--sbi-teal)" />
         </GridItem>
         <GridItem md={3} sm={6}>
           <Kpi value="91.2%" label="Compliance Score" sub="Regulatory Guidelines" accent="var(--state-warn)" />
@@ -157,7 +157,7 @@ export default function Home({ setView }) {
             </div>
             <div style={{ marginTop: 10, display: 'flex', gap: 10 }}>
               <button className="pf-v6-c-button pf-m-secondary" style={{ padding: '6px 12px', fontSize: '0.78em' }} onClick={() => setView('automation')}>
-                Trigger AAP Remediation
+                Trigger Automated Remediation
               </button>
             </div>
           </div>

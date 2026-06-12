@@ -15,7 +15,7 @@ export default function Notifications() {
   return (
     <PageSection>
       <Title headingLevel="h1" size="2xl">Notification &amp; Remediation Gateway</Title>
-      <Content component="p">Mail · SMS · WhatsApp · Chat + Ansible auto-remediation. Secrets via env only; safe dry-run until configured.</Content>
+      <Content component="p">Mail · SMS · WhatsApp · Chat + auto-remediation. Secrets via env only; safe dry-run until configured.</Content>
       <Grid hasGutter style={{ marginTop: 16 }}>
         {status && Object.entries(status.channels).map(([ch, on]) => (
           <GridItem md={3} key={ch}>
@@ -25,8 +25,8 @@ export default function Notifications() {
         ))}
         {remed && (
           <>
-            <GridItem md={3}><Card><CardTitle>AAP</CardTitle><CardBody><Label color={remed.aap ? 'green' : 'grey'}>{remed.aap ? 'Configured' : 'Dry-run'}</Label></CardBody></Card></GridItem>
-            <GridItem md={3}><Card><CardTitle>Event-Driven Ansible</CardTitle><CardBody><Label color={remed.eda ? 'green' : 'grey'}>{remed.eda ? 'Configured' : 'Dry-run'}</Label></CardBody></Card></GridItem>
+            <GridItem md={3}><Card><CardTitle>Remediation Engine</CardTitle><CardBody><Label color={remed.aap ? 'green' : 'grey'}>{remed.aap ? 'Configured' : 'Dry-run'}</Label></CardBody></Card></GridItem>
+            <GridItem md={3}><Card><CardTitle>Event-Driven Ruleset</CardTitle><CardBody><Label color={remed.eda ? 'green' : 'grey'}>{remed.eda ? 'Configured' : 'Dry-run'}</Label></CardBody></Card></GridItem>
           </>
         )}
       </Grid>
