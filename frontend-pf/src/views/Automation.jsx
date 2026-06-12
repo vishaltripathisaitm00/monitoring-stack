@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { PageSection, Title, Content, Grid, GridItem, Card, CardTitle, CardBody, Label } from '@patternfly/react-core'
+import { PageSection, Title, Content, Grid, GridItem, Card, CardTitle, CardBody, Label, Button } from '@patternfly/react-core'
 import { Table, Thead, Tr, Th, Tbody, Td } from '@patternfly/react-table'
-import { Kpi, Btn } from '../components.jsx'
+import { Kpi } from '../components.jsx'
 
 export default function Automation() {
   const [tab, setTab] = useState('jobs')
@@ -98,8 +98,8 @@ export default function Automation() {
                       <Td>{a.time}</Td>
                       <Td><Label color={a.severity === 'Critical' ? 'red' : 'orange'} isCompact>{a.severity}</Label></Td>
                       <Td style={{ textAlign: 'right' }}>
-                        <Btn sm variant="primary" style={{ marginRight: 8 }} onClick={() => approve(a.id)}>Approve</Btn>
-                        <Btn sm variant="secondary" onClick={() => approve(a.id)}>Deny</Btn>
+                        <Button variant="primary" style={{ marginRight: 8 }} onClick={() => approve(a.id)}>Approve</Button>
+                        <Button variant="secondary" onClick={() => approve(a.id)}>Deny</Button>
                       </Td>
                     </Tr>
                   ))}
