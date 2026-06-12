@@ -122,7 +122,7 @@ export const CRUD_SPECS = {
     ]),
     insights: [{ level: 'warn', text: 'Tenant "stage" reported an audit-log gap of 4h — verify the log forwarder before the next review.' }],
     tabs: [
-      { name: 'Tenants', collection: 'tenants', singular: 'Tenant',
+      { name: 'Tenants', api: 'ops/tenants', singular: 'Tenant',
         columns: [{ key: 'name', label: 'Tenant' }, { key: 'owner', label: 'Owner' }, { key: 'quotaCpu', label: 'CPU Quota' }, { key: 'quotaMem', label: 'Memory Quota' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { status: 'Healthy' },
         fields: [
@@ -132,7 +132,7 @@ export const CRUD_SPECS = {
           { name: 'quotaMem', label: 'Memory Quota', placeholder: '160/300Gi' },
           { name: 'status', label: 'Status', type: 'select', options: ['Healthy', 'Log gap', 'Suspended'] },
         ] },
-      { name: 'Access Policies', collection: 'policies', singular: 'Policy',
+      { name: 'Access Policies', api: 'ops/policies', singular: 'Policy',
         columns: [{ key: 'name', label: 'Policy' }, { key: 'effect', label: 'Effect', badge: true }, { key: 'subjects', label: 'Subjects' }, { key: 'resources', label: 'Resources' }],
         defaults: { effect: 'Allow' },
         fields: [
@@ -140,9 +140,9 @@ export const CRUD_SPECS = {
           { name: 'effect', label: 'Effect', type: 'select', options: ['Allow', 'Deny'] },
           { name: 'subjects', label: 'Subjects' }, { name: 'resources', label: 'Resources' }, { name: 'condition', label: 'Condition' },
         ] },
-      { name: 'Roles', collection: 'roles', readOnly: true,
+      { name: 'Roles', api: 'ops/roles', readOnly: true,
         columns: [{ key: 'name', label: 'Role' }, { key: 'scope', label: 'Scope' }, { key: 'permissions', label: 'Permissions' }] },
-      { name: 'Audit', collection: 'audit', readOnly: true,
+      { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],
   },
@@ -154,7 +154,7 @@ export const CRUD_SPECS = {
     kpis: () => ([{ label: 'Runbooks', value: String(cnt('runbooks')), state: 'info' }, { label: 'Pipelines', value: String(cnt('pipelines')), state: 'info' }, { label: 'Tenants Scoped', value: String(cnt('tenants')), state: 'info' }, { label: 'Audit Events', value: String(cnt('audit')), state: 'info' }]),
     insights: [{ level: 'info', text: 'Auto-remediation resolved 12 pod-restart events in the last 24h with no human action; 2 actions await CAB approval.' }],
     tabs: [
-      { name: 'Runbooks', collection: 'runbooks', singular: 'Runbook',
+      { name: 'Runbooks', api: 'ops/runbooks', singular: 'Runbook',
         columns: [{ key: 'name', label: 'Runbook' }, { key: 'category', label: 'Category' }, { key: 'approval', label: 'Approval' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { status: 'Ready', approval: '1-level' },
         fields: [
@@ -163,7 +163,7 @@ export const CRUD_SPECS = {
           { name: 'approval', label: 'Approval', type: 'select', options: ['none', '1-level', '2-level', 'CAB'] },
           { name: 'status', label: 'Status', type: 'select', options: ['Ready', 'Disabled'] },
         ] },
-      { name: 'Audit', collection: 'audit', readOnly: true,
+      { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],
   },
@@ -175,7 +175,7 @@ export const CRUD_SPECS = {
     kpis: () => ([{ label: 'Applications', value: String(cnt('gitopsApps')), state: 'info' }, { label: 'Synced', value: String(store.list('gitopsApps').filter(a => a.sync === 'Synced').length), state: 'ok' }, { label: 'Out of Sync', value: String(store.list('gitopsApps').filter(a => a.sync !== 'Synced').length), state: 'warn' }, { label: 'Audit Events', value: String(cnt('audit')), state: 'info' }]),
     insights: [{ level: 'warn', text: 'retail-web is OutOfSync — review the desired-state diff in Git and re-sync.' }],
     tabs: [
-      { name: 'Applications', collection: 'gitopsApps', singular: 'Application',
+      { name: 'Applications', api: 'ops/gitopsApps', singular: 'Application',
         columns: [{ key: 'name', label: 'Application' }, { key: 'namespace', label: 'Namespace' }, { key: 'cluster', label: 'Clusters' }, { key: 'sync', label: 'Sync', badge: true }, { key: 'health', label: 'Health', badge: true }],
         defaults: { sync: 'Synced', health: 'Healthy' },
         fields: [
@@ -185,7 +185,7 @@ export const CRUD_SPECS = {
           { name: 'sync', label: 'Sync', type: 'select', options: ['Synced', 'OutOfSync'] },
           { name: 'health', label: 'Health', type: 'select', options: ['Healthy', 'Progressing', 'Degraded'] },
         ] },
-      { name: 'Audit', collection: 'audit', readOnly: true,
+      { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],
   },
@@ -197,7 +197,7 @@ export const CRUD_SPECS = {
     kpis: () => ([{ label: 'Pipelines', value: String(cnt('pipelines')), state: 'info' }, { label: 'Succeeded', value: String(store.list('pipelines').filter(p => p.status === 'Succeeded').length), state: 'ok' }, { label: 'Runbooks', value: String(cnt('runbooks')), state: 'info' }, { label: 'Connections', value: String(cnt('connections')), state: 'info' }]),
     insights: [{ level: 'info', text: 'CI/CD and day-2 tasks run through audited, read-scoped automation — no direct cluster write credentials are exposed.' }],
     tabs: [
-      { name: 'Pipelines', collection: 'pipelines', singular: 'Pipeline',
+      { name: 'Pipelines', api: 'ops/pipelines', singular: 'Pipeline',
         columns: [{ key: 'name', label: 'Pipeline' }, { key: 'repo', label: 'Repository' }, { key: 'trigger', label: 'Trigger' }, { key: 'lastRun', label: 'Last Run' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { trigger: 'git push', status: 'Succeeded', lastRun: 'just now' },
         fields: [
@@ -206,7 +206,7 @@ export const CRUD_SPECS = {
           { name: 'trigger', label: 'Trigger', type: 'select', options: ['git push', 'manual', 'cron', 'webhook'] },
           { name: 'status', label: 'Status', type: 'select', options: ['Succeeded', 'Unstable', 'Failed'] },
         ] },
-      { name: 'Audit', collection: 'audit', readOnly: true,
+      { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],
   },
@@ -218,7 +218,7 @@ export const CRUD_SPECS = {
     kpis: () => ([{ label: 'Connections', value: String(cnt('connections')), state: 'ok' }, { label: 'Integrations', value: String(store.list('integrations').filter(i => i.status === 'Enabled').length), state: 'ok' }, { label: 'API Tokens', value: String(cnt('apiTokens')), state: 'info' }, { label: 'Identity Providers', value: String(cnt('idps')), state: 'info' }]),
     insights: [{ level: 'info', text: 'Secrets are redacted on read and all changes are written to the audited store. One API token is 89 days old — rotation due at 90.' }],
     tabs: [
-      { name: 'Connections', collection: 'connections', singular: 'Connection',
+      { name: 'Connections', api: 'ops/connections', singular: 'Connection',
         columns: [{ key: 'name', label: 'Connection' }, { key: 'type', label: 'Type' }, { key: 'endpoint', label: 'Endpoint' }, { key: 'health', label: 'Health' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { type: 'Cluster', health: 'OK', status: 'Connected' },
         fields: [
@@ -227,7 +227,7 @@ export const CRUD_SPECS = {
           { name: 'endpoint', label: 'Endpoint', required: true, placeholder: 'https://api…:6443' },
           { name: 'status', label: 'Status', type: 'select', options: ['Connected', 'Disconnected'] },
         ] },
-      { name: 'Integrations', collection: 'integrations', singular: 'Integration',
+      { name: 'Integrations', api: 'ops/integrations', singular: 'Integration',
         columns: [{ key: 'name', label: 'Integration' }, { key: 'category', label: 'Category' }, { key: 'target', label: 'Target' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { status: 'Enabled', category: 'Chat' },
         fields: [
@@ -236,11 +236,11 @@ export const CRUD_SPECS = {
           { name: 'target', label: 'Target / Channel' },
           { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Disabled'] },
         ] },
-      { name: 'API Tokens', collection: 'apiTokens', singular: 'Token',
+      { name: 'API Tokens', api: 'ops/apiTokens', singular: 'Token',
         columns: [{ key: 'name', label: 'Name' }, { key: 'scope', label: 'Scope' }, { key: 'expires', label: 'Expires' }, { key: 'lastUsed', label: 'Last Used' }],
         defaults: { scope: 'read-only' },
         fields: [{ name: 'name', label: 'Name', required: true }, { name: 'scope', label: 'Scope', type: 'select', options: ['read-only', 'clusters:write', 'full'] }, { name: 'expires', label: 'Expires', type: 'date' }] },
-      { name: 'Audit', collection: 'audit', readOnly: true,
+      { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],
   },
@@ -252,7 +252,7 @@ export const CRUD_SPECS = {
     kpis: () => ([{ label: 'Integrations', value: String(cnt('integrations')), state: 'info' }, { label: 'Connections', value: String(cnt('connections')), state: 'info' }, { label: 'AI Providers', value: '2', state: 'ok' }, { label: 'Identity Providers', value: String(cnt('idps')), state: 'info' }]),
     insights: [{ level: 'info', text: 'Add operators, AI providers and enterprise integrations from the catalog. Installations are scoped and audited.' }],
     tabs: [
-      { name: 'Integrations', collection: 'integrations', singular: 'Integration',
+      { name: 'Integrations', api: 'ops/integrations', singular: 'Integration',
         columns: [{ key: 'name', label: 'Integration' }, { key: 'category', label: 'Category' }, { key: 'target', label: 'Target' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { status: 'Enabled', category: 'Chat' },
         fields: [
