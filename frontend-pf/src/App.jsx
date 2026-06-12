@@ -1,36 +1,54 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Module, EditDrawer } from './coi.jsx'
+import { CrudModule } from './crud.jsx'
 import { getSpecs } from './moduleSpecs.jsx'
+import { CRUD_SPECS } from './crudSpecs.jsx'
 import { LOADERS } from './loaders.jsx'
 import Chatbot from './Chatbot.jsx'
 import { api, post } from './api.js'
 
-/* ── Business-function navigation (gui.md information architecture) ────────── */
+/* ── Unified enterprise navigation (vision.md MEOP Centers) ───────────────── */
 const NAV = [
   { group: 'Overview', items: [
     ['home', '🏠', 'Home'],
     ['executive', '🎯', 'Executive Center'],
   ]},
   { group: 'Operations', items: [
-    ['operations', '⚙️', 'Platform Operations'],
-    ['kubernetes', '☸️', 'Kubernetes & OpenShift'],
-    ['applications', '📦', 'Applications'],
+    ['operations', '⚙️', 'Operations Center'],
+    ['infrastructure', '🧱', 'Infrastructure Center'],
+    ['cluster', '☸️', 'Cluster Center'],
+    ['upgrade', '⬆️', 'Upgrade Center'],
   ]},
-  { group: 'Intelligence', items: [
-    ['observability', '📊', 'Observability'],
-    ['security', '🔒', 'Security'],
-    ['virtualization', '🖥️', 'Virtualization'],
-    ['ai-platform', '🤖', 'AI Platform'],
-    ['registry', '📥', 'Registry'],
+  { group: 'Workloads', items: [
+    ['applications', '📦', 'Application Center'],
+    ['servicemesh', '🕸️', 'Service Mesh Center'],
+    ['registry', '📥', 'Registry Center'],
+    ['ai-platform', '🤖', 'AI Center'],
+    ['virtualization', '🖥️', 'Virtualization Center'],
   ]},
-  { group: 'Delivery', items: [
+  { group: 'Observability', items: [
+    ['observability', '📊', 'Observability Center'],
+    ['logging', '📜', 'Logging Center'],
+    ['tracing', '🧭', 'Tracing Center'],
+  ]},
+  { group: 'Security & Governance', items: [
+    ['security', '🔒', 'Security Center'],
+    ['compliance', '✅', 'Compliance Center'],
+    ['governance', '🛡️', 'Governance Center'],
+    ['identity', '🪪', 'Identity Center'],
+  ]},
+  { group: 'Delivery & Automation', items: [
     ['gitops', '🔁', 'GitOps'],
     ['devops', '🛠️', 'DevOps'],
-    ['automation', '🔄', 'Automation'],
+    ['automation', '🔄', 'Automation Center'],
   ]},
-  { group: 'Govern & Manage', items: [
+  { group: 'Resilience', items: [
+    ['backup', '💾', 'Backup Center'],
+    ['dr', '🌐', 'Disaster Recovery'],
+  ]},
+  { group: 'Platform', items: [
     ['capacity', '📈', 'Capacity & FinOps'],
-    ['governance', '🛡️', 'Governance'],
+    ['marketplace', '🧩', 'Marketplace'],
     ['reports', '📑', 'Reports'],
     ['administration', '⚙️', 'Administration'],
   ]},
@@ -156,6 +174,7 @@ export default function App() {
   const [loadingLive, setLoadingLive] = useState(false)
   useEffect(() => {
     setLive(null)
+    if (CRUD_SPECS[view]) { setLoadingLive(false); return }   // operable centers render from store
     const loader = LOADERS[view]
     if (!loader) { setLoadingLive(false); return }
     let ok = true; setLoadingLive(true)
@@ -317,10 +336,12 @@ export default function App() {
         </nav>
 
         <main className="coi-main">
-          <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />
+          {CRUD_SPECS[view]
+            ? <CrudModule key={view} spec={CRUD_SPECS[view]} />
+            : <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />}
         </main>
 
-        {aiOpen && <AiPane spec={spec} onAction={handleAction} onClose={() => setAiOpen(false)} />}
+        {aiOpen && <AiPane spec={CRUD_SPECS[view] || spec} onAction={handleAction} onClose={() => setAiOpen(false)} />}
       </div>
 
       <footer className="coi-status">
