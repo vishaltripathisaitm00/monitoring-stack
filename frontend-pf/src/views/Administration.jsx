@@ -28,9 +28,8 @@ export default function Administration() {
               <Card>
                 <CardTitle>OpenID Connect (OIDC)</CardTitle>
                 <CardBody>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div>Issuer URL: <code>https://keycloak.apps.sbi.in/auth/realms/sovereign</code></div>
-                    <div>Client ID: <code>meghadoot-console</code></div>
+                    <div>Client ID: <code>sovereign-console</code></div>
                     <Label color="green" isCompact>Status: Active</Label>
                   </div>
                 </CardBody>
@@ -53,7 +52,7 @@ export default function Administration() {
             <Title headingLevel="h3" size="lg" style={{ marginBottom: 12 }}>AI Engine &amp; SRE Agents</Title>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <Card>
-                <CardTitle>Meghadoot SRE Assistant (HolmesGPT)</CardTitle>
+                <CardTitle>Sovereign SRE Assistant (HolmesGPT)</CardTitle>
                 <CardBody>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div>Enabled: <b>True</b></div>

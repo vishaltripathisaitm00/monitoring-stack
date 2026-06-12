@@ -25,7 +25,7 @@ export default function Home({ setView }) {
   return (
     <PageSection>
       <div style={{ marginBottom: 24 }}>
-        <Title headingLevel="h1" size="2xl">Meghadoot Operations Platform (MEOP)</Title>
+        <Title headingLevel="h1" size="2xl">Sovereign Operations Platform</Title>
         <Content component="p" style={{ color: 'var(--moh-text-muted)', marginTop: 4 }}>
           Mission Control Console — Real-time telemetry, AI correlation, and fleet orchestrations.
         </Content>

@@ -35,7 +35,7 @@ function LiveEngineViewer({ url, engineName, accentColor = '#7c3aed', logoLetter
         <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg,${col},#22d3ee)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8em', fontWeight: 900, color: '#fff' }}>{logoLetter}</div>
         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
           <span style={{ fontWeight: 800, fontSize: '0.9em', color: '#ede9fe', letterSpacing: '-0.3px' }}>{engineName}</span>
-          <span style={{ fontSize: '0.62em', color: '#a78bfa' }}>Meghadoot Observability Hub</span>
+          <span style={{ fontSize: '0.62em', color: '#a78bfa' }}>Sovereign Observability Hub</span>
         </div>
         <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.72em', color: loaded ? '#22d3ee' : '#f59e0b' }}>
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: loaded ? '#22d3ee' : '#f59e0b', boxShadow: `0 0 6px ${loaded ? '#22d3ee' : '#f59e0b'}` }} />
@@ -56,7 +56,7 @@ function LiveEngineViewer({ url, engineName, accentColor = '#7c3aed', logoLetter
         </div>
       )}
 
-      {/* The engine, embedded — browser address bar keeps showing the Meghadoot URL */}
+      {/* The engine, embedded — browser address bar keeps showing the Sovereign URL */}
       <iframe
         ref={frameRef}
         src={url}
@@ -84,7 +84,7 @@ function EngineHeader({ title, blurb, liveUrl, liveName, liveColor, liveLetterIc
         <div>
           <Title headingLevel="h1" size="2xl" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             {title}
-            <Label color="blue" isCompact>Meghadoot Core Engine</Label>
+            <Label color="blue" isCompact>Sovereign Core Engine</Label>
           </Title>
           <Content component="p" style={{ marginTop: 4, color: 'var(--moh-text-muted)', fontSize: '0.88em' }}>{blurb}</Content>
         </div>
@@ -1541,10 +1541,10 @@ export function MultiClusterManager() {
   return (
     <PageSection isFilled hasBodyWrapper={false} padding={{ default: 'noPadding' }}>
       <EngineHeader
-        title="Meghadoot Fleet"
+        title="Multi-Cluster Fleet Manager"
         blurb="Multi-cluster management — cluster fleet, cluster sets, placement policies, manifest works, and workload distribution across all managed clusters."
         liveUrl="http://localhost:8082/overview"
-        liveName="Meghadoot Fleet"
+        liveName="Multi-Cluster Fleet Manager"
         liveColor="#009596"
         liveLetterIcon="M"
         compact={compact}
