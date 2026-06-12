@@ -11,7 +11,7 @@ export default function Disconnected() {
   return (
     <PageSection>
       <Title headingLevel="h1" size="2xl">Disconnected Stack Inspector</Title>
-      <Content component="p">Air-gapped sync chain: oc-mirror → Quay → ICSP/IDMS → cluster.</Content>
+      <Content component="p">Air-gapped sync chain: oc-mirror → Local Registry → ICSP/IDMS → cluster.</Content>
       <Grid hasGutter style={{ marginTop: 16 }}>
         <GridItem md={6}>
           <Panel title="oc-mirror">

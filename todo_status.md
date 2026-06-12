@@ -6,10 +6,10 @@ This document tracks the implementation progress of the architectural specificat
 
 | Engine / Component | Implementation Details | Status |
 | :--- | :--- | :--- |
-| **1️⃣ Federated Discovery & Telemetry Engine** (`connectors/live.py`, `connectors/mock.py`, `connectors/deployments_scanner.py`) | Created a dynamic scanner `deployments_scanner.py` that walks `deployments/` at runtime to extract real Grafana dashboards, Prometheus rules, and ACM/ACS compliance policies. Connected this to both `MockProvider` and `LiveProvider` for seamless fallback. | 🟢 **Completed** |
+| **1️⃣ Federated Discovery & Telemetry Engine** (`connectors/live.py`, `connectors/mock.py`, `connectors/deployments_scanner.py`) | Created a dynamic scanner `deployments_scanner.py` that walks `deployments/` at runtime to extract real dashboards, metrics rules, and fleet compliance policies. Connected this to both `MockProvider` and `LiveProvider` for seamless fallback. | 🟢 **Completed** |
 | **2️⃣ Diagnostics & KCS Correlation Engine** (`diagnostics.py`) | Implemented rule-based matching over known Red Hat failure modes (e.g. `EtcdPeerMismatch`, `NodeCertificateExpired`, `KubeApiserverCrashLoopBackOff`). Added **HolmesGPT CNCF SRE Agent** narrative integration, supporting both live Claude API calls and high-fidelity offline/air-gapped simulated incident analysis. | 🟢 **Completed** |
 | **3️⃣ Notification & Reporting Gateway** (`notifications.py`) | Configured SMTP with secure HTML attachments, Twilio SMS/WhatsApp endpoints, Slack/Teams webhooks, and ServiceNow/Jira REST connectors with severity-based routing rules. | 🟢 **Completed** |
-| **4️⃣ Remediation & Automation Engine** (`remediation.py`) | Configured out-of-band execution using REST webhooks to trigger Ansible Automation Platform (AAP) job templates or Event-Driven Ansible (EDA) rulebooks in a read-only dashboard scope. | 🟢 **Completed** |
+| **4️⃣ Remediation & Automation Engine** (`remediation.py`) | Configured out-of-band execution using REST webhooks to trigger automation templates or event-driven rulebooks in a read-only dashboard scope. | 🟢 **Completed** |
 
 ---
 
@@ -22,12 +22,12 @@ This document tracks the implementation progress of the architectural specificat
 | **⚙️ Platform Operations** | Grouping fleet clusters, operator health, etcd health, and certificate lifecycles. | 🟢 **Completed** |
 | **☸️ Kubernetes & OpenShift** | Multi-cluster Node inventory, Machine Config Pools, and workload schedulings. | 🟢 **Completed** |
 | **📦 Applications** | Namespace topology and Kiali service mesh traffic routes. | 🟢 **Completed** |
-| **📊 Observability** | Integrated Grafana dashboards, Prometheus queries, Loki logs, and Alertmanager routing. | 🟢 **Completed** |
-| **🔒 Security** | Advanced Cluster Security (ACS) control center dashboard. | 🟢 **Completed** |
+| **📊 Observability** | Unified Metrics, Logs, Traces, Alerts, and Dashboards console. | 🟢 **Completed** |
+| **🔒 Security** | Sovereign cluster security, Risk Center, Vulnerabilities, Compliance, Policies, and Runtime Threats. | 🟢 **Completed** |
 | **🖥️ Virtualization** | KubeVirt VM Inventory dashboard showing VM states, memory/CPU, and power actions. | 🟢 **Completed** |
-| **🤖 AI Platform** | Red Hat OpenShift AI (RHOAI) dashboard with GPU allocations and model serve parameters. | 🟢 **Completed** |
-| **📥 Registry** | Offline Quay registry sync catalog and local repository status. | 🟢 **Completed** |
-| **🔄 Automation** | AAP playbook execution triggers and Event-Driven Ansible rules. | 🟢 **Completed** |
+| **🤖 AI Platform** | Data science Projects, Models, Serving, Pipelines, GPUs, and Inference telemetry. | 🟢 **Completed** |
+| **📥 Registry** | Local offline image Repositories, Images, Replication, Security, Certificates, and Storage. | 🟢 **Completed** |
+| **🔄 Automation** | Remediation workflows, Runbooks, Approvals, Jobs, and self-healing rule templates. | 🟢 **Completed** |
 | **📈 Capacity & FinOps** | Forecaster projecting CPU, Memory, Storage exhaust times and idle pool consolidations. | 🟢 **Completed** |
 | **🛡️ Governance** | Tenancy config maps, RBAC roles, and auditable user access policies. | 🟢 **Completed** |
 | **📑 Reports** | sandboxed HTML/PDF diagnostic record compilation and screenshot queue. | 🟢 **Completed** |
