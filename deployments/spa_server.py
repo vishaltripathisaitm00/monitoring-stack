@@ -155,6 +155,9 @@ class SPABuildHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'X-Requested-With, Content-Type, Authorization')
+        # Allow embedding inside the Meghadoot product (no X-Frame-Options).
+        # Disable caching so re-branded assets (logo, bundle) always load fresh.
+        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         super().end_headers()
 
     def do_OPTIONS(self):
