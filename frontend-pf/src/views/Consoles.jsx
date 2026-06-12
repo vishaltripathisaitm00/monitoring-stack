@@ -2107,17 +2107,11 @@ export function ClusterSecurity() {
       <div className="moh-engine-body">
         <TabBar
           tabs={[
-            ['dashboard',    'Dashboard'],
-            ['violations',   'Violations', violations ? `${violCritical} crit` : undefined],
-            ['risk',         'Risk'],
-            ['network',      'Network'],
-            ['vulnmgmt',     'Vuln Mgmt'],
+            ['dashboard',    'Risk Center'],
+            ['vulnmgmt',     'Vulnerabilities'],
             ['compliance',   'Compliance'],
-            ['config',       'Config Mgmt'],
-            ['rbac',         'Access Control'],
-            ['integrations', 'Integrations'],
-            ['collections',  'Collections'],
-            ['health',       'System Health'],
+            ['policies',     'Policies'],
+            ['violations',   'Runtime Threats', violations ? `${violCritical} crit` : undefined],
           ]}
           active={tab} onChange={setTab}
         />
@@ -2798,7 +2792,7 @@ export function ClusterSecurity() {
           <EngineCard>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div className="moh-engine-heading">Security Policies</div>
-              <Btn sm onClick={() => toast('Policy import requires ACS write credentials — configure in Settings → Engine Connections.', 'info')}>+ Import Policy</Btn>
+              <Btn sm onClick={() => toast('Policy import requires Security write credentials — configure in Settings → Engine Connections.', 'info')}>+ Import Policy</Btn>
             </div>
             {!policies ? <Loading /> : (
               <Table cols={['Policy Name', 'Category', 'Severity', 'Deployments', 'Violations', 'Enabled', '']}
@@ -2827,7 +2821,7 @@ export function ClusterSecurity() {
                 <EngineCard style={{ marginBottom: 16 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                     <div>
-                      <div className="moh-engine-heading" style={{ marginBottom: 6 }}>ACS Central — {health.central.status}</div>
+                      <div className="moh-engine-heading" style={{ marginBottom: 6 }}>Security Central — {health.central.status}</div>
                       <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.85em' }}>
                         <span>Version: <Label color="blue" isCompact>{health.central.version}</Label></span>
                         <span style={{ color: 'var(--moh-text-muted)' }}>DB: <b style={{ color: '#22d3ee' }}>{health.central.db}</b></span>
