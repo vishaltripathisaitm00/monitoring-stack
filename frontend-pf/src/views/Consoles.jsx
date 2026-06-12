@@ -1709,11 +1709,11 @@ export function MultiClusterManager() {
                       </EngineCard>
                     ) : (
                       <EngineCard>
-                        <div className="moh-engine-heading" style={{ marginBottom: 10 }}>Fleet Hub Info</div>
+                        <div className="moh-engine-heading" style={{ marginBottom: 10 }}>Fleet Overview</div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.82em' }}>
                           <div style={{ padding: '8px 12px', borderRadius: 7, background: 'var(--moh-surface-2)', border: '1px solid var(--moh-border)' }}>
-                            <div style={{ color: 'var(--moh-text-muted)', fontSize: '0.7em', marginBottom: 2 }}>SECURITY ENGINE</div>
-                            <span style={{ color: '#f05a28', fontWeight: 700, fontSize: '0.9em' }}>MOH Security Engine</span>
+                            <div style={{ color: 'var(--moh-text-muted)', fontSize: '0.7em', marginBottom: 2 }}>ENGINE</div>
+                            <span style={{ color: '#009596', fontWeight: 700, fontSize: '0.9em' }}>Meghadoot Fleet</span>
                           </div>
                           <div style={{ padding: '8px 12px', borderRadius: 7, background: 'var(--moh-surface-2)', border: '1px solid var(--moh-border)' }}>
                             <div style={{ color: 'var(--moh-text-muted)', fontSize: '0.7em', marginBottom: 2 }}>TOTAL MANAGED CLUSTERS</div>
