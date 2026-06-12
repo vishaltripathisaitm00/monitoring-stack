@@ -1525,3 +1525,130 @@ html:not(.pf-v6-theme-dark) .moh-form-input { background: rgba(255,255,255,0.92)
   from { transform: translateY(-20px) scale(0.98); }
   to { transform: translateY(0) scale(1); }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COI HARDENING LAYER  — Cognitive Operations Interface
+   Loaded last so it wins: flatten morphism, enforce flat/sharp surfaces,
+   semantic colour, 8px radius, and micro-interaction motion only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1 ── Kill decorative gradients / glows / heavy shadows on surfaces ──────── */
+.moh-engine-card,
+.moh-engine-body,
+.moh-metric-hover,
+.moh-kpi,
+.pf-v6-c-card {
+  background: var(--moh-surface) !important;
+  border: 1px solid var(--moh-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Flat KPI / card hover — subtle border lift, no glow, no translate jump */
+.moh-metric-hover,
+.pf-v6-c-card { transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease); }
+.moh-metric-hover:hover,
+.pf-v6-c-card:hover {
+  border-color: var(--moh-border-accent) !important;
+  background: var(--moh-surface-2) !important;
+  transform: none !important;
+}
+
+/* 2 ── Buttons: flat, sharp, semantic — no gradient, no glow ──────────────── */
+button:not([disabled]):hover {
+  opacity: 1 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+button:not([disabled]):active { transform: scale(0.98) !important; }
+.pf-v6-c-button.pf-m-primary {
+  background: var(--state-info) !important;
+  border: 1px solid var(--state-info) !important;
+  box-shadow: none !important;
+  border-radius: var(--radius-sm) !important;
+}
+.pf-v6-c-button.pf-m-secondary {
+  background: transparent !important;
+  border: 1px solid var(--moh-border-accent) !important;
+  color: var(--moh-text) !important;
+  border-radius: var(--radius-sm) !important;
+}
+button:focus-visible,
+input:focus-visible,
+a:focus-visible { outline: 2px solid var(--state-info) !important; outline-offset: 2px; }
+
+/* 3 ── Radius cap — nothing rounder than 8px (kill pill/blob cards) ───────── */
+.moh-engine-card, .pf-v6-c-card, .moh-engine-body,
+.moh-command-palette-modal, .pf-v6-c-modal-box,
+input, textarea, select, .pf-v6-c-form-control,
+.pf-v6-c-menu, .pf-v6-c-dropdown__menu { border-radius: var(--radius) !important; }
+
+/* 4 ── Inputs / form controls: flat solid ────────────────────────────────── */
+input, textarea, select, .pf-v6-c-form-control, .pf-v6-c-text-input-group__text-input {
+  background: var(--moh-input-bg) !important;
+  border: 1px solid var(--moh-input-border) !important;
+  color: var(--moh-text) !important;
+  box-shadow: none !important;
+}
+
+/* 5 ── Masthead / sidebar: flat solid, single hairline border ─────────────── */
+.moh-masthead, .pf-v6-c-masthead {
+  background: var(--moh-surface) !important;
+  border-bottom: 1px solid var(--moh-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.pf-v6-c-page__sidebar {
+  background: var(--moh-surface) !important;
+  border-right: 1px solid var(--moh-border) !important;
+  box-shadow: none !important;
+}
+
+/* 6 ── Light-mode text: neutral, not purple ──────────────────────────────── */
+html:not(.pf-v6-theme-dark) .pf-v6-c-description-list__term,
+html:not(.pf-v6-theme-dark) .pf-v6-c-breadcrumb__item,
+html:not(.pf-v6-theme-dark) .pf-v6-c-breadcrumb__link,
+html:not(.pf-v6-theme-dark) .pf-v6-c-menu__item-text,
+html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__body { color: #374151 !important; }
+
+/* 7 ── Active nav item: flat 3px semantic accent, no gradient fill ────────── */
+.pf-v6-c-nav__item.pf-m-current > .pf-v6-c-nav__link,
+.pf-v6-c-nav__link.pf-m-current {
+  background: var(--moh-surface-2) !important;
+  box-shadow: inset 3px 0 0 var(--state-info) !important;
+  border-radius: 0 !important;
+}
+
+/* 8 ── AI accents stay purple (the one allowed brand colour) ──────────────── */
+.moh-fab {
+  background: var(--moh-ai) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+  border-radius: var(--radius) !important;
+}
+
+/* ═══ Micro-interactions — fade / slide / scale, 150–250ms only ═══════════ */
+@keyframes coiFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes coiSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes coiScaleIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+/* Page workspace fades in on view change */
+.moh-workspace-center > * { animation: coiFadeIn var(--dur-3) var(--ease); }
+/* Cards rise subtly */
+.moh-engine-card, .pf-v6-c-card { animation: coiSlideUp var(--dur-2) var(--ease); }
+/* Command palette / modals scale in */
+.moh-command-palette-modal, .pf-v6-c-modal-box { animation: coiScaleIn var(--dur-2) var(--ease); }
+/* Right AI pane slides in */
+.moh-workspace-right { animation: coiSlideUp var(--dur-3) var(--ease); }
+
+/* Respect reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ═══ Typography scale — never more than 5 sizes (COI) ════════════════════ */
+.coi-display { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.coi-page-title, h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.coi-section, h2, .moh-engine-heading { font-size: 18px; font-weight: 700; }
+.coi-card-title, h3, h4 { font-size: 14px; font-weight: 700; }
+.coi-caption, small { font-size: 12px; }
