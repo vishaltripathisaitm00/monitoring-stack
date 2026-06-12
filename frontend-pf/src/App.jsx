@@ -98,7 +98,7 @@ const GROUPS = [
 
 const VIEW = Object.fromEntries(GROUPS.flatMap((g) => g.items.map(([k, , C]) => [k, C])))
 
-function AiContextPanel({ view }) {
+function AiContextPanel({ view, onCloseRightPanel }) {
   const getInsights = () => {
     switch (view) {
       case 'home':
@@ -267,12 +267,15 @@ function AiContextPanel({ view }) {
   return (
     <div className="moh-right-pane-content">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, borderBottom: '1px solid var(--moh-border)', paddingBottom: 10 }}>
-        <h2 style={{ fontSize: '0.9rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--sbi-teal)' }}>
-          {title}
-        </h2>
-        <span style={{ fontSize: '0.8rem', fontWeight: 700, background: 'rgba(124,58,237,0.15)', color: '#a78bfa', padding: '3px 8px', borderRadius: 12 }}>
-          {score}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h2 style={{ fontSize: '0.9rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--sbi-teal)' }}>
+            {title}
+          </h2>
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, background: 'rgba(124,58,237,0.15)', color: '#a78bfa', padding: '3px 8px', borderRadius: 12 }}>
+            {score}
+          </span>
+        </div>
+        <button onClick={onCloseRightPanel} style={{ background: 'transparent', border: 'none', color: 'var(--moh-text-muted)', cursor: 'pointer', fontSize: '1rem', fontWeight: 700 }}>✕</button>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, overflowY: 'auto', marginBottom: 20 }}>
@@ -564,6 +567,22 @@ export default function App() {
                 <RobotIcon />
               </Button>
             </ToolbarItem>
+            <ToolbarItem>
+              <Button variant="plain" aria-label="toggle insights panel" className="moh-icon-btn"
+                onClick={() => setRightPanelOpen((o) => !o)}
+                style={{ color: rightPanelOpen ? 'var(--sbi-teal)' : 'var(--moh-text-muted)' }}>
+                ⚡
+              </Button>
+            </ToolbarItem>
+            <ToolbarItem>
+              <Button variant="plain" aria-label="sign out" className="moh-icon-btn"
+                onClick={() => {
+                  localStorage.removeItem('moh_logged_in')
+                  setLoggedIn(false)
+                }}>
+                🚪
+              </Button>
+            </ToolbarItem>
           </ToolbarContent>
         </Toolbar>
       </MastheadContent>
@@ -595,6 +614,165 @@ export default function App() {
   )
 
   /* ── page ──────────────────────────────────────────────────────────────── */
+  if (!loggedIn) {
+    return (
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        background: '#0B0F14',
+        fontFamily: "RedHatText, 'Outfit', sans-serif",
+        color: '#e2e8f0',
+        padding: 20,
+        boxSizing: 'border-box'
+      }}>
+        <div style={{
+          width: '100%',
+          maxWidth: '420px',
+          background: '#151A21',
+          border: '1px solid var(--moh-border, #1f2937)',
+          borderRadius: '8px',
+          padding: '40px 30px',
+          boxSizing: 'border-box'
+        }}>
+          {/* Logo Section */}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, alignItems: 'center', marginBottom: 30 }}>
+            {/* SBI Logo */}
+            <svg xmlns="http://www.w3.org/2000/svg" height="28" viewBox="0 0 280 120" style={{ display: 'block' }}>
+              <g transform="translate(10,10) scale(0.2)">
+                <path fill="#00a5e3" d="m234,499a249,249 0 1,1 32,0V295a45,45 0 1,0-32,0"/>
+              </g>
+              <text x="135" y="84" fill="#00a5e3" fontFamily="'Outfit',sans-serif" fontWeight="900" fontSize="72" letterSpacing="0.02em">SBI</text>
+            </svg>
+            <div style={{ width: '1px', height: '28px', background: '#374151' }} />
+            {/* Red Hat Logo */}
+            <svg xmlns="http://www.w3.org/2000/svg" height="28" viewBox="-91.776 -36 795.392 216" style={{ display: 'block' }}>
+              <path fill="#E00" d="M126.97 82.99c12.51 0 30.61-2.58 30.61-17.46a14 14 0 00-.31-3.42l-7.45-32.36c-1.72-7.12-3.23-10.35-15.73-16.6C124.39 8.19 103.26 0 97.01 0c-5.82 0-7.51 7.5-14.45 7.5-6.68 0-11.64-5.6-17.89-5.6-6 0-9.91 4.09-12.93 12.5 0 0-8.41 23.72-9.49 27.16a6.43 6.43 0 00-.22 1.94c0 9.22 36.3 39.45 84.94 39.45m32.53-11.38c1.73 8.19 1.73 9.05 1.73 10.13 0 14-15.74 21.77-36.43 21.77-46.76.03-87.72-27.37-87.72-45.48a18.45 18.45 0 011.51-7.33C21.77 51.5 0 54.5 0 73.72 0 105.2 74.59 144 133.65 144c45.28 0 56.7-20.48 56.7-36.65 0-12.72-11-27.16-30.83-35.78"/>
+            </svg>
+          </div>
+
+          <div style={{ textAlign: 'center', marginBottom: 25 }}>
+            <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', margin: 0 }}>Sovereign Operations Platform</h1>
+            <p style={{ fontSize: '0.82rem', color: '#9ca3af', marginTop: 6 }}>Sign in to manage multi-cluster telemetry and AI guardrails.</p>
+          </div>
+
+          {loginError && (
+            <Alert variant="danger" isInline title="Authentication Failed" style={{ marginBottom: 16 }}>
+              {loginError}
+            </Alert>
+          )}
+
+          <form onSubmit={(e) => {
+            e.preventDefault()
+            if (!loginUser || !loginPass) {
+              setLoginError('Username and Password are required.')
+              return
+            }
+            setIsLoggingIn(true)
+            setLoginError('')
+            setTimeout(() => {
+              setIsLoggingIn(false)
+              if (loginUser === 'admin@sbi.in' && loginPass === 'admin123') {
+                localStorage.setItem('moh_logged_in', 'true')
+                setLoggedIn(true)
+              } else {
+                setLoginError('Invalid credentials. Use admin@sbi.in / admin123.')
+              }
+            }, 800)
+          }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#9ca3af' }}>Corporate Email / Username</label>
+              <input
+                type="text"
+                value={loginUser}
+                onChange={e => setLoginUser(e.target.value)}
+                placeholder="admin@sbi.in"
+                required
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: '6px',
+                  background: '#0B0F14',
+                  border: '1px solid #374151',
+                  color: '#fff',
+                  fontSize: '0.875rem',
+                  outline: 'none'
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#9ca3af' }}>Secret Password</label>
+              <input
+                type="password"
+                value={loginPass}
+                onChange={e => setLoginPass(e.target.value)}
+                placeholder="••••••••"
+                required
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: '6px',
+                  background: '#0B0F14',
+                  border: '1px solid #374151',
+                  color: '#fff',
+                  fontSize: '0.875rem',
+                  outline: 'none'
+                }}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoggingIn}
+              className="pf-v6-c-button pf-m-primary"
+              style={{
+                padding: '10px',
+                fontSize: '0.875rem',
+                fontWeight: 700,
+                marginTop: 10,
+                background: 'var(--sbi-teal, #009596)',
+                border: 'none',
+                borderRadius: '6px',
+                color: '#fff',
+                cursor: 'pointer'
+              }}
+            >
+              {isLoggingIn ? 'Authenticating...' : 'Sign In'}
+            </button>
+          </form>
+
+          <div style={{ margin: '20px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <div style={{ height: '1px', flex: 1, background: '#374151' }} />
+            <span style={{ fontSize: '0.72rem', color: '#6b7280' }}>OR CONNECT WITH</span>
+            <div style={{ height: '1px', flex: 1, background: '#374151' }} />
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <button
+              onClick={() => {
+                setIsLoggingIn(true)
+                setTimeout(() => {
+                  setIsLoggingIn(false)
+                  localStorage.setItem('moh_logged_in', 'true')
+                  setLoggedIn(true)
+                }, 600)
+              }}
+              className="pf-v6-c-button pf-m-secondary"
+              style={{ padding: '8px', fontSize: '0.8rem', width: '100%', background: 'transparent', border: '1px solid #374151', color: '#e2e8f0', borderRadius: '6px', cursor: 'pointer' }}
+            >
+              🔑 Enterprise SSO (Keycloak OIDC)
+            </button>
+          </div>
+
+          <div style={{ marginTop: 24, textAlign: 'center', fontSize: '0.72rem', color: '#6b7280' }}>
+            SBI Security Guidelines mandate multi-factor auth validation.
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  /* ── page ──────────────────────────────────────────────────────────────── */
   return (
     <>
       <Page
@@ -611,9 +789,11 @@ export default function App() {
           <div className="moh-workspace-center">
             <Current setView={setView} />
           </div>
-          <div className="moh-workspace-right">
-            <AiContextPanel view={view} />
-          </div>
+          {rightPanelOpen && (
+            <div className="moh-workspace-right">
+              <AiContextPanel view={view} onCloseRightPanel={() => setRightPanelOpen(false)} />
+            </div>
+          )}
         </div>
       </Page>
 
