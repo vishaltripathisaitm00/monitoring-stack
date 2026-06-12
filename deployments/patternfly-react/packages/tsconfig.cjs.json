@@ -1,0 +1,29 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./react-charts/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-code-editor/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-core/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-drag-drop/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-icons/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-styles/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-table/tsconfig.cjs.json"
+    },
+    {
+      "path": "./react-templates/tsconfig.cjs.json"
+    }
+  ]
+}

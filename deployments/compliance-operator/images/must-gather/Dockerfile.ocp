@@ -1,0 +1,6 @@
+FROM quay.io/openshift/origin-cli:latest
+
+COPY utils/must-gather/gather* /usr/bin/
+COPY utils/must-gather/fetch-raw-results-pod-template.yaml /usr/share/
+
+ENTRYPOINT /usr/bin/gather

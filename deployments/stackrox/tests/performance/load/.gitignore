@@ -1,6 +1,0 @@
-/node_modules/
-/artifacts/
-
-# Result files
-*.log
-*.csv

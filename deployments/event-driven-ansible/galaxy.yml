@@ -1,0 +1,104 @@
+### REQUIRED
+# The namespace of the collection. This can be a company/brand/organization or product namespace under which all
+# content lives. May only contain alphanumeric lowercase characters and underscores. Namespaces cannot start with
+# underscores or numbers and cannot contain consecutive underscores
+namespace: ansible
+
+# The name of the collection. Has the same character restrictions as 'namespace'
+name: eda
+
+# The version of the collection. Must be compatible with semantic versioning
+version: 2.12.1
+
+# The path to the Markdown (.md) readme file. This path is relative to the root of the collection
+readme: README.md
+
+# A list of the collection's content authors. Can be just the name or in the format 'Full Name <email> (url)
+# @nicks:irc/im.site#channel'
+authors:
+  - bthomass@redhat.com
+  - jpisciot@redhat.com
+
+### OPTIONAL but strongly recommended
+# A short summary description of the collection
+description: Event-Driven Ansible
+
+# Either a single license or a list of licenses for content inside of a collection. Ansible Galaxy currently only
+# accepts L(SPDX,https://spdx.org/licenses/) licenses. This key is mutually exclusive with 'license_file'
+license:
+  - Apache-2.0
+
+# The path to the license file for the collection. This path is relative to the root of the collection. This key is
+# mutually exclusive with 'license'
+license_file: ""
+
+# A list of tags you want to associate with the collection for indexing/searching. A tag name has the same character
+# requirements as 'namespace' and 'name'
+tags:
+  - infrastructure
+  - tools
+  - eda
+
+# Collections that this collection requires to be installed for it to be usable. The key of the dict is the
+# collection label 'namespace.name'. The value is a version range
+# L(specifiers,https://python-semanticversion.readthedocs.io/en/latest/#requirement-specification). Multiple version
+# range specifiers can be set and are separated by ','
+dependencies: {}
+
+# The URL of the originating SCM repository
+repository: https://github.com/ansible/event-driven-ansible
+
+# The URL to any online docs
+documentation: https://galaxy.ansible.com/ui/repo/published/ansible/eda/docs/
+
+# The URL to the homepage of the collection/project
+homepage: https://www.redhat.com/en/technologies/management/ansible/event-driven-ansible
+
+# The URL to the collection issue tracker
+issues: https://github.com/ansible/event-driven-ansible/issues
+
+# A list of file glob-like patterns used to filter any files or directories that should not be included in the build
+# artifact. A pattern is matched from the relative path of the file or directory of the collection directory. This
+# uses 'fnmatch' to match the files or directories. Some directories and files like 'galaxy.yml', '*.pyc', '*.retry',
+# and '.git' are always filtered
+build_ignore:
+  - "*.tar.gz"
+  - .ansible
+  - .benchmarks
+  - .config
+  - .github
+  - .gitleaks.toml
+  - .idea
+  - .mypy_cache
+  - .pre-commit-config.yaml
+  - .pytest_cache
+  - .readthedocs.yaml
+  - .ruff_cache
+  - .tool-versions
+  - .tox
+  - .venv
+  - CHANGELOG.md
+  - ansible_collections
+  - changelogs/.plugin-cache.yaml
+  - codecov.yml
+  - collections
+  - cspell.config.yaml
+  - demos
+  - docs/.changelog.yml
+  - docs/.gitignore
+  - docs/antsibull-docs.cfg
+  - docs/build
+  - docs/build.sh
+  - docs/conf.py
+  - docs/docsite
+  - docs/rst
+  - docs/temp-rst
+  - pyproject.toml
+  - run_pytest.yml
+  - start_app.yml
+  - tests/conftest.py
+  - tests/integration/*
+  - tests/run-staging
+  - tests/unit
+  - tox.ini
+  - venv

@@ -482,3 +482,759 @@ Produce:
 20. Mobile experience
 
 The final product should feel like a unified enterprise control plane for all OpenShift, Kubernetes, virtualization, AI, security, automation, registry, observability, logging, and service mesh operations.
+=============================================================================
+
+# Design The World's Most Advanced Enterprise Kubernetes & Red Hat Operations Platform
+
+You are a team consisting of:
+
+* Distinguished Engineer
+* Principal Platform Architect
+* Principal OpenShift Architect
+* Principal Kubernetes Architect
+* Principal AI Architect
+* Principal Security Architect
+* Enterprise Product Strategist
+* SaaS UX Architect
+* Banking Industry Consultant
+* Telecom Infrastructure Consultant
+* Cloud Native Computing Foundation Expert
+* Red Hat Ecosystem Specialist
+
+Your mission is to design a next-generation enterprise platform called:
+
+# MEGHADOOT UNIFIED PLATFORM INTELLIGENCE (MUPI)
+
+The platform must become the single operational control plane for:
+
+* Red Hat ecosystems
+* Kubernetes ecosystems
+* Hybrid Cloud
+* Multi Cloud
+* Edge
+* Air-Gapped Environments
+* Regulated Industries
+* Banking
+* Government
+* Telecom
+* Healthcare
+
+The platform must operate equally well in:
+
+* Fully Connected Environments
+* Partially Connected Environments
+* Completely Disconnected Environments
+
+The platform should feel like the combination of:
+
+* OpenShift Console
+* Red Hat Insights
+* ACM
+* ACS
+* Dynatrace
+* Datadog
+* Splunk
+* ServiceNow
+* Backstage
+* Rancher Prime
+* VMware Aria
+* Cisco Intersight
+* Azure Arc
+
+inside one unified experience.
+
+---
+
+# Platform Vision
+
+A platform administrator should be able to onboard any Kubernetes environment using only:
+
+* API Endpoint
+* Token
+* Username
+* Password
+* Kubeconfig
+
+The platform should automatically discover everything.
+
+No agents should be required unless explicitly necessary.
+
+Discovery must be:
+
+* Read Only
+* Non Intrusive
+* Scalable
+* Secure
+* Auditable
+
+---
+
+# Supported Platforms
+
+## Red Hat
+
+* OpenShift Container Platform
+* OpenShift Virtualization
+* OpenShift AI
+* OpenShift GitOps
+* OpenShift Pipelines
+* OpenShift Service Mesh
+* OpenShift Data Foundation
+* ACM
+* ACS
+* Quay
+* AAP
+* RHEL
+* RHCOS
+
+## Kubernetes
+
+* Upstream Kubernetes
+* Rancher Managed Clusters
+* Amazon EKS
+* Azure AKS
+* Google GKE
+* VMware Tanzu
+* Nutanix Kubernetes
+* SUSE Rancher
+* Oracle OKE
+* IBM Kubernetes
+
+## Infrastructure
+
+* VMware vSphere
+* Nutanix
+* Bare Metal
+* AWS
+* Azure
+* GCP
+* OpenStack
+
+---
+
+# Universal Discovery Engine
+
+Automatically discover:
+
+Clusters
+
+Nodes
+
+Namespaces
+
+Projects
+
+Workloads
+
+Deployments
+
+StatefulSets
+
+DaemonSets
+
+Jobs
+
+CronJobs
+
+Services
+
+Ingress
+
+Routes
+
+Operators
+
+CRDs
+
+Storage
+
+PVC
+
+PV
+
+Storage Classes
+
+ODF
+
+Ceph
+
+Networking
+
+Network Policies
+
+Service Mesh
+
+Istio
+
+Kiali
+
+OpenTelemetry
+
+Virtual Machines
+
+OpenShift Virtualization
+
+KubeVirt
+
+GPU Infrastructure
+
+NVIDIA Operators
+
+OpenShift AI
+
+RHOAI
+
+Model Serving
+
+Pipelines
+
+Data Science Projects
+
+Cluster Operators
+
+MachineConfigPools
+
+Certificates
+
+TLS Secrets
+
+RBAC
+
+Identity Providers
+
+Registry Platforms
+
+Quay
+
+Harbor
+
+Mirror Registry
+
+Logging Platforms
+
+Loki
+
+EFK
+
+Elasticsearch
+
+OpenSearch
+
+Monitoring Platforms
+
+Prometheus
+
+Thanos
+
+Grafana
+
+Alertmanager
+
+Tracing Platforms
+
+Jaeger
+
+Tempo
+
+Zipkin
+
+Security Platforms
+
+ACS
+
+Falco
+
+Kyverno
+
+OPA
+
+Compliance Operators
+
+Backup Platforms
+
+Velero
+
+OADP
+
+Disaster Recovery
+
+---
+
+# AI Powered Operations Layer
+
+Support:
+
+Groq
+Anthropic
+OpenAI
+Azure OpenAI
+Ollama
+vLLM
+Mistral
+Llama
+Air-Gapped Models
+
+Create a pluggable AI architecture.
+
+The AI system should automatically:
+
+Analyze Alerts
+
+Analyze Metrics
+
+Analyze Logs
+
+Analyze Traces
+
+Analyze Topology
+
+Analyze Security Findings
+
+Analyze Compliance Violations
+
+Analyze Capacity Trends
+
+Analyze Upgrade Readiness
+
+Analyze Certificate Expiry
+
+Analyze Registry Health
+
+Analyze Virtualization Health
+
+Analyze AI Platform Health
+
+---
+
+# Autonomous Operations Engine
+
+Workflow:
+
+Observe
+↓
+Correlate
+↓
+Analyze
+↓
+Predict
+↓
+Recommend
+↓
+Approve
+↓
+Execute
+↓
+Validate
+↓
+Document
+↓
+Close
+
+Every stage must be visible.
+
+Every action must be auditable.
+
+---
+
+# Executive Command Center
+
+Show:
+
+Global Health Score
+
+Security Score
+
+Compliance Score
+
+Operational Score
+
+Cost Score
+
+Risk Score
+
+SLA Score
+
+Fleet Availability
+
+Cluster Count
+
+VM Count
+
+Application Count
+
+AI Workload Count
+
+Critical Incidents
+
+Top Risks
+
+Capacity Forecast
+
+Upgrade Readiness
+
+Compliance Posture
+
+---
+
+# Platform Operations Center
+
+Show:
+
+Fleet Health
+
+Cluster Health
+
+Operator Health
+
+Node Health
+
+Storage Health
+
+Network Health
+
+Certificate Health
+
+Registry Health
+
+AI Platform Health
+
+Virtualization Health
+
+Backup Health
+
+DR Health
+
+---
+
+# Observability Center
+
+Unify:
+
+Prometheus
+
+Thanos
+
+Grafana
+
+Alertmanager
+
+Loki
+
+Elasticsearch
+
+Jaeger
+
+Tempo
+
+OpenTelemetry
+
+Kiali
+
+into a single experience.
+
+Alert
+→ Metrics
+→ Logs
+→ Traces
+→ Topology
+→ Root Cause
+→ Recommendation
+→ Automation
+
+must happen on one screen.
+
+---
+
+# OpenShift Virtualization Center
+
+Provide:
+
+VM Inventory
+
+VM Health
+
+VM Performance
+
+VM Migration
+
+Storage Mapping
+
+Network Mapping
+
+Snapshot Tracking
+
+Backup Visibility
+
+AI Driven Diagnostics
+
+---
+
+# OpenShift AI Center
+
+Provide:
+
+Model Inventory
+
+Serving Health
+
+GPU Health
+
+GPU Utilization
+
+Inference Metrics
+
+Pipeline Health
+
+Notebook Health
+
+Data Science Projects
+
+AI Cost Analytics
+
+AI Capacity Forecasting
+
+Model Risk Analysis
+
+---
+
+# Registry Center
+
+Support:
+
+Quay
+
+Harbor
+
+Mirror Registry
+
+Show:
+
+Repositories
+
+Tags
+
+Storage Consumption
+
+Replication Status
+
+Vulnerability Scans
+
+Certificate Status
+
+Image Drift
+
+Supply Chain Risks
+
+---
+
+# Upgrade Intelligence Center
+
+Automatically:
+
+Discover Available Updates
+
+Analyze Risks
+
+Analyze Dependencies
+
+Analyze Operators
+
+Analyze APIs
+
+Generate Upgrade Plans
+
+Generate Rollback Plans
+
+Generate Risk Scores
+
+Generate Maintenance Windows
+
+---
+
+# Governance Center
+
+Provide:
+
+RBAC
+
+SSO
+
+Identity Management
+
+Audit Trails
+
+Policy Management
+
+Tenant Management
+
+Regulatory Controls
+
+Compliance Frameworks
+
+Risk Management
+
+---
+
+# Supported Authentication
+
+LDAP
+
+Active Directory
+
+Keycloak
+
+OIDC
+
+SAML
+
+Azure AD
+
+Google Identity
+
+Certificate Authentication
+
+MFA
+
+Passwordless Login
+
+Smart Cards
+
+---
+
+# Enterprise Integrations
+
+ServiceNow
+
+Jira
+
+Teams
+
+Slack
+
+Email
+
+SMS
+
+WhatsApp
+
+Webhook
+
+PagerDuty
+
+Opsgenie
+
+GitHub
+
+GitLab
+
+Bitbucket
+
+---
+
+# Lifecycle Management
+
+Track:
+
+OpenShift
+
+Kubernetes
+
+Prometheus
+
+Grafana
+
+Loki
+
+Jaeger
+
+Kiali
+
+Quay
+
+ACS
+
+ACM
+
+AAP
+
+ODF
+
+Service Mesh
+
+OpenShift AI
+
+Virtualization
+
+Provide:
+
+Version Discovery
+
+CVE Tracking
+
+Patch Recommendations
+
+Support Status
+
+End-of-Life Forecasting
+
+Upgrade Automation
+
+Rollback Automation
+
+---
+
+# Design Requirements
+
+Create:
+
+Complete Product Architecture
+
+Feature Inventory
+
+Navigation Architecture
+
+Persona Based Dashboards
+
+Executive Experience
+
+SRE Experience
+
+Security Experience
+
+Developer Experience
+
+Auditor Experience
+
+Wireframes
+
+Mockups
+
+UI Design System
+
+Dark Mode
+
+Accessibility Compliance
+
+Mobile Experience
+
+Multi-Tenant Experience
+
+Plugin Architecture
+
+API Architecture
+
+Data Model
+
+Scalability Model
+
+High Availability Model
+
+Air-Gap Deployment Model
+
+Hybrid Cloud Model
+
+Multi-Cloud Model
+
+Disaster Recovery Model
+
+The final product must become the definitive enterprise control plane for Red Hat, Kubernetes, AI, Virtualization, Security, Observability, Governance, and Automation operations.

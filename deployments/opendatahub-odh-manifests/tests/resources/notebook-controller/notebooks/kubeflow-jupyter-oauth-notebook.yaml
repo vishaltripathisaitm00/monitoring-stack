@@ -1,0 +1,83 @@
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: kubeflow-jupyter-scipy
+spec:
+  tags:
+    - name: v1.6.0
+      from:
+        kind: DockerImage
+        name: docker.io/kubeflownotebookswg/jupyter-scipy:v1.6.0-rc.0
+      referencePolicy:
+        type: Local
+  lookupPolicy:
+    local: true
+
+---
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: kubeflow-jupyter-oauth-notebook
+  annotations:
+    notebooks.opendatahub.io/inject-oauth: "true"
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsUser: 1000 # jovyan uid
+        runAsGroup: 100
+        fsGroup: 100
+      containers:
+        - name: kubeflow-jupyter-oauth-notebook
+          image: image-registry.openshift-image-registry.svc:5000/opendatahub/kubeflow-jupyter-scipy:v1.6.0
+          imagePullPolicy: Always
+          ports:
+            - name: notebook-port
+              containerPort: 8888
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          livenessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+            httpGet:
+              scheme: HTTP
+              path: /notebook/opendatahub/kubeflow-jupyter-oauth-notebook/api
+              port: notebook-port
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kubeflow-jupyter-oauth-notebook-nonroot-scc
+rules:
+  - apiGroups:
+      - security.openshift.io
+    resources:
+      - securitycontextconstraints
+    verbs:
+      - use
+    resourceNames:
+      - nonroot
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kubeflow-jupyter-oauth-notebook-nonroot-scc
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kubeflow-jupyter-oauth-notebook-nonroot-scc
+subjects:
+  - kind: ServiceAccount
+    name: kubeflow-jupyter-oauth-notebook

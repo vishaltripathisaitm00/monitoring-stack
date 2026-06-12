@@ -1,0 +1,29 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./react-charts"
+    },
+    {
+      "path": "./react-code-editor"
+    },
+    {
+      "path": "./react-core"
+    },
+    {
+      "path": "./react-drag-drop"
+    },
+    {
+      "path": "./react-icons"
+    },
+    {
+      "path": "./react-styles"
+    },
+    {
+      "path": "./react-table"
+    },
+    {
+      "path": "./react-templates"
+    }
+  ]
+}

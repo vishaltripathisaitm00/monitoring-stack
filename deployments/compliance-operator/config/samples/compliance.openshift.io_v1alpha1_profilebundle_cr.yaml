@@ -1,0 +1,7 @@
+apiVersion: compliance.openshift.io/v1alpha1
+kind: ProfileBundle
+metadata:
+  name: ocp4
+spec:
+  contentImage: ghcr.io/complianceascode/k8scontent:latest
+  contentFile: ssg-ocp4-ds.xml
