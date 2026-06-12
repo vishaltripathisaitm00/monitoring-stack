@@ -12,51 +12,58 @@ import CheckIcon  from '@patternfly/react-icons/dist/esm/icons/check-icon'
 import { api, post } from '../api.js'
 import { Loading, Kpi } from '../components.jsx'
 
-/* ── Live Engine Viewer — popup launcher with MOH branding ───────────────── */
+/* ── Live Engine Viewer — seamless in-page embed (Meghadoot chrome) ───────── */
 function LiveEngineViewer({ url, engineName, accentColor = '#7c3aed', logoLetter, onClose }) {
   const col = accentColor
-  const [launched, setLaunched] = useState(false)
-  const winRef = useRef(null)
+  const [loaded, setLoaded] = useState(false)
+  const frameRef = useRef(null)
 
-  const launch = () => {
-    if (winRef.current && !winRef.current.closed) {
-      winRef.current.focus()
-      return
-    }
-    winRef.current = window.open(url, `moh-${engineName}`, 'width=1440,height=900,left=80,top=60,resizable=yes,scrollbars=yes')
-    setLaunched(true)
-  }
-
-  // auto-launch on mount
-  useEffect(() => { launch() }, [])
+  // lock body scroll while the engine fills the screen
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [onClose])
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(6,4,26,0.82)', backdropFilter: 'blur(6px)' }}>
-      <div style={{ width: 460, borderRadius: 18, background: 'var(--moh-surface)', border: `1px solid ${col}55`, padding: 32, boxShadow: `0 0 60px ${col}22` }}>
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 22 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${col},#2563eb)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2em', fontWeight: 900, color: '#fff' }}>{logoLetter}</div>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '1em', color: 'var(--moh-text-heading)' }}>MOH → {engineName} Panel</div>
-            <div style={{ fontSize: '0.75em', color: 'var(--moh-text-muted)' }}>Launched as a secure companion window</div>
-          </div>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', flexDirection: 'column', background: '#0e062a' }}>
+      {/* Meghadoot chrome bar — makes the embedded engine feel native to the product */}
+      <div style={{ height: 46, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px',
+        background: 'linear-gradient(90deg,#0e062a,#1a0545)', borderBottom: `1px solid ${col}44` }}>
+        <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg,${col},#22d3ee)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8em', fontWeight: 900, color: '#fff' }}>{logoLetter}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+          <span style={{ fontWeight: 800, fontSize: '0.9em', color: '#ede9fe', letterSpacing: '-0.3px' }}>{engineName}</span>
+          <span style={{ fontSize: '0.62em', color: '#a78bfa' }}>Meghadoot Observability Hub</span>
         </div>
-        {/* Status */}
-        <div style={{ padding: '12px 16px', borderRadius: 10, background: launched ? 'rgba(34,211,238,0.08)' : 'rgba(245,158,11,0.08)', border: `1px solid ${launched ? '#22d3ee' : '#f59e0b'}33`, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: '1.1em' }}>{launched ? '✓' : '⏳'}</span>
-          <span style={{ fontSize: '0.82em', color: launched ? '#22d3ee' : '#f59e0b', fontWeight: 600 }}>
-            {launched ? `${engineName} window opened — check your taskbar/windows` : `Opening ${engineName}…`}
-          </span>
-        </div>
-        {/* No URL shown — internal routing only */}
-        {/* Actions */}
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button onClick={launch} style={{ flex: 1, padding: '9px 0', borderRadius: 8, background: `linear-gradient(135deg,${col},#2563eb)`, border: 'none', color: '#fff', fontWeight: 700, fontSize: '0.85em', cursor: 'pointer' }}>
-            {launched ? '↗ Re-open / Focus' : `▶ Open ${engineName}`}
-          </button>
-          <button onClick={onClose} style={{ padding: '9px 18px', borderRadius: 8, background: 'rgba(244,63,94,0.12)', border: '1px solid rgba(244,63,94,0.3)', color: '#f43f5e', cursor: 'pointer', fontSize: '0.85em', fontWeight: 700 }}>✕ Close</button>
-        </div>
+        <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.72em', color: loaded ? '#22d3ee' : '#f59e0b' }}>
+          <span style={{ width: 7, height: 7, borderRadius: '50%', background: loaded ? '#22d3ee' : '#f59e0b', boxShadow: `0 0 6px ${loaded ? '#22d3ee' : '#f59e0b'}` }} />
+          {loaded ? 'Connected' : 'Connecting…'}
+        </span>
+        <div style={{ flex: 1 }} />
+        <button onClick={() => { setLoaded(false); if (frameRef.current) frameRef.current.src = url }}
+          style={{ padding: '5px 12px', borderRadius: 6, background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.3)', color: '#c4b5fd', cursor: 'pointer', fontSize: '0.76em', fontWeight: 600 }}>⟳ Reload</button>
+        <button onClick={onClose}
+          style={{ padding: '5px 14px', borderRadius: 6, background: 'rgba(244,63,94,0.14)', border: '1px solid rgba(244,63,94,0.3)', color: '#fb7185', cursor: 'pointer', fontSize: '0.8em', fontWeight: 700 }}>✕ Close</button>
       </div>
+
+      {/* Loading veil */}
+      {!loaded && (
+        <div style={{ position: 'absolute', top: 46, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, background: '#0e062a', zIndex: 2 }}>
+          <div style={{ width: 42, height: 42, borderRadius: '50%', border: `3px solid ${col}`, borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
+          <span style={{ color: '#a78bfa', fontSize: '0.9em' }}>Loading {engineName}…</span>
+        </div>
+      )}
+
+      {/* The engine, embedded — browser address bar keeps showing the Meghadoot URL */}
+      <iframe
+        ref={frameRef}
+        src={url}
+        title={engineName}
+        onLoad={() => setLoaded(true)}
+        style={{ flex: 1, border: 'none', width: '100%', background: '#0e062a' }}
+      />
     </div>
   )
 }
