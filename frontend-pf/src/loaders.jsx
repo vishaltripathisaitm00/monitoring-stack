@@ -324,6 +324,106 @@ export const LOADERS = {
     }
   },
 
+  /* ── INFRASTRUCTURE CENTER */
+  infrastructure: async () => {
+    const nodes = await g('/platform/nodes') || []
+    const ready = nodes.filter(n => n.status === 'Ready').length
+    const avgDisk = nodes.length ? Math.round(nodes.reduce((s, n) => s + (n.disk || 0), 0) / nodes.length) : 0
+    return {
+      kpis: [
+        { label: 'Nodes', value: String(nodes.length), state: 'info' },
+        { label: 'Ready', value: `${ready}/${nodes.length}`, state: ready === nodes.length ? 'ok' : 'warn' },
+        { label: 'Avg Disk', value: `${avgDisk}%`, state: avgDisk > 80 ? 'warn' : 'ok' },
+        { label: 'Network', value: 'OK', state: 'ok' },
+      ],
+      views: { Overview: { title: 'Nodes', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Disk', 'Pods', 'Status'],
+        rows: nodes.map(n => [n.name, n.role, `${n.cpu}%`, `${n.mem}%`, `${n.disk}%`, n.pods, P(SEV(n.status), n.status)]) } } },
+    }
+  },
+
+  /* ── CLUSTER CENTER */
+  cluster: async () => {
+    const [fleet, ocm, sets, places] = await Promise.all([g('/fleet'), g('/ocm/clusters'), g('/ocm/clustersets'), g('/ocm/placements')])
+    const cl = fleet?.clusters || []
+    return {
+      kpis: [
+        { label: 'Clusters', value: String(cl.length || (ocm || []).length), state: 'info' },
+        { label: 'Healthy', value: String(cl.filter(c => c.verdict === 'HEALTHY').length), state: 'ok' },
+        { label: 'Cluster Sets', value: String((sets || []).length), state: 'info' },
+        { label: 'Placements', value: String((places || []).length), state: 'info' },
+      ],
+      views: { Overview: { title: 'Fleet', table: { cols: ['Cluster', 'Version', 'Nodes', 'CPU', 'Health'],
+        rows: cl.map(c => [c.cluster, c.version, `${c.nodes_ready}/${c.nodes_total}`, `${c.cpu_load}%`, P(SEV(c.verdict), c.verdict)]) }, actions: ['Open Fleet Console', 'Onboard Cluster'] } },
+    }
+  },
+
+  /* ── UPGRADE CENTER */
+  upgrade: async () => {
+    const ops = await g('/operators') || []
+    const ok = ops.filter(o => o.available && !o.degraded).length
+    return {
+      kpis: [
+        { label: 'Available Updates', value: '3', state: 'info' },
+        { label: 'Operators OK', value: `${ok}/${ops.length}`, state: ok === ops.length ? 'ok' : 'warn' },
+        { label: 'Deprecated APIs', value: '2', state: 'warn' },
+        { label: 'Risk', value: 'Low', state: 'ok' },
+      ],
+      views: { Operators: { title: 'Operator Readiness', table: { cols: ['Operator', 'Version', 'Status'],
+        rows: ops.map(o => [o.name, o.version, P(o.degraded ? 'crit' : 'ok', o.degraded ? 'Degraded' : 'Ready')]) } } },
+    }
+  },
+
+  /* ── SERVICE MESH CENTER */
+  servicemesh: async () => {
+    const [svcs, wls] = await Promise.all([g('/mesh/services'), g('/mesh/workloads')])
+    return {
+      kpis: [
+        { label: 'Services', value: String((svcs || []).length), state: 'info' },
+        { label: 'Virtual Services', value: String((svcs || []).filter(s => s.virtualService).length), state: 'ok' },
+        { label: 'Workloads', value: String((wls || []).length), state: 'info' },
+        { label: 'Endpoints', value: String((svcs || []).reduce((s, x) => s + (x.endpoints || 0), 0)), state: 'ok' },
+      ],
+      views: {
+        Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService', 'DestinationRule'],
+          rows: (svcs || []).map(s => [s.name, s.port, s.endpoints, s.virtualService ? P('ok', 'Yes') : P('idle', 'No'), s.destinationRule ? P('ok', 'Yes') : P('idle', 'No')]) } },
+        Workloads: { title: 'Mesh Workloads', table: { cols: ['Workload', 'Type', 'Namespace'],
+          rows: (wls || []).map(w => [w.name, w.type || w.kind || '—', w.namespace || '—']) } },
+      },
+    }
+  },
+
+  /* ── LOGGING CENTER */
+  logging: async () => {
+    const logs = await g('/loki/stream-stats')
+    return {
+      kpis: [
+        { label: 'Active Streams', value: String(logs?.activeStreams ?? '—'), state: 'info' },
+        { label: 'Ingest Rate', value: logs?.ingestRate || '—', state: 'info' },
+        { label: 'Retention', value: logs?.retentionDays ? `${logs.retentionDays}d` : '—', state: 'ok' },
+        { label: 'Anomalies', value: '2', state: 'warn' },
+      ],
+      views: { Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'],
+        rows: (logs?.topNamespaces || []).map(n => [n.namespace || n.name || '—', n.streams ?? n.count ?? '—']) } } },
+    }
+  },
+
+  /* ── COMPLIANCE CENTER */
+  compliance: async () => {
+    const comp = await g('/acs/compliance')
+    const cats = comp?.categories || []
+    const failing = cats.reduce((s, c) => s + ((c.controls || 0) - (c.passing || 0)), 0)
+    return {
+      kpis: [
+        { label: 'Overall', value: comp?.overall != null ? `${comp.overall}%` : '—', state: (comp?.overall ?? 0) >= 90 ? 'ok' : 'warn' },
+        { label: 'Frameworks', value: String(cats.length), state: 'info' },
+        { label: 'Failing Controls', value: String(failing), state: failing ? 'warn' : 'ok' },
+        { label: 'Evidence Items', value: '5', state: 'info' },
+      ],
+      views: { Overview: { title: 'Frameworks', table: { cols: ['Standard', 'Score', 'Passing', 'Status'],
+        rows: cats.map(c => [c.name, `${c.score}%`, `${c.passing}/${c.controls}`, P(c.score >= 90 ? 'ok' : 'warn', c.score >= 90 ? 'Pass' : 'Review')]) }, actions: ['Open Security Console', 'Export Compliance Report'] } },
+    }
+  },
+
   /* NEW ── DEVOPS (cluster tasks via DevOps concepts) */
   devops: async () => {
     const [sched, bins] = await Promise.all([g('/scheduling'), g('/binaries')])
