@@ -1730,3 +1730,26 @@ html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__body { color: #374151 !importa
 
 /* table row hover */
 .coi-row:hover td { background: var(--moh-surface-2); }
+
+/* ═══ Enterprise header / user-menu / AI-pane controls ════════════════════ */
+.coi-divider { width: 1px; height: 22px; background: var(--moh-border); margin: 0 6px; flex-shrink: 0; }
+.coi-logo-meta { display: flex; flex-direction: column; line-height: 1.15; }
+.coi-logo-meta .nm { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--moh-text-heading); }
+.coi-logo-meta .sub { font-size: 10px; font-weight: 500; letter-spacing: 0.02em; color: var(--moh-text-muted); }
+.coi-env { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--state-ok); border: 1px solid var(--state-ok); border-radius: 4px; padding: 2px 7px; flex-shrink: 0; }
+@media (max-width: 1100px) { .coi-logo-meta .sub, .coi-env { display: none; } }
+
+.coi-usermenu { position: absolute; top: 48px; right: 8px; width: 240px; background: var(--moh-surface);
+  border: 1px solid var(--moh-border-accent); border-radius: 8px; z-index: 9001; overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+.coi-usermenu-head { padding: 14px; border-bottom: 1px solid var(--moh-border); }
+.coi-usermenu-item { padding: 10px 14px; font-size: 13px; color: var(--moh-text); cursor: pointer;
+  display: flex; align-items: center; gap: 10px; border: none; background: transparent; width: 100%; text-align: left; }
+.coi-usermenu-item:hover { background: var(--moh-surface-2); }
+
+.coi-ai-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.coi-ai-head h3 { margin: 0; }
+.coi-ai-close { background: transparent; border: none; color: var(--moh-text-muted); cursor: pointer;
+  font-size: 15px; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.coi-ai-close:hover { background: var(--moh-surface-2); color: var(--moh-text); }
