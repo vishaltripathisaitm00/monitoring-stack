@@ -16,30 +16,34 @@ export const CRUD_SPECS = {
   /* ───────────────────────────── IDENTITY CENTER (RBAC / SSO / Entra) */
   identity: {
     title: 'Identity Center', subtitle: 'Enterprise IAM — providers, users, RBAC, conditional access & MFA',
-    meta: [{ k: 'IdPs', v: 'Entra ID + 4' }],
-    kpis: () => ([
-      { label: 'Users', value: String(cnt('users')), state: 'info' },
-      { label: 'Roles', value: String(cnt('roles')), state: 'info' },
-      { label: 'Identity Providers', value: String(store.list('idps').filter(i => i.status === 'Connected').length), state: 'ok' },
-      { label: 'MFA Coverage', value: store.list('users').length ? `${Math.round(store.list('users').filter(u => u.mfa === 'On').length / store.list('users').length * 100)}%` : '—', state: 'ok' },
-    ]),
+    meta: [{ k: 'IdPs', v: 'Entra ID + 4' }], backend: true,
+    kpisLoad: async () => {
+      const [users, roles, idps] = await Promise.all([iget('iam/users'), iget('iam/roles'), iget('iam/idps')])
+      const mfaOn = users.filter(u => u.mfa === 'On').length
+      return [
+        { label: 'Users', value: String(users.length), state: 'info' },
+        { label: 'Roles', value: String(roles.length), state: 'info' },
+        { label: 'Identity Providers', value: String(idps.filter(i => i.status === 'Connected').length), state: 'ok' },
+        { label: 'MFA Coverage', value: users.length ? `${Math.round(mfaOn / users.length * 100)}%` : '—', state: 'ok' },
+      ]
+    },
     insights: [
       { level: 'ok', text: 'Microsoft Entra ID is the primary identity provider; SCIM group sync is active for Platform Admins, SRE and Security.' },
       { level: 'warn', text: '1 user (dev@sbi.in) is suspended with MFA disabled — review before reactivation.' },
     ],
     tabs: [
-      { name: 'Users', collection: 'users', singular: 'User',
+      { name: 'Users', api: 'iam/users', singular: 'User',
         columns: [{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }, { key: 'group', label: 'Group' }, { key: 'status', label: 'Status', badge: true }, { key: 'mfa', label: 'MFA' }, { key: 'lastLogin', label: 'Last Login' }],
         defaults: { status: 'Active', mfa: 'On', role: 'viewer' },
         fields: [
           { name: 'name', label: 'Full Name', required: true },
           { name: 'email', label: 'Email', required: true, placeholder: 'user@sbi.in' },
           { name: 'role', label: 'Role', type: 'select', options: ROLES },
-          { name: 'group', label: 'Group', type: 'select', options: store.list('groups').map(g => g.name) },
+          { name: 'group', label: 'Group', type: 'select', options: GROUPS_OPT },
           { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Suspended'] },
           { name: 'mfa', label: 'MFA', type: 'select', options: ['On', 'Off'] },
         ] },
-      { name: 'Groups', collection: 'groups', singular: 'Group',
+      { name: 'Groups', api: 'iam/groups', singular: 'Group',
         columns: [{ key: 'name', label: 'Group' }, { key: 'source', label: 'Source' }, { key: 'members', label: 'Members' }, { key: 'role', label: 'Mapped Role' }],
         fields: [
           { name: 'name', label: 'Group Name', required: true },
@@ -47,21 +51,21 @@ export const CRUD_SPECS = {
           { name: 'role', label: 'Mapped Role', type: 'select', options: ROLES },
           { name: 'members', label: 'Members', type: 'number' },
         ] },
-      { name: 'Roles', collection: 'roles', singular: 'Role',
+      { name: 'Roles', api: 'iam/roles', singular: 'Role',
         columns: [{ key: 'name', label: 'Role' }, { key: 'scope', label: 'Scope' }, { key: 'permissions', label: 'Permissions' }, { key: 'builtin', label: 'Built-in' }],
         fields: [
           { name: 'name', label: 'Role Name', required: true },
           { name: 'scope', label: 'Scope', type: 'select', options: SCOPES },
           { name: 'permissions', label: 'Permissions', type: 'textarea', rows: 3, hint: 'e.g. clusters:*, workloads:read, security:policy:edit' },
         ] },
-      { name: 'Permissions', collection: 'permissions', singular: 'Permission',
+      { name: 'Permissions', api: 'iam/permissions', singular: 'Permission',
         columns: [{ key: 'resource', label: 'Resource' }, { key: 'verbs', label: 'Verbs' }, { key: 'category', label: 'Category' }],
         fields: [
           { name: 'resource', label: 'Resource', required: true },
           { name: 'verbs', label: 'Verbs', placeholder: 'get, list, create, delete' },
           { name: 'category', label: 'Category', type: 'select', options: ['Platform', 'Applications', 'Security', 'Registry', 'Automation', 'Governance', 'Administration'] },
         ] },
-      { name: 'Access Policies', collection: 'policies', singular: 'Policy',
+      { name: 'Access Policies', api: 'iam/policies', singular: 'Policy',
         columns: [{ key: 'name', label: 'Policy' }, { key: 'effect', label: 'Effect', badge: true }, { key: 'subjects', label: 'Subjects' }, { key: 'resources', label: 'Resources' }, { key: 'condition', label: 'Condition' }],
         defaults: { effect: 'Allow' },
         fields: [
@@ -71,7 +75,7 @@ export const CRUD_SPECS = {
           { name: 'resources', label: 'Resources', placeholder: 'clusters/*, workloads/*:read' },
           { name: 'condition', label: 'Condition', placeholder: 'mfa=true, network=corp' },
         ] },
-      { name: 'Identity Providers', collection: 'idps', singular: 'Provider',
+      { name: 'Identity Providers', api: 'iam/idps', singular: 'Provider',
         columns: [{ key: 'name', label: 'Provider' }, { key: 'type', label: 'Protocol' }, { key: 'tenant', label: 'Tenant / Domain' }, { key: 'status', label: 'Status', badge: true }, { key: 'users', label: 'Users' }, { key: 'default', label: 'Default' }],
         defaults: { type: 'OIDC', status: 'Connected', default: 'No' },
         fields: [
@@ -81,7 +85,7 @@ export const CRUD_SPECS = {
           { name: 'status', label: 'Status', type: 'select', options: ['Connected', 'Disabled'] },
           { name: 'default', label: 'Default', type: 'select', options: ['Yes', 'No'] },
         ] },
-      { name: 'Conditional Access', collection: 'conditionalAccess', singular: 'Rule',
+      { name: 'Conditional Access', api: 'iam/conditionalAccess', singular: 'Rule',
         columns: [{ key: 'name', label: 'Rule' }, { key: 'condition', label: 'Condition' }, { key: 'control', label: 'Control' }, { key: 'status', label: 'Status', badge: true }],
         defaults: { status: 'Enabled' },
         fields: [
@@ -90,7 +94,7 @@ export const CRUD_SPECS = {
           { name: 'control', label: 'Control', type: 'select', options: ['Require MFA', 'Block', 'Require compliant device', 'Require trusted network'] },
           { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Report-only', 'Disabled'] },
         ] },
-      { name: 'API Tokens', collection: 'apiTokens', singular: 'Token',
+      { name: 'API Tokens', api: 'iam/apiTokens', singular: 'Token',
         columns: [{ key: 'name', label: 'Name' }, { key: 'scope', label: 'Scope' }, { key: 'created', label: 'Created' }, { key: 'expires', label: 'Expires' }, { key: 'lastUsed', label: 'Last Used' }],
         defaults: { scope: 'read-only' },
         fields: [
@@ -98,10 +102,10 @@ export const CRUD_SPECS = {
           { name: 'scope', label: 'Scope', type: 'select', options: ['read-only', 'observability:read', 'clusters:write', 'security:read', 'full'] },
           { name: 'expires', label: 'Expires', type: 'date' },
         ] },
-      { name: 'Sessions', collection: 'sessions', singular: 'Session', create: false,
+      { name: 'Sessions', api: 'iam/sessions', singular: 'Session', create: false,
         columns: [{ key: 'user', label: 'User' }, { key: 'ip', label: 'IP' }, { key: 'device', label: 'Device' }, { key: 'started', label: 'Started' }],
         fields: [{ name: 'user', label: 'User' }] },
-      { name: 'Audit', collection: 'audit', readOnly: true,
+      { name: 'Audit', api: 'iam/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],
   },
