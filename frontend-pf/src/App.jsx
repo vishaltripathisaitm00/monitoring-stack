@@ -324,6 +324,12 @@ export default function App() {
   const [captureModalOpen,  setCaptureModalOpen]  = useState(false)
   const [capturedImg,       setCapturedImg]       = useState('')
   const [caption,           setCaption]           = useState('')
+  const [loggedIn,          setLoggedIn]          = useState(() => localStorage.getItem('moh_logged_in') === 'true')
+  const [loginUser,         setLoginUser]         = useState('')
+  const [loginPass,         setLoginPass]         = useState('')
+  const [loginError,        setLoginError]        = useState('')
+  const [isLoggingIn,       setIsLoggingIn]       = useState(false)
+  const [rightPanelOpen,    setRightPanelOpen]    = useState(true)
 
   // Search & Command Palette States
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)

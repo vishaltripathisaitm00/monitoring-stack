@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { PageSection, Title, Content, Grid, GridItem, Label, Card, CardTitle, CardBody, Alert } from '@patternfly/react-core'
 import { Table, Thead, Tr, Th, Tbody, Td } from '@patternfly/react-table'
+import { Kpi, Loading } from '../components.jsx'
 
 export default function AiPlatform() {
   const [tab, setTab] = useState('overview')
