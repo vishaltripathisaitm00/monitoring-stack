@@ -1,0 +1,202 @@
+/* ===========================================================================
+   Cognitive Operations Interface (COI) — component kit
+   Flat · sharp · dark-first · semantic colour only · 8px radius · 90% signal.
+   Every module renders: Context Bar → KPI → Insights → Data → Actions.
+   =========================================================================== */
+import { useState } from 'react'
+
+export const STATE = {
+  ok:   { c: 'var(--state-ok)',   t: 'Healthy'  },
+  warn: { c: 'var(--state-warn)', t: 'Warning'  },
+  crit: { c: 'var(--state-crit)', t: 'Critical' },
+  info: { c: 'var(--state-info)', t: 'Info'     },
+  ai:   { c: 'var(--moh-ai)',     t: 'AI'       },
+  idle: { c: 'var(--moh-text-muted)', t: '—'    },
+}
+const sc = (s) => (STATE[s] || STATE.idle).c
+
+/* ── Context Bar — page identity + live meta ──────────────────────────────── */
+export function ContextBar({ title, subtitle, meta = [] }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
+      <div>
+        <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--moh-text-heading)', margin: 0 }}>{title}</h1>
+        {subtitle && <p style={{ fontSize: 13, color: 'var(--moh-text-muted)', margin: '4px 0 0' }}>{subtitle}</p>}
+      </div>
+      {meta.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {meta.map((m, i) => (
+            <span key={i} style={{ fontSize: 12, color: 'var(--moh-text-muted)', border: '1px solid var(--moh-border)', borderRadius: 6, padding: '4px 10px' }}>
+              <span style={{ opacity: 0.7 }}>{m.k}</span> <b style={{ color: 'var(--moh-text)' }}>{m.v}</b>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ── KPI tile — flat, semantic accent bar, one big number ─────────────────── */
+export function Kpi({ label, value, state = 'info', delta }) {
+  return (
+    <div style={{ background: 'var(--moh-surface)', border: '1px solid var(--moh-border)', borderRadius: 8, padding: '16px 18px', position: 'relative', overflow: 'hidden' }}>
+      <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: sc(state) }} />
+      <div style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--moh-text-muted)', marginBottom: 6 }}>{label}</div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontSize: 28, fontWeight: 800, lineHeight: 1, color: 'var(--moh-text-heading)' }}>{value}</span>
+        {delta && <span style={{ fontSize: 12, fontWeight: 600, color: sc(delta.state || 'idle') }}>{delta.v}</span>}
+      </div>
+    </div>
+  )
+}
+
+export function KpiRow({ items }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(180px, 1fr))`, gap: 12, marginBottom: 24 }}>
+      {items.map((k, i) => <Kpi key={i} {...k} />)}
+    </div>
+  )
+}
+
+/* ── Status pill ──────────────────────────────────────────────────────────── */
+export function StatusPill({ state = 'idle', children }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: sc(state) }}>
+      <span style={{ width: 7, height: 7, borderRadius: '50%', background: sc(state) }} />
+      {children || (STATE[state] || STATE.idle).t}
+    </span>
+  )
+}
+
+/* ── Section block ────────────────────────────────────────────────────────── */
+export function Section({ title, hint, action, children }) {
+  return (
+    <section style={{ marginBottom: 24 }}>
+      {(title || action) && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <div>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--moh-text-heading)', margin: 0 }}>{title}</h2>
+            {hint && <p style={{ fontSize: 12, color: 'var(--moh-text-muted)', margin: '2px 0 0' }}>{hint}</p>}
+          </div>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+/* ── AI Insight line ──────────────────────────────────────────────────────── */
+export function Insight({ level = 'info', text }) {
+  return (
+    <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'var(--moh-surface)', border: '1px solid var(--moh-border)', borderLeft: `3px solid ${sc(level)}`, borderRadius: 8, padding: '10px 12px' }}>
+      <span style={{ fontSize: 13, color: sc(level), fontWeight: 700, lineHeight: 1.5 }}>•</span>
+      <span style={{ fontSize: 13, color: 'var(--moh-text)', lineHeight: 1.5 }}>{text}</span>
+    </div>
+  )
+}
+
+/* ── Data table — clean, dense, semantic cells ────────────────────────────── */
+export function DataTable({ cols, rows }) {
+  return (
+    <div style={{ border: '1px solid var(--moh-border)', borderRadius: 8, overflow: 'hidden', background: 'var(--moh-surface)' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+        <thead>
+          <tr style={{ background: 'var(--moh-surface-2)' }}>
+            {cols.map((c, i) => (
+              <th key={i} style={{ textAlign: 'left', padding: '10px 14px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--moh-text-muted)', fontWeight: 600, borderBottom: '1px solid var(--moh-border)' }}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, ri) => (
+            <tr key={ri} className="coi-row" style={{ borderBottom: ri < rows.length - 1 ? '1px solid var(--moh-border)' : 'none' }}>
+              {r.map((cell, ci) => (
+                <td key={ci} style={{ padding: '10px 14px', color: 'var(--moh-text)', verticalAlign: 'middle' }}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+          {rows.length === 0 && (
+            <tr><td colSpan={cols.length} style={{ padding: 24, textAlign: 'center', color: 'var(--moh-text-muted)', fontSize: 13 }}>No records.</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/* ── Action bar ───────────────────────────────────────────────────────────── */
+export function ActionBar({ actions = [], onAction }) {
+  if (!actions.length) return null
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }}>
+      {actions.map((a, i) => (
+        <button key={i} onClick={() => onAction && onAction(a)}
+          style={{ fontSize: 13, fontWeight: 600, padding: '7px 14px', borderRadius: 6, cursor: 'pointer',
+            background: i === 0 ? 'var(--state-info)' : 'transparent',
+            border: `1px solid ${i === 0 ? 'var(--state-info)' : 'var(--moh-border-accent)'}`,
+            color: i === 0 ? '#fff' : 'var(--moh-text)' }}>
+          {a}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/* ── Module sub-tabs (Overview / Inventory / Configuration / …) ───────────── */
+export function ModuleTabs({ tabs, active, onChange }) {
+  return (
+    <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--moh-border)', marginBottom: 24, overflowX: 'auto' }}>
+      {tabs.map((t) => {
+        const on = t === active
+        return (
+          <button key={t} onClick={() => onChange(t)}
+            style={{ fontSize: 13, fontWeight: 600, padding: '10px 14px', cursor: 'pointer', whiteSpace: 'nowrap',
+              background: 'transparent', border: 'none',
+              color: on ? 'var(--moh-text-heading)' : 'var(--moh-text-muted)',
+              boxShadow: on ? 'inset 0 -2px 0 var(--state-info)' : 'none' }}>
+            {t}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ── Module scaffold — drives every business module from a spec ───────────── */
+export function Module({ spec, onAction }) {
+  const tabs = spec.tabs || ['Overview']
+  const [tab, setTab] = useState(tabs[0])
+  const view = (spec.views && spec.views[tab]) || {}
+  const isOverview = tab === 'Overview'
+
+  return (
+    <div>
+      <ContextBar title={spec.title} subtitle={spec.subtitle} meta={spec.meta} />
+      <ModuleTabs tabs={tabs} active={tab} onChange={setTab} />
+
+      {/* KPI row — overview leads with the numbers */}
+      {isOverview && spec.kpis && <KpiRow items={spec.kpis} />}
+
+      {/* AI insights */}
+      {isOverview && spec.insights && spec.insights.length > 0 && (
+        <Section title="Insights" hint="Generated by Meghadoot AI from correlated signals">
+          <div style={{ display: 'grid', gap: 8 }}>
+            {spec.insights.map((it, i) => <Insight key={i} {...it} />)}
+          </div>
+        </Section>
+      )}
+
+      {/* Data for the active tab */}
+      {view.table && (
+        <Section title={view.title || tab} hint={view.hint} action={view.action}>
+          <DataTable cols={view.table.cols} rows={view.table.rows} />
+        </Section>
+      )}
+      {view.custom}
+
+      {/* Actions */}
+      <ActionBar actions={isOverview ? spec.actions : view.actions} onAction={onAction} />
+    </div>
+  )
+}
