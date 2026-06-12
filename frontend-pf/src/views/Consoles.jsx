@@ -1541,12 +1541,9 @@ export function MultiClusterManager() {
   return (
     <PageSection isFilled hasBodyWrapper={false} padding={{ default: 'noPadding' }}>
       <EngineHeader
-        title="MOH Fleet Manager"
-        blurb="Open Cluster Management — cluster fleet, cluster sets, placement policies, manifest works, and workload distribution across all managed clusters."
-        liveUrl={`${ACS_URL}/main/dashboard`}
-        liveName="ACS"
-        liveColor="#f05a28"
-        liveLetterIcon="A"
+        title="Meghadoot Fleet"
+        blurb="Multi-cluster management — cluster fleet, cluster sets, placement policies, manifest works, and workload distribution across all managed clusters."
+        liveColor="#009596"
         compact={compact}
         onCompact={() => setCompact(v => !v)}
       />
@@ -2064,12 +2061,12 @@ export function ClusterSecurity() {
   return (
     <PageSection isFilled hasBodyWrapper={false} padding={{ default: 'noPadding' }}>
       <EngineHeader
-        title="MOH Security Engine"
-        blurb="Advanced Cluster Security — violations, risk scoring, network graph, CVE management, compliance frameworks, RBAC, and integrations. Powered by ACS v4.11."
+        title="Meghadoot Shield"
+        blurb="Cluster security — violations, risk scoring, network graph, CVE management, compliance frameworks, RBAC, and integrations across your managed clusters."
         liveUrl="http://localhost:8081/main/dashboard"
-        liveName="ACS"
-        liveColor="#f05a28"
-        liveLetterIcon="A"
+        liveName="Meghadoot Shield"
+        liveColor="#7c3aed"
+        liveLetterIcon="M"
         compact={compact}
         onCompact={() => setCompact(v => !v)}
       />
