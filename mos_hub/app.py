@@ -1055,6 +1055,71 @@ def iam_delete(collection: str, obj_id: str):
     return {"status": "success" if ok else "not_found"}
 
 
+# ============================================================ Ops store (server-backed CRUD)
+OPS = _centers.OpsStore(DB_DIR)
+
+
+@app.get("/api/v1/ops/{collection}")
+def ops_list(collection: str):
+    if collection not in _centers.OPS_COLLECTIONS:
+        return JSONResponse({"error": "unknown collection"}, status_code=404)
+    return OPS.list(collection)
+
+
+@app.post("/api/v1/ops/{collection}")
+async def ops_create(collection: str, request: Request):
+    if collection not in _centers.OPS_COLLECTIONS or collection == "audit":
+        return JSONResponse({"error": "not writable"}, status_code=400)
+    return OPS.create(collection, await request.json())
+
+
+@app.put("/api/v1/ops/{collection}/{obj_id}")
+async def ops_update(collection: str, obj_id: str, request: Request):
+    if collection not in _centers.OPS_COLLECTIONS or collection == "audit":
+        return JSONResponse({"error": "not writable"}, status_code=400)
+    row = OPS.update(collection, obj_id, await request.json())
+    return row if row is not None else JSONResponse({"error": "not found"}, status_code=404)
+
+
+@app.delete("/api/v1/ops/{collection}/{obj_id}")
+def ops_delete(collection: str, obj_id: str):
+    if collection not in _centers.OPS_COLLECTIONS or collection == "audit":
+        return JSONResponse({"error": "not writable"}, status_code=400)
+    return {"status": "success" if OPS.delete(collection, obj_id) else "not_found"}
+
+
+# ============================================================ Discovery / Lifecycle / CMDB / AI
+@app.get("/api/v1/discovery/inventory")
+def discovery_inventory():
+    return _centers.discovery_inventory()
+
+
+@app.post("/api/v1/discovery/onboard")
+async def discovery_onboard(request: Request):
+    payload = await request.json()
+    res = _centers.onboard(payload)
+    append_event({"id": f"ev-{int(datetime.now().timestamp())}",
+                  "title": f"Cluster Onboarding: {res['cluster']}", "type": "Info",
+                  "target": "discovery", "message": res["message"], "timestamp": now_str(), "read": False})
+    return res
+
+
+@app.get("/api/v1/lifecycle")
+def get_lifecycle():
+    return _centers.lifecycle()
+
+
+@app.get("/api/v1/cmdb")
+def get_cmdb():
+    return {"assets": OPS.list("assets")}
+
+
+@app.post("/api/v1/ai/chat")
+async def ai_chat(request: Request):
+    body = await request.json()
+    return _centers.ai_chat(body.get("prompt", ""), body.get("context", ""))
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
