@@ -237,3 +237,203 @@ class IamStore:
         self._audit(db, "Delete", coll, (target or {}).get("name") or (target or {}).get("email") or _id)
         self._write(db)
         return target is not None
+
+
+# ════════════════════════════════════════════════════════ Ops store (generic CRUD)
+OPS_COLLECTIONS = ("connections", "integrations", "pipelines", "runbooks", "tenants",
+                   "gitopsApps", "policies", "aiProviders", "knowledge", "assets",
+                   "notifRules", "audit")
+
+
+def _ops_seed():
+    return {
+        "connections": [
+            {"id": _uid("cn"), "name": "PROD-01 API", "type": "Cluster", "endpoint": "https://api.prod-01:6443", "health": "OK", "status": "Connected"},
+            {"id": _uid("cn"), "name": "DR Mirror Registry", "type": "Registry", "endpoint": "registry.dr.sbi:8443", "health": "OK", "status": "Connected"},
+            {"id": _uid("cn"), "name": "ServiceNow", "type": "Ticketing", "endpoint": "sbi.service-now.com", "health": "OK", "status": "Connected"},
+        ],
+        "integrations": [
+            {"id": _uid("in"), "name": "Slack", "category": "Chat", "target": "#sbi-sre-alerts", "status": "Enabled"},
+            {"id": _uid("in"), "name": "Microsoft Teams", "category": "Chat", "target": "Platform Ops", "status": "Enabled"},
+            {"id": _uid("in"), "name": "Jira", "category": "Ticketing", "target": "OPS project", "status": "Enabled"},
+            {"id": _uid("in"), "name": "ServiceNow", "category": "Ticketing", "target": "INC queue", "status": "Enabled"},
+            {"id": _uid("in"), "name": "SMTP", "category": "Email", "target": "smtp.sbi.bank.in", "status": "Enabled"},
+            {"id": _uid("in"), "name": "PagerDuty", "category": "PagerDuty", "target": "SRE escalation", "status": "Disabled"},
+        ],
+        "pipelines": [
+            {"id": _uid("pl"), "name": "build-banking-core", "repo": "git@sbi:banking-core", "trigger": "git push", "lastRun": "12m ago", "status": "Succeeded"},
+            {"id": _uid("pl"), "name": "deploy-card-gateway", "repo": "git@sbi:card-gateway", "trigger": "manual", "lastRun": "1h ago", "status": "Succeeded"},
+            {"id": _uid("pl"), "name": "nightly-image-scan", "repo": "git@sbi:platform", "trigger": "cron", "lastRun": "6h ago", "status": "Unstable"},
+        ],
+        "runbooks": [
+            {"id": _uid("rb"), "name": "etcd-defrag", "category": "Maintenance", "approval": "CAB", "status": "Ready"},
+            {"id": _uid("rb"), "name": "rotate-certificates", "category": "Security", "approval": "2-level", "status": "Ready"},
+            {"id": _uid("rb"), "name": "scale-deployment", "category": "Operations", "approval": "1-level", "status": "Ready"},
+        ],
+        "tenants": [
+            {"id": _uid("tn"), "name": "banking-prod", "owner": "core-bank", "quotaCpu": "120/160", "quotaMem": "480/600Gi", "status": "Healthy"},
+            {"id": _uid("tn"), "name": "card-gateway", "owner": "cards", "quotaCpu": "40/80", "quotaMem": "160/300Gi", "status": "Healthy"},
+            {"id": _uid("tn"), "name": "stage", "owner": "qa", "quotaCpu": "20/60", "quotaMem": "80/240Gi", "status": "Log gap"},
+        ],
+        "gitopsApps": [
+            {"id": _uid("ga"), "name": "banking-core", "namespace": "sbi-banking-prod", "cluster": "PROD-01,PROD-02", "sync": "Synced", "health": "Healthy"},
+            {"id": _uid("ga"), "name": "card-gateway", "namespace": "sbi-card", "cluster": "PROD-02", "sync": "Synced", "health": "Healthy"},
+            {"id": _uid("ga"), "name": "retail-web", "namespace": "sbi-retail", "cluster": "PROD-01", "sync": "OutOfSync", "health": "Progressing"},
+        ],
+        "policies": [
+            {"id": _uid("ap"), "name": "ocp-scc-restrict", "category": "Security", "status": "Compliant", "remediation": "enforce"},
+            {"id": _uid("ap"), "name": "no-privileged-containers", "category": "Security", "status": "NonCompliant", "remediation": "inform"},
+            {"id": _uid("ap"), "name": "etcd-backup-retention-14d", "category": "Operations", "status": "Compliant", "remediation": "inform"},
+        ],
+        "aiProviders": [
+            {"id": _uid("ai"), "name": "Groq", "type": "Hosted (OpenAI-compatible)", "model": "llama-3.3-70b", "status": "Primary", "default": "Yes"},
+            {"id": _uid("ai"), "name": "Anthropic", "type": "Hosted", "model": "claude-opus-4-8", "status": "Connected", "default": "No"},
+            {"id": _uid("ai"), "name": "vLLM (in-cluster)", "type": "Self-hosted", "model": "mistral-7b", "status": "Connected", "default": "No"},
+            {"id": _uid("ai"), "name": "Ollama (air-gapped)", "type": "Local", "model": "llama3", "status": "Disabled", "default": "No"},
+        ],
+        "knowledge": [
+            {"id": _uid("kb"), "title": "etcd WAL fsync latency runbook", "category": "Operations", "author": "SRE", "updated": _now()},
+            {"id": _uid("kb"), "title": "Quay air-gapped mirror recovery", "category": "Registry", "author": "Platform", "updated": _now()},
+            {"id": _uid("kb"), "title": "RBI compliance evidence checklist", "category": "Compliance", "author": "Security", "updated": _now()},
+        ],
+        "assets": [
+            {"id": _uid("as"), "name": "PROD-01", "kind": "Cluster", "owner": "core-bank", "env": "Production", "criticality": "Critical"},
+            {"id": _uid("as"), "name": "core-db-01", "kind": "VirtualMachine", "owner": "core-bank", "env": "Production", "criticality": "Critical"},
+            {"id": _uid("as"), "name": "quay-registry-mumbai", "kind": "Registry", "owner": "platform", "env": "Production", "criticality": "High"},
+            {"id": _uid("as"), "name": "a100-pool", "kind": "GPU Pool", "owner": "ai-platform", "env": "Production", "criticality": "Medium"},
+        ],
+        "notifRules": [
+            {"id": _uid("nr"), "name": "Critical → WhatsApp + SMS + ServiceNow", "severity": "Critical", "channels": "WhatsApp, SMS, ServiceNow", "status": "Enabled"},
+            {"id": _uid("nr"), "name": "Warning → Email + Slack", "severity": "Warning", "channels": "Email, Slack", "status": "Enabled"},
+            {"id": _uid("nr"), "name": "Info → Slack", "severity": "Info", "channels": "Slack", "status": "Enabled"},
+        ],
+        "audit": [],
+    }
+
+
+class OpsStore(IamStore):
+    """Generic operable-center store (ops.json) — reuses IamStore CRUD logic."""
+    def __init__(self, db_dir):
+        self.path = os.path.join(db_dir, "ops.json")
+        if not os.path.exists(self.path):
+            self._write(_ops_seed())
+
+    def _read(self):
+        try:
+            with open(self.path) as f:
+                return json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return _ops_seed()
+
+
+# ════════════════════════════════════════════════════════ Discovery / onboarding
+def discovery_inventory():
+    """Resources the universal discovery engine has found (read-only, vision.md)."""
+    kinds = [
+        ("ClusterVersion", "config", 6), ("ClusterOperator", "config", 198), ("Node", "core", 48),
+        ("MachineConfigPool", "machineconfiguration", 12), ("Namespace", "core", 142),
+        ("Deployment", "apps", 612), ("StatefulSet", "apps", 88), ("DaemonSet", "apps", 54),
+        ("Service", "core", 740), ("Route", "route", 210), ("StorageClass", "storage", 8),
+        ("PersistentVolumeClaim", "core", 1240), ("Operator", "operators", 33),
+        ("VirtualMachine", "kubevirt", 138), ("BareMetalHost", "metal3", 18),
+        ("Certificate", "cert-manager", 96), ("NetworkPolicy", "networking", 220),
+        ("ManagedCluster", "ocm", 6), ("ImageRegistry", "imageregistry", 3),
+        ("Prometheus", "monitoring", 2), ("Loki", "logging", 1), ("Kiali", "mesh", 1),
+        ("DataScienceCluster", "rhoai", 1), ("GPU", "nvidia", 8),
+    ]
+    return {
+        "summary": {"clusters": 6, "kinds": len(kinds), "resources": sum(k[2] for k in kinds), "lastScan": _now()},
+        "inventory": [{"kind": k, "group": g, "count": c, "discovered": True} for k, g, c in kinds],
+    }
+
+
+def onboard(payload):
+    name = payload.get("name") or payload.get("api_url") or "new-cluster"
+    return {"status": "accepted", "cluster": name,
+            "message": f"Discovery scheduled for {name}. Read-only, non-intrusive scan in progress.",
+            "steps": ["Validate endpoint", "Authenticate", "Discover ClusterVersion & Operators",
+                      "Discover Nodes & MCPs", "Discover workloads & storage", "Index inventory"]}
+
+
+# ════════════════════════════════════════════════════════ Lifecycle manager
+def lifecycle():
+    comps = [
+        ("OpenShift", "4.16.8", "4.16.11", "Full support", 0, "2027-04"),
+        ("ACM", "2.11.2", "2.12.0", "Full support", 1, "2026-12"),
+        ("ACS", "4.5.1", "4.6.0", "Full support", 0, "2027-01"),
+        ("Quay", "3.11.3", "3.12.0", "Full support", 2, "2026-10"),
+        ("Prometheus", "2.53", "2.54", "Maintenance", 0, "2026-09"),
+        ("Grafana", "10.4.2", "11.1.0", "Full support", 1, "2027-03"),
+        ("Loki", "3.0.0", "3.1.0", "Full support", 0, "2027-02"),
+        ("OpenShift Service Mesh", "2.6.0", "2.6.2", "Full support", 0, "2026-11"),
+        ("ODF", "4.16.1", "4.16.2", "Full support", 0, "2027-04"),
+        ("AAP", "2.5", "2.5.1", "Full support", 0, "2027-05"),
+    ]
+    def stat(cur, avail, cves):
+        if cves >= 2:
+            return "Patch available"
+        if cur != avail:
+            return "Update available"
+        return "Up to date"
+    return {
+        "summary": {"components": len(comps), "updates": sum(1 for c in comps if c[1] != c[2]),
+                    "cves": sum(c[4] for c in comps), "eolSoon": sum(1 for c in comps if c[5] < "2026-12")},
+        "components": [{"component": c[0], "current": c[1], "available": c[2], "support": c[3],
+                        "cves": c[4], "eol": c[5], "status": stat(c[1], c[2], c[4])} for c in comps],
+    }
+
+
+# ════════════════════════════════════════════════════════ AI chat (Groq → Anthropic → local)
+def _http_json(url, headers, body, timeout=30):
+    import urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST")
+    for k, v in headers.items():
+        req.add_header(k, v)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def ai_chat(prompt, context=""):
+    """Route to Groq (primary, vision.md) → Anthropic → deterministic local synthesis."""
+    sys = ("You are Meghadoot AI, the operations copilot for an air-gapped OpenShift "
+           "banking platform. Be concise, technical and action-oriented.")
+    groq = os.environ.get("GROQ_API_KEY", "").strip()
+    anth = os.environ.get("MOH_ANTHROPIC_API_KEY", "").strip()
+    user = (context + "\n\n" + prompt).strip()
+    try:
+        if groq:
+            d = _http_json("https://api.groq.com/openai/v1/chat/completions",
+                           {"Authorization": f"Bearer {groq}", "Content-Type": "application/json"},
+                           {"model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                            "messages": [{"role": "system", "content": sys}, {"role": "user", "content": user}],
+                            "max_tokens": 700})
+            return {"provider": "Groq", "reply": d["choices"][0]["message"]["content"]}
+        if anth:
+            d = _http_json("https://api.anthropic.com/v1/messages",
+                           {"x-api-key": anth, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
+                           {"model": os.environ.get("MOH_ANTHROPIC_MODEL", "claude-opus-4-8"),
+                            "max_tokens": 700, "system": sys, "messages": [{"role": "user", "content": user}]})
+            return {"provider": "Anthropic", "reply": d["content"][0]["text"]}
+    except Exception as e:  # noqa: BLE001 — air-gapped fallback below
+        return {"provider": "local", "reply": _local_synth(prompt) + f"\n\n_(external AI unavailable: {e})_"}
+    return {"provider": "local", "reply": _local_synth(prompt)}
+
+
+def _local_synth(prompt):
+    p = prompt.lower()
+    if "etcd" in p:
+        return ("etcd WAL fsync latency on PROD-01 master-0 is trending above 80ms. Likely cause: disk "
+                "I/O contention on the control-plane datastore. Recommended: run the `etcd-defrag` runbook "
+                "during the next maintenance window and verify backend storage IOPS headroom.")
+    if "cve" in p or "vuln" in p or "security" in p:
+        return ("3 critical CVEs are present across 4 base images (incl. CVE-2024-34064). All are fixable in "
+                "patched tags. Recommended: generate a CVE remediation plan from the Security Center and re-scan.")
+    if "upgrade" in p:
+        return ("PROD-01 is upgrade-ready to 4.16.11 with Low risk; 2 deprecated APIs are still in use — remediate "
+                "before moving to 4.17. Generate the upgrade and rollback plans from the Upgrade Center.")
+    if "cost" in p or "capacity" in p or "finops" in p:
+        return ("Storage class thin-encrypted is projected to exhaust in 14 days. Consolidating 4 idle dev nodes "
+                "recovers ~₹1.02L/month with no SLA impact.")
+    return ("I've correlated the current signals across clusters, security, observability and capacity. "
+            "No new critical incidents beyond the open etcd latency alert on PROD-01. Ask about a specific "
+            "cluster, CVE, upgrade, or capacity forecast for a focused analysis.")
