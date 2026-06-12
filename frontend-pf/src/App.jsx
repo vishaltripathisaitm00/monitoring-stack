@@ -34,86 +34,289 @@ import InfrastructureIcon from '@patternfly/react-icons/dist/esm/icons/infrastru
 
 import './lib/html2canvas.js'
 
-import Overview from './views/Overview.jsx'
-import Telemetry from './views/Telemetry.jsx'
-import Operators from './views/Operators.jsx'
-import Workloads from './views/Workloads.jsx'
-import Etcd from './views/Etcd.jsx'
-import Certificates from './views/Certificates.jsx'
-import Disconnected from './views/Disconnected.jsx'
-import Binaries from './views/Binaries.jsx'
-import Alerts from './views/Alerts.jsx'
-import Notifications from './views/Notifications.jsx'
+import Home from './views/Home.jsx'
+import Executive from './views/Executive.jsx'
+import Operations from './views/Operations.jsx'
+import Kubernetes from './views/Kubernetes.jsx'
+import Applications from './views/Applications.jsx'
+import Observability from './views/Observability.jsx'
+import Security from './views/Security.jsx'
+import Virtualization from './views/Virtualization.jsx'
+import AiPlatform from './views/AiPlatform.jsx'
+import Registry from './views/Registry.jsx'
+import Automation from './views/Automation.jsx'
+import Capacity from './views/Capacity.jsx'
+import Governance from './views/Governance.jsx'
 import Reports from './views/Reports.jsx'
-import Settings from './views/Settings.jsx'
-import { Grafana, ServiceMesh, Alertmanager, Prometheus, Loki, MultiClusterManager, ClusterSecurity } from './views/Consoles.jsx'
-import ComponentHub from './views/ComponentHub.jsx'
+import Administration from './views/Administration.jsx'
+
 import Chatbot from './Chatbot.jsx'
 import NotificationPanel from './NotificationPanel.jsx'
 import { api, post } from './api.js'
 
 const ICON_MAP = {
-  overview:      <TachometerAltIcon />,
-  telemetry:     <ChartBarIcon />,
-  operators:     <CubesIcon />,
-  workloads:     <CubeIcon />,
-  etcd:          <DatabaseIcon />,
-  certs:         <KeyIcon />,
-  disconnected:  <CloudIcon />,
-  binaries:      <DownloadIcon />,
-  alerts:        <ExclamationTriangleIcon />,
-  notifications: <EnvelopeIcon />,
-  reports:       <FileAltIcon />,
-  grafana:       <ChartLineIcon />,
-  mesh:          <ShareAltIcon />,
-  prometheus:    <SearchIcon />,
-  loki:          <ListIcon />,
-  alertmanager:  <BellIcon />,
-  acm:           <ServerIcon />,
-  acs:           <ShieldAltIcon />,
-  components:    <InfrastructureIcon />,
-  settings:      <CogIcon />,
+  home:           <TachometerAltIcon />,
+  executive:      <ChartBarIcon />,
+  operations:     <ServerIcon />,
+  kubernetes:     <CubesIcon />,
+  applications:   <CubeIcon />,
+  observability:  <ChartLineIcon />,
+  security:       <ShieldAltIcon />,
+  virtualization: <CloudIcon />,
+  'ai-platform':  <RobotIcon />,
+  registry:       <DatabaseIcon />,
+  automation:     <ShareAltIcon />,
+  capacity:       <SearchIcon />,
+  governance:     <KeyIcon />,
+  reports:        <FileAltIcon />,
+  administration: <CogIcon />,
 }
 
 const GROUPS = [
-  { title: 'Fleet', items: [
-    ['overview',  'Command Centre',        Overview],
-    ['telemetry', 'Resource Telemetry',    Telemetry],
+  { title: 'Overview', items: [
+    ['home',          'Home',                   Home],
+    ['executive',     'Executive Center',       Executive],
   ]},
-  { title: 'Operator Health', items: [
-    ['operators',   'Cluster Operators',      Operators],
-    ['workloads',   'Workload & Scheduling',  Workloads],
-    ['components',  'Platform Components',    ComponentHub],
-    ['etcd',        'etcd Deep Health',       Etcd],
-    ['certs',       'Certificate Lifecycle',  Certificates],
+  { title: 'Platform Ops', items: [
+    ['operations',    'Platform Operations',    Operations],
+    ['kubernetes',    'Kubernetes & OpenShift', Kubernetes],
+    ['applications',  'Applications',           Applications],
   ]},
-  { title: 'Disconnected', items: [
-    ['disconnected', 'Disconnected Stack', Disconnected],
-    ['binaries',     'Binary Store',       Binaries],
-  ]},
-  { title: 'Telemetry & Response', items: [
-    ['alerts',        'Alerting & Diagnostics',  Alerts],
-    ['notifications', 'Notification Gateway',    Notifications],
-    ['reports',       'Diagnostic Records',      Reports],
-  ]},
-  { title: 'Enterprise Core Engines', items: [
-    ['grafana',      'Metrics & Analytics Engine',      Grafana],
-    ['mesh',         'Service Mesh Inspector',           ServiceMesh],
-    ['prometheus',   'Telemetry Query Engine',           Prometheus],
-    ['loki',         'Log Stream Analyzer',              Loki],
-    ['alertmanager', 'Alarm Gateway & Router',           Alertmanager],
-    ['acm',          'Multi-Cluster Manager (ACM)',       MultiClusterManager],
-    ['acs',          'Advanced Cluster Security (ACS)',   ClusterSecurity],
+  { title: 'Intelligence', items: [
+    ['observability', 'Observability',         Observability],
+    ['security',      'Security',              Security],
+    ['virtualization','Virtualization',        Virtualization],
+    ['ai-platform',   'AI Platform',           AiPlatform],
+    ['registry',      'Registry',              Registry],
   ]},
   { title: 'Management', items: [
-    ['settings', 'Settings & Connections', Settings],
-  ]},
+    ['automation',    'Automation',            Automation],
+    ['capacity',      'Capacity & FinOps',     Capacity],
+    ['governance',    'Governance',            Governance],
+    ['reports',       'Reports',               Reports],
+    ['administration','Administration',         Administration],
+  ]}
 ]
 
 const VIEW = Object.fromEntries(GROUPS.flatMap((g) => g.items.map(([k, , C]) => [k, C])))
 
+function AiContextPanel({ view }) {
+  const getInsights = () => {
+    switch (view) {
+      case 'home':
+        return {
+          title: 'Mission Control Insights',
+          score: '98%',
+          items: [
+            { type: 'info', text: 'All core sovereign clusters reporting normal quorum.' },
+            { type: 'warning', text: 'TLS certificate expiration warning on 2 endpoints.' },
+            { type: 'critical', text: 'Velero backup warning: last schedule run failed for dev.' }
+          ],
+          actions: ['Run backup verification', 'Trigger cert renewal']
+        }
+      case 'executive':
+        return {
+          title: 'Executive Financial Insights',
+          score: 'A+',
+          items: [
+            { type: 'info', text: 'FinOps saving opportunities: consolidation of idle nodes can save $12,400.' },
+            { type: 'info', text: 'SLA target compliant: 99.982% overall availability.' }
+          ],
+          actions: ['Export Executive PDF', 'Review FinOps Report']
+        }
+      case 'operations':
+        return {
+          title: 'Operational Copilot',
+          score: '92%',
+          items: [
+            { type: 'critical', text: 'etcd latency increasing on SBI-PROD-01 (master-0).' },
+            { type: 'warning', text: 'Volume storage class thin-encrypted projected full in 14 days.' },
+            { type: 'info', text: 'Ingress cert expires in 21 days.' }
+          ],
+          actions: ['Defrag etcd', 'Renew ingress cert', 'Expand storage class']
+        }
+      case 'kubernetes':
+        return {
+          title: 'Cluster Topology Insights',
+          score: '100%',
+          items: [
+            { type: 'info', text: 'Nodes: master-0/1/2 fully balanced and ready.' },
+            { type: 'warning', text: 'MachineConfigPool master is updating.' }
+          ],
+          actions: ['Check update status', 'Inspect nodes']
+        }
+      case 'applications':
+        return {
+          title: 'Service Mesh Telemetry',
+          score: '96%',
+          items: [
+            { type: 'info', text: 'Istio routing rules normal for sbi-retail.' },
+            { type: 'warning', text: 'Traffic latency spike on routes matching /api/v1/checkout.' }
+          ],
+          actions: ['Trace transit-api routes', 'De-escalate circuit breakers']
+        }
+      case 'observability':
+        return {
+          title: 'Observability Telemetry',
+          score: '98%',
+          items: [
+            { type: 'info', text: 'Prometheus scraping target ratios at 99.9%.' },
+            { type: 'warning', text: 'Loki ingress ingestion rate increased by 20%.' }
+          ],
+          actions: ['View active Alerts', 'Query logs console']
+        }
+      case 'security':
+        return {
+          title: 'ACS Risk Summary',
+          score: '94/100',
+          items: [
+            { type: 'critical', text: 'Critical vulnerability (CVE-2024-34064) detected on base images.' },
+            { type: 'warning', text: 'Namespace sbi-dev violates privilege escalation policy.' }
+          ],
+          actions: ['Generate CVE Remediation', 'Fix compliance policies']
+        }
+      case 'virtualization':
+        return {
+          title: 'OpenShift Virtualization Insights',
+          score: '97%',
+          items: [
+            { type: 'info', text: '138 VMs running, 1 migrating, 3 stopped.' },
+            { type: 'warning', text: 'Migration throughput limited by storage IOPS.' }
+          ],
+          actions: ['Optimize VM migration', 'Verify storage snapshots']
+        }
+      case 'ai-platform':
+        return {
+          title: 'RHOAI GPU Telemetry',
+          score: '84%',
+          items: [
+            { type: 'info', text: 'Active GPU temperature: 62°C (A100).' },
+            { type: 'info', text: 'vLLM replica auto-scaled successfully.' }
+          ],
+          actions: ['Inspect vLLM pods', 'Monitor GPU allocation']
+        }
+      case 'registry':
+        return {
+          title: 'Quay Sync Inspector',
+          score: '99%',
+          items: [
+            { type: 'info', text: 'Air-gapped sync catalog matches catalog index.' },
+            { type: 'warning', text: 'Quay replication latency is 14 mins.' }
+          ],
+          actions: ['Force Quay sync', 'Verify Image pull secrets']
+        }
+      case 'automation':
+        return {
+          title: 'Remediation Engine',
+          score: 'Active',
+          items: [
+            { type: 'info', text: 'Ansible Automation Platform webhook listeners active.' },
+            { type: 'info', text: 'Last remedy: defrag etcd finished successfully.' }
+          ],
+          actions: ['Verify Ansible credentials', 'Launch AAP templates']
+        }
+      case 'capacity':
+        return {
+          title: 'Capacity & FinOps Insights',
+          score: '74%',
+          items: [
+            { type: 'critical', text: 'SBI-PROD-01 storage class thin-encrypted exhaust projections: 14 days.' },
+            { type: 'info', text: 'Consolidation save opportunity: $12,450.' }
+          ],
+          actions: ['Consolidate node pools', 'Increase PVC allocations']
+        }
+      case 'governance':
+        return {
+          title: 'RBAC Policy Audit',
+          score: '91%',
+          items: [
+            { type: 'warning', text: 'Multi-tenancy audit logs mismatch on stage accounts.' },
+            { type: 'info', text: 'RBAC access roles verified for SBI auditors.' }
+          ],
+          actions: ['Verify tenant mappings', 'Run RBAC alignment audit']
+        }
+      case 'reports':
+        return {
+          title: 'Diagnostic Archive Insights',
+          score: '5 records',
+          items: [
+            { type: 'info', text: 'Evidence reports ready for central SRE audit.' }
+          ],
+          actions: ['Generate fresh record', 'Clear screenshot queue']
+        }
+      case 'administration':
+        return {
+          title: 'SSO & AI Provider Admin',
+          score: 'Configured',
+          items: [
+            { type: 'info', text: 'OIDC realms validated with Keycloak SSO.' },
+            { type: 'info', text: 'HolmesGPT AI endpoint active.' }
+          ],
+          actions: ['Test SSO endpoints', 'Verify HolmesGPT connection']
+        }
+      default:
+        return {
+          title: 'AI Insights',
+          score: 'N/A',
+          items: [],
+          actions: []
+        }
+    }
+  }
+
+  const { title, score, items, actions } = getInsights()
+
+  return (
+    <div className="moh-right-pane-content">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, borderBottom: '1px solid var(--moh-border)', paddingBottom: 10 }}>
+        <h2 style={{ fontSize: '0.9rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--sbi-teal)' }}>
+          {title}
+        </h2>
+        <span style={{ fontSize: '0.8rem', fontWeight: 700, background: 'rgba(124,58,237,0.15)', color: '#a78bfa', padding: '3px 8px', borderRadius: 12 }}>
+          {score}
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, overflowY: 'auto', marginBottom: 20 }}>
+        {items.map((it, idx) => (
+          <div key={idx} style={{
+            padding: 10, borderRadius: 8,
+            background: 'var(--moh-surface-2)',
+            borderLeft: `3px solid ${it.type === 'critical' ? 'var(--state-crit)' : it.type === 'warning' ? 'var(--state-warn)' : 'var(--sbi-teal)'}`,
+            fontSize: '0.78rem', color: 'var(--moh-text-muted)', lineHeight: 1.4
+          }}>
+            {it.text}
+          </div>
+        ))}
+        {items.length === 0 && (
+          <div style={{ color: 'var(--moh-text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: 20 }}>
+            No active alerts or recommendations for this view.
+          </div>
+        )}
+      </div>
+
+      {actions.length > 0 && (
+        <div style={{ borderTop: '1px solid var(--moh-border)', paddingTop: 12 }}>
+          <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--moh-text-muted)', marginBottom: 8, fontWeight: 700 }}>
+            Recommended Actions
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {actions.map((act, idx) => (
+              <button key={idx} className="pf-v6-c-button pf-m-secondary" style={{
+                textAlign: 'left', justifyContent: 'flex-start', padding: '6px 12px', fontSize: '0.78rem', width: '100%'
+              }}>
+                {idx + 1}. {act}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function App() {
-  const [view,              setView]              = useState('overview')
+  const [view,              setView]              = useState('home')
   const [navOpen,           setNavOpen]           = useState(true)
   const [theme,             setTheme]             = useState('dark')
   const [notifOpen,         setNotifOpen]         = useState(false)
@@ -123,6 +326,11 @@ export default function App() {
   const [captureModalOpen,  setCaptureModalOpen]  = useState(false)
   const [capturedImg,       setCapturedImg]       = useState('')
   const [caption,           setCaption]           = useState('')
+
+  // Search & Command Palette States
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
+  const [paletteSearch,      setPaletteSearch]      = useState('')
+  const [globalSearchVal,    setGlobalSearchVal]    = useState('')
 
   /* evidence queue badge */
   const updateEvidenceCount = useCallback(() => {
@@ -150,6 +358,18 @@ export default function App() {
     const t = setInterval(loadEvents, 20000)
     return () => clearInterval(t)
   }, [loadEvents])
+
+  // Keydown listener for Ctrl+K global command palette
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault()
+        setCommandPaletteOpen(prev => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const unread = events.filter((e) => !e.read).length
   const clearEvents = () => post('/events/clear', {}).then(loadEvents)
@@ -192,13 +412,56 @@ export default function App() {
     } catch (e) { alert('Failed to save: ' + e.message) }
   }
 
+  // Handle Global Search triggers
+  const handleGlobalSearchSubmit = (e) => {
+    if (e.key === 'Enter') {
+      const query = globalSearchVal.toLowerCase()
+      if (query.includes('unhealthy') || query.includes('cluster') || query.includes('degraded')) {
+        setView('operations')
+      } else if (query.includes('cert') || query.includes('expiry') || query.includes('days')) {
+        setView('operations')
+      } else if (query.includes('cve') || query.includes('security') || query.includes('vulnerabilit')) {
+        setView('security')
+      } else if (query.includes('gpu') || query.includes('utilization') || query.includes('ai')) {
+        setView('ai-platform')
+      } else if (query.includes('vm') || query.includes('virtual')) {
+        setView('virtualization')
+      } else if (query.includes('repo') || query.includes('quay') || query.includes('registry')) {
+        setView('registry')
+      } else if (query.includes('automation') || query.includes('playbook')) {
+        setView('automation')
+      } else {
+        setView('observability')
+      }
+      setGlobalSearchVal('')
+    }
+  }
+
+  // Command palette configuration list
+  const commands = [
+    { title: 'Show Unhealthy Clusters', desc: 'Navigate to operations fleet matrix', icon: <ServerIcon />, action: () => setView('operations') },
+    { title: 'Analyze Active Alerts', desc: 'Diagnose alerts with HolmesGPT CNCF SRE agent', icon: <BellIcon />, action: () => setView('observability') },
+    { title: 'Verify Disconnected Registry Mirrorkey', desc: 'Inspect local Quay mirror repositories', icon: <DatabaseIcon />, action: () => setView('registry') },
+    { title: 'Check SSL Certificate Lifecycles', desc: 'Audit OCP and ingress TLS status', icon: <KeyIcon />, action: () => setView('operations') },
+    { title: 'Compile Auditable Diagnostic Report', desc: 'Gather screenshots and run diagnostics sandbox', icon: <FileAltIcon />, action: () => setView('reports') },
+    { title: 'Generate Automated Day-2 Upgrade Plan', desc: 'Launch Ansible Automation Platform playbooks', icon: <ShareAltIcon />, action: () => setView('automation') },
+    { title: 'Monitor RHOAI GPU Utilization', desc: 'Trace GPU temperature and served models', icon: <RobotIcon />, action: () => setView('ai-platform') },
+    { title: 'Deploy High-Availability Virtual Machine', desc: 'Manage VMIs via OpenShift Virtualization', icon: <CloudIcon />, action: () => setView('virtualization') },
+    { title: 'Audit Governance & Tenant Mappings', desc: 'Check tenant namespace limits and RBAC bindings', icon: <ShieldAltIcon />, action: () => setView('governance') },
+    { title: 'Configure System Integrations', desc: 'Manage OIDC SSO and AI Providers credential keys', icon: <CogIcon />, action: () => setView('administration') }
+  ]
+
+  const filteredCommands = commands.filter(c => 
+    c.title.toLowerCase().includes(paletteSearch.toLowerCase()) || 
+    c.desc.toLowerCase().includes(paletteSearch.toLowerCase())
+  )
+
   const Current = VIEW[view]
 
   /* ── masthead ──────────────────────────────────────────────────────────── */
   const masthead = (
     <Masthead className="moh-masthead">
       <MastheadMain>
-        {/* hamburger toggle */}
         <MastheadToggle>
           <PageToggleButton
             variant="plain"
@@ -211,7 +474,6 @@ export default function App() {
           </PageToggleButton>
         </MastheadToggle>
 
-        {/* brand logos */}
         <MastheadBrand>
           <div className="logos">
             <div className="logo-pill">
@@ -243,7 +505,34 @@ export default function App() {
       </MastheadMain>
 
       <MastheadContent>
-        <Toolbar isFullHeight isStatic style={{ background: 'transparent', width: '100%' }}>
+        {/* Global Search Center */}
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '0 40px' }}>
+          <div style={{ position: 'relative', width: '100%', maxWidth: '460px' }}>
+            <input 
+              type="text" 
+              placeholder="Search fleet, certs, CVEs, or ask SRE AI... (Ctrl+K palette)" 
+              value={globalSearchVal}
+              onChange={(e) => setGlobalSearchVal(e.target.value)}
+              onKeyDown={handleGlobalSearchSubmit}
+              onClick={() => setCommandPaletteOpen(true)}
+              style={{
+                width: '100%',
+                padding: '8px 12px 8px 36px',
+                borderRadius: '8px',
+                border: '1px solid var(--moh-border)',
+                background: 'var(--moh-surface-2)',
+                color: 'var(--moh-text)',
+                fontSize: '0.82rem',
+                outline: 'none'
+              }}
+            />
+            <span style={{ position: 'absolute', left: 12, top: 9, color: 'var(--moh-text-muted)', display: 'flex', alignItems: 'center' }}>
+              <SearchIcon style={{ width: 14, height: 14 }} />
+            </span>
+          </div>
+        </div>
+
+        <Toolbar isFullHeight isStatic style={{ background: 'transparent' }}>
           <ToolbarContent>
             <ToolbarItem align={{ default: 'alignEnd' }}>
               <Button variant="plain" aria-label="toggle theme" className="moh-icon-btn"
@@ -307,15 +596,68 @@ export default function App() {
       <Page
         masthead={masthead}
         sidebar={sidebar}
-        /* moh-nav-open/closed drives sidebar visibility + main padding via CSS */
         className={navOpen ? 'moh-nav-open' : 'moh-nav-closed'}
         isNotificationDrawerExpanded={notifOpen}
         notificationDrawer={
           <NotificationPanel events={events} onClose={() => setNotifOpen(false)} onClear={clearEvents} />
         }
       >
-        <Current />
+        {/* Three-Pane Layout Container */}
+        <div className="moh-workspace-layout">
+          <div className="moh-workspace-center">
+            <Current setView={setView} />
+          </div>
+          <div className="moh-workspace-right">
+            <AiContextPanel view={view} />
+          </div>
+        </div>
       </Page>
+
+      {/* Floating command palette overlay */}
+      {commandPaletteOpen && (
+        <div className="moh-command-palette-overlay" onClick={() => setCommandPaletteOpen(false)}>
+          <div className="moh-command-palette-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="moh-command-palette-header">
+              <input
+                type="text"
+                placeholder="Search commands... (Esc or Ctrl+K to close)"
+                value={paletteSearch}
+                onChange={(e) => setPaletteSearch(e.target.value)}
+                autoFocus
+                className="moh-command-palette-input"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setCommandPaletteOpen(false)
+                }}
+              />
+            </div>
+            <div className="moh-command-palette-body">
+              {filteredCommands.map((cmd, idx) => (
+                <div
+                  key={idx}
+                  className="moh-command-palette-item"
+                  onClick={() => {
+                    cmd.action()
+                    setCommandPaletteOpen(false)
+                    setPaletteSearch('')
+                  }}
+                >
+                  <span className="moh-command-palette-icon">{cmd.icon}</span>
+                  <div className="moh-command-palette-text">
+                    <div className="moh-command-palette-title">{cmd.title}</div>
+                    <div className="moh-command-palette-desc">{cmd.desc}</div>
+                  </div>
+                  <span className="moh-command-palette-shortcut">↵ Enter</span>
+                </div>
+              ))}
+              {filteredCommands.length === 0 && (
+                <div style={{ padding: '20px', color: 'var(--moh-text-muted)', textAlign: 'center' }}>
+                  No commands match your search.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* floating Co-Pilot launcher */}
       {!chatOpen && (
@@ -339,7 +681,7 @@ export default function App() {
             </p>
             {capturedImg && (
               <div style={{
-                border: '1px solid var(--moh-border)', borderRadius: 10, overflow: 'hidden',
+                border: '1px solid var(--moh-border)', borderRadius: 8, overflow: 'hidden',
                 maxHeight: 280, display: 'flex', justifyContent: 'center', background: '#0f172a',
               }}>
                 <img src={capturedImg} alt="Preview" style={{ maxWidth: '100%', objectFit: 'contain' }} />
