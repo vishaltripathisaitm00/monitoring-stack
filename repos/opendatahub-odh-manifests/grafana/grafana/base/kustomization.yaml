@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: openshift-operators
+
+commonLabels:
+  opendatahub.io/component: "true"
+  component.opendatahub.io/name: grafana
+  app.kubernetes.io/part-of: grafana
+
+bases:
+  - ./argo-dashboards/
+  - ./kafka-dashboards/
+  - ./odh-notebook-controller-dashboards/
+
+resources:
+- datasource.yaml
+- grafana.yaml

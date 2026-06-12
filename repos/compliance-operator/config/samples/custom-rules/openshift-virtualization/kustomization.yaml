@@ -1,0 +1,10 @@
+resources:
+  - ocp-virt-permissions.yaml
+  - ocp-virt-rbac-binding.yaml
+  - kubevirt-enforce-trusted-tls-registries.yaml 
+  - kubevirt-nonroot-feature-gate-is-enabled.yaml
+  - kubevirt-no-permitted-host-devices.yaml
+  - kubevirt-persistent-reservation-disabled.yaml
+  - kubevirt-no-vms-overcommiting-guest-memory
+  - tailored-profile.yaml
+  - scan-setting-binding.yaml
