@@ -1,11 +1,14 @@
 /* ===========================================================================
-   CRUD layer — makes operable Centers fully Create / Edit / Delete capable
-   (Identity, Administration, Automation, GitOps, DevOps, Governance,
-   Marketplace…). Backed by the persistent store; every change is audited.
+   CRUD layer — makes operable Centers fully Create / Edit / Delete capable.
+   Two backends:
+     • tab.api  → server-authoritative (Identity Center → /api/v1/iam/*)
+     • tab.collection → local persistent store (other operable centers)
+   Every change is audited (backend events log or store audit).
    =========================================================================== */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { ContextBar, ModuleTabs, DataTable, StatusPill, EditDrawer, Section, KpiRow } from './coi.jsx'
 import { store } from './store.js'
+import { api, post, put, del } from './api.js'
 
 const sev = (s) => {
   s = String(s).toLowerCase()
@@ -15,14 +18,33 @@ const sev = (s) => {
   return 'info'
 }
 
-function useCollection(coll) {
-  const [rows, setRows] = useState(() => store.list(coll))
+/* unified data hook — backend (tab.api) or local store (tab.collection) */
+function useRows(tab) {
+  const [rows, setRows] = useState(() => tab.api ? [] : store.list(tab.collection))
+  const refresh = useCallback(() => {
+    if (tab.api) api(`/${tab.api}`).then(setRows).catch(() => setRows([]))
+    else setRows(store.list(tab.collection))
+  }, [tab.api, tab.collection])
   useEffect(() => {
-    const h = () => setRows(store.list(coll))
-    window.addEventListener('moh-store', h)
-    return () => window.removeEventListener('moh-store', h)
-  }, [coll])
-  return rows
+    refresh()
+    const ev = tab.api ? 'moh-iam' : 'moh-store'
+    window.addEventListener(ev, refresh)
+    return () => window.removeEventListener(ev, refresh)
+  }, [refresh, tab.api])
+  return [rows, refresh]
+}
+
+async function mutate(tab, op) {
+  if (tab.api) {
+    if (op.type === 'create') await post(`/${tab.api}`, op.values)
+    else if (op.type === 'update') await put(`/${tab.api}/${op.id}`, op.values)
+    else if (op.type === 'delete') await del(`/${tab.api}/${op.id}`)
+    window.dispatchEvent(new CustomEvent('moh-iam'))
+  } else {
+    if (op.type === 'create') store.create(tab.collection, op.values)
+    else if (op.type === 'update') store.update(tab.collection, op.id, op.values)
+    else if (op.type === 'delete') store.remove(tab.collection, op.id)
+  }
 }
 
 function cell(col, row) {
@@ -32,10 +54,10 @@ function cell(col, row) {
   return v ?? '—'
 }
 
-/* ── A single editable collection table ───────────────────────────────────── */
+/* ── editable collection table ────────────────────────────────────────────── */
 function CrudTable({ tab }) {
-  const rows = useCollection(tab.collection)
-  const [drawer, setDrawer] = useState(null)  // { mode, values, id }
+  const [rows] = useRows(tab)
+  const [drawer, setDrawer] = useState(null)
   const [confirm, setConfirm] = useState(null)
   const [saving, setSaving] = useState(false)
 
@@ -45,12 +67,11 @@ function CrudTable({ tab }) {
   const save = async () => {
     setSaving(true)
     try {
-      if (drawer.mode === 'create') store.create(tab.collection, drawer.values)
-      else store.update(tab.collection, drawer.id, drawer.values)
+      if (drawer.mode === 'create') await mutate(tab, { type: 'create', values: drawer.values })
+      else await mutate(tab, { type: 'update', id: drawer.id, values: drawer.values })
     } finally { setSaving(false); setDrawer(null) }
   }
-  const del = (row) => setConfirm(row)
-  const doDelete = () => { store.remove(tab.collection, confirm.id); setConfirm(null) }
+  const doDelete = async () => { await mutate(tab, { type: 'delete', id: confirm.id }); setConfirm(null) }
 
   const cols = [...tab.columns.map(c => c.label), ...(tab.readOnly ? [] : ['Actions'])]
 
@@ -66,7 +87,7 @@ function CrudTable({ tab }) {
         ...(tab.readOnly ? [] : [(
           <div key="a" style={{ display: 'flex', gap: 6 }}>
             <button onClick={() => openEdit(row)} title="Edit" style={{ fontSize: 12, padding: '4px 9px', borderRadius: 5, background: 'transparent', border: '1px solid var(--moh-border-accent)', color: 'var(--moh-text)', cursor: 'pointer' }}>✎ Edit</button>
-            <button onClick={() => del(row)} title="Delete" style={{ fontSize: 12, padding: '4px 9px', borderRadius: 5, background: 'transparent', border: '1px solid rgba(255,82,82,0.4)', color: 'var(--state-crit)', cursor: 'pointer' }}>🗑</button>
+            <button onClick={() => setConfirm(row)} title="Delete" style={{ fontSize: 12, padding: '4px 9px', borderRadius: 5, background: 'transparent', border: '1px solid rgba(255,82,82,0.4)', color: 'var(--state-crit)', cursor: 'pointer' }}>🗑</button>
           </div>
         )]),
       ])} />
@@ -92,9 +113,8 @@ function CrudTable({ tab }) {
   )
 }
 
-/* ── Read-only / audit table (no row actions) ─────────────────────────────── */
 function ReadTable({ tab }) {
-  const rows = tab.collection ? useCollection(tab.collection) : (tab.rows || [])
+  const [rows] = useRows(tab)
   return (
     <Section title={tab.title || tab.name} hint={tab.hint}>
       <DataTable cols={tab.columns.map(c => c.label)} rows={rows.map(row => tab.columns.map(c => cell(c, row)))} />
@@ -102,24 +122,29 @@ function ReadTable({ tab }) {
   )
 }
 
-/* ── CrudModule — renders a Center made of editable / read tabs ───────────── */
+/* ── CrudModule — a Center made of editable / read tabs ───────────────────── */
 export function CrudModule({ spec }) {
   const tabs = spec.tabs
   const [tabName, setTabName] = useState(tabs[0].name)
-  const [, force] = useState(0)
-  useEffect(() => {
-    const h = () => force(n => n + 1)
-    window.addEventListener('moh-store', h)
-    return () => window.removeEventListener('moh-store', h)
-  }, [])
+  const [kpis, setKpis] = useState(() => typeof spec.kpis === 'function' ? spec.kpis() : spec.kpis)
   const tab = tabs.find(t => t.name === tabName) || tabs[0]
-  const kpis = typeof spec.kpis === 'function' ? spec.kpis() : spec.kpis
+
+  useEffect(() => {
+    const recompute = () => {
+      if (spec.kpisLoad) spec.kpisLoad().then(setKpis).catch(() => {})
+      else if (typeof spec.kpis === 'function') setKpis(spec.kpis())
+    }
+    recompute()
+    window.addEventListener('moh-store', recompute)
+    window.addEventListener('moh-iam', recompute)
+    return () => { window.removeEventListener('moh-store', recompute); window.removeEventListener('moh-iam', recompute) }
+  }, [spec])
 
   return (
     <div>
       <ContextBar title={spec.title} subtitle={spec.subtitle} meta={spec.meta} />
       <div style={{ marginTop: -16, marginBottom: 16, height: 16 }}>
-        <span className="coi-live"><span className="pulse" /> Operable · changes are persisted & audited</span>
+        <span className="coi-live"><span className="pulse" /> {spec.backend ? 'Live · server-backed & audited' : 'Operable · changes are persisted & audited'}</span>
       </div>
       <ModuleTabs tabs={tabs.map(t => t.name)} active={tabName} onChange={setTabName} />
       {tab.name === tabs[0].name && kpis && <KpiRow items={kpis} />}
