@@ -7,6 +7,7 @@ works unchanged when MOH_MODE=mock (the default).
 
 import random
 from datetime import datetime
+from . import deployments_scanner
 
 
 class MockProvider:
@@ -123,6 +124,9 @@ class MockProvider:
         return {"node": node, "range": range_str, "dataPoints": pts}
 
     def grafana_dashboards(self):
+        scanned = deployments_scanner.scan_grafana_dashboards()
+        if scanned:
+            return scanned
         return [
             {"uid": "sbi-fleet-001", "title": "SBI Fleet Overview",           "tags": ["fleet", "ocp", "nodes"],    "starred": True,  "panelCount": 12, "version": "14", "lastSaved": "2026-06-12T04:00Z", "url": "/grafana/d/sbi-fleet-001"},
             {"uid": "etcd-deep-002", "title": "etcd Deep Health",              "tags": ["etcd", "infra", "storage"], "starred": True,  "panelCount": 9,  "version": "8",  "lastSaved": "2026-06-11T20:00Z", "url": "/grafana/d/etcd-deep-002"},
