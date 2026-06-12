@@ -195,3 +195,49 @@ def scan_acs_policies():
                 break
                 
     return policies
+
+
+def scan_mesh_config():
+    """Walk deployments/istio to find actual VirtualServices, DestinationRules, etc."""
+    mesh_configs = []
+    if not os.path.exists(DEPLOYMENTS_DIR):
+        return mesh_configs
+
+    istio_dir = os.path.join(DEPLOYMENTS_DIR, "istio")
+    if not os.path.exists(istio_dir):
+        return mesh_configs
+
+    count = 0
+    for root, _, files in os.walk(istio_dir):
+        for file in files:
+            if file.endswith(".yaml") or file.endswith(".yml"):
+                file_path = os.path.join(root, file)
+                try:
+                    with open(file_path, "r", encoding="utf-8") as f:
+                        docs = yaml.safe_load_all(f)
+                        for doc in docs:
+                            if not isinstance(doc, dict):
+                                continue
+                            kind = doc.get("kind", "")
+                            if kind in ["VirtualService", "DestinationRule", "Gateway", "Telemetry", "EnvoyFilter", "PeerAuthentication", "AuthorizationPolicy"]:
+                                metadata = doc.get("metadata", {})
+                                name = metadata.get("name", "")
+                                namespace = metadata.get("namespace", "istio-system")
+                                mesh_configs.append({
+                                    "kind": kind,
+                                    "name": name,
+                                    "namespace": namespace,
+                                    "valid": True,
+                                    "warning": False
+                                })
+                                count += 1
+                                if count >= 30:
+                                    break
+                except Exception:
+                    pass
+            if count >= 30:
+                break
+        if count >= 30:
+            break
+            
+    return mesh_configs

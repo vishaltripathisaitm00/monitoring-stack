@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 
 from .mock import MockProvider
 from .clients import PrometheusClient, AlertmanagerClient, OpenShiftClient
+from . import deployments_scanner
 
 log = logging.getLogger("moh.live")
 
@@ -282,6 +283,9 @@ class LiveProvider:
         return self._mock.grafana_metrics(node, range_str)
 
     def grafana_dashboards(self):
+        scanned = deployments_scanner.scan_grafana_dashboards()
+        if scanned:
+            return scanned
         return self._mock.grafana_dashboards()
 
     def mesh_graph(self, namespace="bookinfo"):
@@ -360,6 +364,9 @@ class LiveProvider:
         return self._mock.prometheus_targets()
 
     def prometheus_rules(self):
+        scanned = deployments_scanner.scan_prometheus_rules()
+        if scanned:
+            return scanned
         return self._mock.prometheus_rules()
 
     def prometheus_tsdb(self):
