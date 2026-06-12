@@ -27,8 +27,8 @@ MOCK_RESPONSES = {
         "version": "4.11.0",
         "releaseBuild": True,
         "licenseStatus": "VALID",
-        "productName": "Meghadoot Security Engine",
-        "customProductName": "Meghadoot Security Engine"
+        "productName": "Meghadoot Shield",
+        "customProductName": "Meghadoot Shield"
     },
     '/v1/login/authproviders': {
         "authProviders": [
