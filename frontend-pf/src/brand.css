@@ -1753,3 +1753,37 @@ html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__body { color: #374151 !importa
 .coi-ai-close { background: transparent; border: none; color: var(--moh-text-muted); cursor: pointer;
   font-size: 15px; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
 .coi-ai-close:hover { background: var(--moh-surface-2); color: var(--moh-text); }
+
+/* ═══ Auto-collapse hover navigation ══════════════════════════════════════ */
+.coi-nav.auto { width: 56px; }
+.coi-nav.auto:hover { width: 232px; box-shadow: 6px 0 24px rgba(0,0,0,0.35); }
+.coi-nav.auto .lbl, .coi-nav.auto .coi-nav-grouplabel { opacity: 0; transition: opacity var(--dur-1) var(--ease); pointer-events: none; }
+.coi-nav.auto:hover .lbl, .coi-nav.auto:hover .coi-nav-grouplabel { opacity: 1; pointer-events: auto; }
+.coi-nav.auto .coi-nav-grouplabel { height: 14px; padding: 4px 16px 0; white-space: nowrap; overflow: hidden; }
+
+/* ═══ Live data badge + loading skeleton ══════════════════════════════════ */
+.coi-live { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--state-ok); }
+.coi-live .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--state-ok); animation: coiPulse 1.6s ease-in-out infinite; }
+@keyframes coiPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.coi-skel { background: linear-gradient(90deg, var(--moh-surface-2) 25%, var(--moh-surface-3) 37%, var(--moh-surface-2) 63%); background-size: 400% 100%; animation: coiShimmer 1.2s ease infinite; border-radius: 6px; }
+@keyframes coiShimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+/* ═══ KPI hover detail ════════════════════════════════════════════════════ */
+.coi-kpi { transition: border-color var(--dur-1) var(--ease); }
+.coi-kpi:hover { border-color: var(--moh-border-accent); }
+
+/* ═══ Edit drawer (right slide-in form) ═══════════════════════════════════ */
+.coi-drawer-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10500; }
+.coi-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 92vw; background: var(--moh-surface);
+  border-left: 1px solid var(--moh-border-accent); z-index: 10501; display: flex; flex-direction: column;
+  animation: coiDrawerIn var(--dur-2) var(--ease); box-shadow: -12px 0 40px rgba(0,0,0,0.4); }
+@keyframes coiDrawerIn { from { transform: translateX(24px); opacity: 0.6; } to { transform: translateX(0); opacity: 1; } }
+.coi-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--moh-border); }
+.coi-drawer-body { flex: 1; overflow-y: auto; padding: 18px; display: grid; gap: 14px; }
+.coi-drawer-foot { padding: 14px 18px; border-top: 1px solid var(--moh-border); display: flex; gap: 10px; justify-content: flex-end; }
+.coi-field { display: grid; gap: 6px; }
+.coi-field label { font-size: 12px; font-weight: 600; color: var(--moh-text-muted); }
+.coi-field input, .coi-field select, .coi-field textarea { height: 36px; padding: 0 12px; border-radius: 6px;
+  background: var(--moh-input-bg); border: 1px solid var(--moh-input-border); color: var(--moh-text); font-size: 13px; outline: none; }
+.coi-field textarea { height: auto; padding: 10px 12px; resize: vertical; font-family: inherit; }
+.coi-field input:focus, .coi-field select:focus, .coi-field textarea:focus { border-color: var(--state-info); }

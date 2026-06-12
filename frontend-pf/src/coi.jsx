@@ -36,10 +36,12 @@ export function ContextBar({ title, subtitle, meta = [] }) {
   )
 }
 
-/* ── KPI tile — flat, semantic accent bar, one big number ─────────────────── */
-export function Kpi({ label, value, state = 'info', delta }) {
+/* ── KPI tile — flat, semantic accent bar, hover detail ───────────────────── */
+export function Kpi({ label, value, state = 'info', delta, hint }) {
+  const tip = hint || `${label}: ${value} — ${(STATE[state] || STATE.idle).t}${delta ? ` (${delta.v})` : ''}`
   return (
-    <div style={{ background: 'var(--moh-surface)', border: '1px solid var(--moh-border)', borderRadius: 8, padding: '16px 18px', position: 'relative', overflow: 'hidden' }}>
+    <div className="coi-kpi" title={tip}
+      style={{ background: 'var(--moh-surface)', border: '1px solid var(--moh-border)', borderRadius: 8, padding: '16px 18px', position: 'relative', overflow: 'hidden', cursor: 'help' }}>
       <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: sc(state) }} />
       <div style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--moh-text-muted)', marginBottom: 6 }}>{label}</div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
