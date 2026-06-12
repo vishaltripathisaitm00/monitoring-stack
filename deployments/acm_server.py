@@ -5,7 +5,7 @@ import sys
 import json
 import re
 
-PORT = 8081
+PORT = 8082
 DIRECTORY = "deployments/lab/dashboard/dist"
 
 CLUSTERS = [
@@ -421,6 +421,8 @@ class ACMSPAHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'X-Requested-With, Content-Type, Authorization')
+        # Embeddable inside the Meghadoot product; never cache the rebranded assets.
+        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         super().end_headers()
 
     def do_OPTIONS(self):
