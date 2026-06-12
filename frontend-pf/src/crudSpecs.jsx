@@ -3,11 +3,14 @@
    Identity Center is Entra ID grade: providers, RBAC, conditional access, MFA.
    =========================================================================== */
 import { store } from './store.js'
+import { api } from './api.js'
 
 const ROLES = ['super-admin', 'platform-admin', 'cluster-admin', 'security-admin', 'sre', 'developer', 'auditor', 'executive', 'viewer']
+const GROUPS_OPT = ['Platform Admins', 'SRE', 'Security', 'Auditors', 'Developers']
 const SCOPES = ['Global', 'Fleet', 'Cluster', 'Namespace', 'Security', 'Registry']
 const IDP_TYPES = ['OIDC', 'SAML', 'LDAP', 'OAuth2', 'Certificate']
 const cnt = (c) => store.list(c).length
+const iget = (p) => api(`/${p}`).catch(() => [])
 
 export const CRUD_SPECS = {
   /* ───────────────────────────── IDENTITY CENTER (RBAC / SSO / Entra) */
