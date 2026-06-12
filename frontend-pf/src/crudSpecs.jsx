@@ -1,0 +1,259 @@
+/* ===========================================================================
+   Operable Center specs — fully Create / Edit / Delete (vision.md MEOP).
+   Identity Center is Entra ID grade: providers, RBAC, conditional access, MFA.
+   =========================================================================== */
+import { store } from './store.js'
+
+const ROLES = ['super-admin', 'platform-admin', 'cluster-admin', 'security-admin', 'sre', 'developer', 'auditor', 'executive', 'viewer']
+const SCOPES = ['Global', 'Fleet', 'Cluster', 'Namespace', 'Security', 'Registry']
+const IDP_TYPES = ['OIDC', 'SAML', 'LDAP', 'OAuth2', 'Certificate']
+const cnt = (c) => store.list(c).length
+
+export const CRUD_SPECS = {
+  /* ───────────────────────────── IDENTITY CENTER (RBAC / SSO / Entra) */
+  identity: {
+    title: 'Identity Center', subtitle: 'Enterprise IAM — providers, users, RBAC, conditional access & MFA',
+    meta: [{ k: 'IdPs', v: 'Entra ID + 4' }],
+    kpis: () => ([
+      { label: 'Users', value: String(cnt('users')), state: 'info' },
+      { label: 'Roles', value: String(cnt('roles')), state: 'info' },
+      { label: 'Identity Providers', value: String(store.list('idps').filter(i => i.status === 'Connected').length), state: 'ok' },
+      { label: 'MFA Coverage', value: store.list('users').length ? `${Math.round(store.list('users').filter(u => u.mfa === 'On').length / store.list('users').length * 100)}%` : '—', state: 'ok' },
+    ]),
+    insights: [
+      { level: 'ok', text: 'Microsoft Entra ID is the primary identity provider; SCIM group sync is active for Platform Admins, SRE and Security.' },
+      { level: 'warn', text: '1 user (dev@sbi.in) is suspended with MFA disabled — review before reactivation.' },
+    ],
+    tabs: [
+      { name: 'Users', collection: 'users', singular: 'User',
+        columns: [{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }, { key: 'group', label: 'Group' }, { key: 'status', label: 'Status', badge: true }, { key: 'mfa', label: 'MFA' }, { key: 'lastLogin', label: 'Last Login' }],
+        defaults: { status: 'Active', mfa: 'On', role: 'viewer' },
+        fields: [
+          { name: 'name', label: 'Full Name', required: true },
+          { name: 'email', label: 'Email', required: true, placeholder: 'user@sbi.in' },
+          { name: 'role', label: 'Role', type: 'select', options: ROLES },
+          { name: 'group', label: 'Group', type: 'select', options: store.list('groups').map(g => g.name) },
+          { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Suspended'] },
+          { name: 'mfa', label: 'MFA', type: 'select', options: ['On', 'Off'] },
+        ] },
+      { name: 'Groups', collection: 'groups', singular: 'Group',
+        columns: [{ key: 'name', label: 'Group' }, { key: 'source', label: 'Source' }, { key: 'members', label: 'Members' }, { key: 'role', label: 'Mapped Role' }],
+        fields: [
+          { name: 'name', label: 'Group Name', required: true },
+          { name: 'source', label: 'Source', type: 'select', options: ['Entra ID', 'LDAP', 'Keycloak', 'Local'] },
+          { name: 'role', label: 'Mapped Role', type: 'select', options: ROLES },
+          { name: 'members', label: 'Members', type: 'number' },
+        ] },
+      { name: 'Roles', collection: 'roles', singular: 'Role',
+        columns: [{ key: 'name', label: 'Role' }, { key: 'scope', label: 'Scope' }, { key: 'permissions', label: 'Permissions' }, { key: 'builtin', label: 'Built-in' }],
+        fields: [
+          { name: 'name', label: 'Role Name', required: true },
+          { name: 'scope', label: 'Scope', type: 'select', options: SCOPES },
+          { name: 'permissions', label: 'Permissions', type: 'textarea', rows: 3, hint: 'e.g. clusters:*, workloads:read, security:policy:edit' },
+        ] },
+      { name: 'Permissions', collection: 'permissions', singular: 'Permission',
+        columns: [{ key: 'resource', label: 'Resource' }, { key: 'verbs', label: 'Verbs' }, { key: 'category', label: 'Category' }],
+        fields: [
+          { name: 'resource', label: 'Resource', required: true },
+          { name: 'verbs', label: 'Verbs', placeholder: 'get, list, create, delete' },
+          { name: 'category', label: 'Category', type: 'select', options: ['Platform', 'Applications', 'Security', 'Registry', 'Automation', 'Governance', 'Administration'] },
+        ] },
+      { name: 'Access Policies', collection: 'policies', singular: 'Policy',
+        columns: [{ key: 'name', label: 'Policy' }, { key: 'effect', label: 'Effect', badge: true }, { key: 'subjects', label: 'Subjects' }, { key: 'resources', label: 'Resources' }, { key: 'condition', label: 'Condition' }],
+        defaults: { effect: 'Allow' },
+        fields: [
+          { name: 'name', label: 'Policy Name', required: true },
+          { name: 'effect', label: 'Effect', type: 'select', options: ['Allow', 'Deny'] },
+          { name: 'subjects', label: 'Subjects', placeholder: 'group:SRE, user:admin@sbi.in' },
+          { name: 'resources', label: 'Resources', placeholder: 'clusters/*, workloads/*:read' },
+          { name: 'condition', label: 'Condition', placeholder: 'mfa=true, network=corp' },
+        ] },
+      { name: 'Identity Providers', collection: 'idps', singular: 'Provider',
+        columns: [{ key: 'name', label: 'Provider' }, { key: 'type', label: 'Protocol' }, { key: 'tenant', label: 'Tenant / Domain' }, { key: 'status', label: 'Status', badge: true }, { key: 'users', label: 'Users' }, { key: 'default', label: 'Default' }],
+        defaults: { type: 'OIDC', status: 'Connected', default: 'No' },
+        fields: [
+          { name: 'name', label: 'Display Name', required: true, placeholder: 'Microsoft Entra ID' },
+          { name: 'type', label: 'Protocol', type: 'select', options: IDP_TYPES },
+          { name: 'tenant', label: 'Tenant / Domain', placeholder: 'sbi.onmicrosoft.com' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Connected', 'Disabled'] },
+          { name: 'default', label: 'Default', type: 'select', options: ['Yes', 'No'] },
+        ] },
+      { name: 'Conditional Access', collection: 'conditionalAccess', singular: 'Rule',
+        columns: [{ key: 'name', label: 'Rule' }, { key: 'condition', label: 'Condition' }, { key: 'control', label: 'Control' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { status: 'Enabled' },
+        fields: [
+          { name: 'name', label: 'Rule Name', required: true },
+          { name: 'condition', label: 'Condition', placeholder: 'role=platform-admin' },
+          { name: 'control', label: 'Control', type: 'select', options: ['Require MFA', 'Block', 'Require compliant device', 'Require trusted network'] },
+          { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Report-only', 'Disabled'] },
+        ] },
+      { name: 'API Tokens', collection: 'apiTokens', singular: 'Token',
+        columns: [{ key: 'name', label: 'Name' }, { key: 'scope', label: 'Scope' }, { key: 'created', label: 'Created' }, { key: 'expires', label: 'Expires' }, { key: 'lastUsed', label: 'Last Used' }],
+        defaults: { scope: 'read-only' },
+        fields: [
+          { name: 'name', label: 'Token Name', required: true },
+          { name: 'scope', label: 'Scope', type: 'select', options: ['read-only', 'observability:read', 'clusters:write', 'security:read', 'full'] },
+          { name: 'expires', label: 'Expires', type: 'date' },
+        ] },
+      { name: 'Sessions', collection: 'sessions', singular: 'Session', create: false,
+        columns: [{ key: 'user', label: 'User' }, { key: 'ip', label: 'IP' }, { key: 'device', label: 'Device' }, { key: 'started', label: 'Started' }],
+        fields: [{ name: 'user', label: 'User' }] },
+      { name: 'Audit', collection: 'audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── GOVERNANCE CENTER */
+  governance: {
+    title: 'Governance Center', subtitle: 'Tenants, access policies, regulatory controls & audit',
+    meta: [{ k: 'Tenants', v: 'operable' }],
+    kpis: () => ([
+      { label: 'Tenants', value: String(cnt('tenants')), state: 'info' },
+      { label: 'Access Policies', value: String(cnt('policies')), state: 'ok' },
+      { label: 'Roles', value: String(cnt('roles')), state: 'info' },
+      { label: 'Audit Events', value: String(cnt('audit')), state: 'info' },
+    ]),
+    insights: [{ level: 'warn', text: 'Tenant "stage" reported an audit-log gap of 4h — verify the log forwarder before the next review.' }],
+    tabs: [
+      { name: 'Tenants', collection: 'tenants', singular: 'Tenant',
+        columns: [{ key: 'name', label: 'Tenant' }, { key: 'owner', label: 'Owner' }, { key: 'quotaCpu', label: 'CPU Quota' }, { key: 'quotaMem', label: 'Memory Quota' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { status: 'Healthy' },
+        fields: [
+          { name: 'name', label: 'Tenant Name', required: true },
+          { name: 'owner', label: 'Owner Team' },
+          { name: 'quotaCpu', label: 'CPU Quota', placeholder: '40/80' },
+          { name: 'quotaMem', label: 'Memory Quota', placeholder: '160/300Gi' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Healthy', 'Log gap', 'Suspended'] },
+        ] },
+      { name: 'Access Policies', collection: 'policies', singular: 'Policy',
+        columns: [{ key: 'name', label: 'Policy' }, { key: 'effect', label: 'Effect', badge: true }, { key: 'subjects', label: 'Subjects' }, { key: 'resources', label: 'Resources' }],
+        defaults: { effect: 'Allow' },
+        fields: [
+          { name: 'name', label: 'Policy Name', required: true },
+          { name: 'effect', label: 'Effect', type: 'select', options: ['Allow', 'Deny'] },
+          { name: 'subjects', label: 'Subjects' }, { name: 'resources', label: 'Resources' }, { name: 'condition', label: 'Condition' },
+        ] },
+      { name: 'Roles', collection: 'roles', readOnly: true,
+        columns: [{ key: 'name', label: 'Role' }, { key: 'scope', label: 'Scope' }, { key: 'permissions', label: 'Permissions' }] },
+      { name: 'Audit', collection: 'audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── AUTOMATION CENTER */
+  automation: {
+    title: 'Automation Center', subtitle: 'Runbooks, approvals and self-healing — Observe → Approve → Execute → Validate',
+    meta: [{ k: 'Runbooks', v: 'operable' }],
+    kpis: () => ([{ label: 'Runbooks', value: String(cnt('runbooks')), state: 'info' }, { label: 'Pipelines', value: String(cnt('pipelines')), state: 'info' }, { label: 'Tenants Scoped', value: String(cnt('tenants')), state: 'info' }, { label: 'Audit Events', value: String(cnt('audit')), state: 'info' }]),
+    insights: [{ level: 'info', text: 'Auto-remediation resolved 12 pod-restart events in the last 24h with no human action; 2 actions await CAB approval.' }],
+    tabs: [
+      { name: 'Runbooks', collection: 'runbooks', singular: 'Runbook',
+        columns: [{ key: 'name', label: 'Runbook' }, { key: 'category', label: 'Category' }, { key: 'approval', label: 'Approval' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { status: 'Ready', approval: '1-level' },
+        fields: [
+          { name: 'name', label: 'Runbook Name', required: true },
+          { name: 'category', label: 'Category', type: 'select', options: ['Maintenance', 'Security', 'Operations', 'Networking'] },
+          { name: 'approval', label: 'Approval', type: 'select', options: ['none', '1-level', '2-level', 'CAB'] },
+          { name: 'status', label: 'Status', type: 'select', options: ['Ready', 'Disabled'] },
+        ] },
+      { name: 'Audit', collection: 'audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── GITOPS */
+  gitops: {
+    title: 'GitOps', subtitle: 'Declarative delivery — applications, sync state and drift control',
+    meta: [{ k: 'Apps', v: 'operable' }],
+    kpis: () => ([{ label: 'Applications', value: String(cnt('gitopsApps')), state: 'info' }, { label: 'Synced', value: String(store.list('gitopsApps').filter(a => a.sync === 'Synced').length), state: 'ok' }, { label: 'Out of Sync', value: String(store.list('gitopsApps').filter(a => a.sync !== 'Synced').length), state: 'warn' }, { label: 'Audit Events', value: String(cnt('audit')), state: 'info' }]),
+    insights: [{ level: 'warn', text: 'retail-web is OutOfSync — review the desired-state diff in Git and re-sync.' }],
+    tabs: [
+      { name: 'Applications', collection: 'gitopsApps', singular: 'Application',
+        columns: [{ key: 'name', label: 'Application' }, { key: 'namespace', label: 'Namespace' }, { key: 'cluster', label: 'Clusters' }, { key: 'sync', label: 'Sync', badge: true }, { key: 'health', label: 'Health', badge: true }],
+        defaults: { sync: 'Synced', health: 'Healthy' },
+        fields: [
+          { name: 'name', label: 'Application', required: true },
+          { name: 'namespace', label: 'Namespace', required: true },
+          { name: 'cluster', label: 'Target Clusters', placeholder: 'PROD-01,PROD-02' },
+          { name: 'sync', label: 'Sync', type: 'select', options: ['Synced', 'OutOfSync'] },
+          { name: 'health', label: 'Health', type: 'select', options: ['Healthy', 'Progressing', 'Degraded'] },
+        ] },
+      { name: 'Audit', collection: 'audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── DEVOPS / PIPELINES */
+  devops: {
+    title: 'DevOps', subtitle: 'Pipelines, manifests and day-2 cluster operations',
+    meta: [{ k: 'Pipelines', v: 'operable' }],
+    kpis: () => ([{ label: 'Pipelines', value: String(cnt('pipelines')), state: 'info' }, { label: 'Succeeded', value: String(store.list('pipelines').filter(p => p.status === 'Succeeded').length), state: 'ok' }, { label: 'Runbooks', value: String(cnt('runbooks')), state: 'info' }, { label: 'Connections', value: String(cnt('connections')), state: 'info' }]),
+    insights: [{ level: 'info', text: 'CI/CD and day-2 tasks run through audited, read-scoped automation — no direct cluster write credentials are exposed.' }],
+    tabs: [
+      { name: 'Pipelines', collection: 'pipelines', singular: 'Pipeline',
+        columns: [{ key: 'name', label: 'Pipeline' }, { key: 'repo', label: 'Repository' }, { key: 'trigger', label: 'Trigger' }, { key: 'lastRun', label: 'Last Run' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { trigger: 'git push', status: 'Succeeded', lastRun: 'just now' },
+        fields: [
+          { name: 'name', label: 'Pipeline Name', required: true },
+          { name: 'repo', label: 'Git Repository', placeholder: 'git@sbi:app' },
+          { name: 'trigger', label: 'Trigger', type: 'select', options: ['git push', 'manual', 'cron', 'webhook'] },
+          { name: 'status', label: 'Status', type: 'select', options: ['Succeeded', 'Unstable', 'Failed'] },
+        ] },
+      { name: 'Audit', collection: 'audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── ADMINISTRATION CENTER */
+  administration: {
+    title: 'Administration', subtitle: 'Connections, integrations, tokens and platform configuration',
+    meta: [{ k: 'Connections', v: 'operable' }],
+    kpis: () => ([{ label: 'Connections', value: String(cnt('connections')), state: 'ok' }, { label: 'Integrations', value: String(store.list('integrations').filter(i => i.status === 'Enabled').length), state: 'ok' }, { label: 'API Tokens', value: String(cnt('apiTokens')), state: 'info' }, { label: 'Identity Providers', value: String(cnt('idps')), state: 'info' }]),
+    insights: [{ level: 'info', text: 'Secrets are redacted on read and all changes are written to the audited store. One API token is 89 days old — rotation due at 90.' }],
+    tabs: [
+      { name: 'Connections', collection: 'connections', singular: 'Connection',
+        columns: [{ key: 'name', label: 'Connection' }, { key: 'type', label: 'Type' }, { key: 'endpoint', label: 'Endpoint' }, { key: 'health', label: 'Health' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { type: 'Cluster', health: 'OK', status: 'Connected' },
+        fields: [
+          { name: 'name', label: 'Name', required: true },
+          { name: 'type', label: 'Type', type: 'select', options: ['Cluster', 'Registry', 'Ticketing', 'Cloud', 'AI Provider'] },
+          { name: 'endpoint', label: 'Endpoint', required: true, placeholder: 'https://api…:6443' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Connected', 'Disconnected'] },
+        ] },
+      { name: 'Integrations', collection: 'integrations', singular: 'Integration',
+        columns: [{ key: 'name', label: 'Integration' }, { key: 'category', label: 'Category' }, { key: 'target', label: 'Target' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { status: 'Enabled', category: 'Chat' },
+        fields: [
+          { name: 'name', label: 'Name', required: true },
+          { name: 'category', label: 'Category', type: 'select', options: ['Chat', 'Ticketing', 'Email', 'SMS/WhatsApp', 'Webhook', 'PagerDuty'] },
+          { name: 'target', label: 'Target / Channel' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Disabled'] },
+        ] },
+      { name: 'API Tokens', collection: 'apiTokens', singular: 'Token',
+        columns: [{ key: 'name', label: 'Name' }, { key: 'scope', label: 'Scope' }, { key: 'expires', label: 'Expires' }, { key: 'lastUsed', label: 'Last Used' }],
+        defaults: { scope: 'read-only' },
+        fields: [{ name: 'name', label: 'Name', required: true }, { name: 'scope', label: 'Scope', type: 'select', options: ['read-only', 'clusters:write', 'full'] }, { name: 'expires', label: 'Expires', type: 'date' }] },
+      { name: 'Audit', collection: 'audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── MARKETPLACE */
+  marketplace: {
+    title: 'Marketplace', subtitle: 'Operators, plugins and integrations — install, configure, remove',
+    meta: [{ k: 'Catalog', v: 'operable' }],
+    kpis: () => ([{ label: 'Integrations', value: String(cnt('integrations')), state: 'info' }, { label: 'Connections', value: String(cnt('connections')), state: 'info' }, { label: 'AI Providers', value: '2', state: 'ok' }, { label: 'Identity Providers', value: String(cnt('idps')), state: 'info' }]),
+    insights: [{ level: 'info', text: 'Add operators, AI providers and enterprise integrations from the catalog. Installations are scoped and audited.' }],
+    tabs: [
+      { name: 'Integrations', collection: 'integrations', singular: 'Integration',
+        columns: [{ key: 'name', label: 'Integration' }, { key: 'category', label: 'Category' }, { key: 'target', label: 'Target' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { status: 'Enabled', category: 'Chat' },
+        fields: [
+          { name: 'name', label: 'Name', required: true },
+          { name: 'category', label: 'Category', type: 'select', options: ['Chat', 'Ticketing', 'Email', 'SMS/WhatsApp', 'Webhook', 'PagerDuty', 'SCM'] },
+          { name: 'target', label: 'Target' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Disabled'] },
+        ] },
+    ],
+  },
+}

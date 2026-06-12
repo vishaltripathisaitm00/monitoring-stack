@@ -106,7 +106,14 @@ function ReadTable({ tab }) {
 export function CrudModule({ spec }) {
   const tabs = spec.tabs
   const [tabName, setTabName] = useState(tabs[0].name)
+  const [, force] = useState(0)
+  useEffect(() => {
+    const h = () => force(n => n + 1)
+    window.addEventListener('moh-store', h)
+    return () => window.removeEventListener('moh-store', h)
+  }, [])
   const tab = tabs.find(t => t.name === tabName) || tabs[0]
+  const kpis = typeof spec.kpis === 'function' ? spec.kpis() : spec.kpis
 
   return (
     <div>
@@ -115,7 +122,7 @@ export function CrudModule({ spec }) {
         <span className="coi-live"><span className="pulse" /> Operable · changes are persisted & audited</span>
       </div>
       <ModuleTabs tabs={tabs.map(t => t.name)} active={tabName} onChange={setTabName} />
-      {tab.name === tabs[0].name && spec.kpis && <KpiRow items={spec.kpis} />}
+      {tab.name === tabs[0].name && kpis && <KpiRow items={kpis} />}
       {tab.readOnly ? <ReadTable tab={tab} /> : <CrudTable tab={tab} />}
     </div>
   )
