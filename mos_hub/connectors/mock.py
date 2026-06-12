@@ -221,6 +221,9 @@ class MockProvider:
         return targets
 
     def prometheus_rules(self):
+        scanned = deployments_scanner.scan_prometheus_rules()
+        if scanned:
+            return scanned
         return [
             {"name": "EtcdMemberDown",            "type": "alerting", "group": "etcd",       "state": "inactive", "query": 'up{job="etcd"} == 0'},
             {"name": "EtcdHighCommitDurations",   "type": "alerting", "group": "etcd",       "state": "firing",   "query": "histogram_quantile(0.99, ...)"},
@@ -301,6 +304,9 @@ class MockProvider:
         ]
 
     def acm_policies(self):
+        scanned = deployments_scanner.scan_acs_policies()
+        if scanned:
+            return scanned
         return [
             {"name": "ocp-scc-restrict-v2",       "category": "Security",    "status": "Compliant",    "remediation": "enforce"},
             {"name": "network-policy-required",    "category": "Networking",  "status": "Compliant",    "remediation": "enforce"},
@@ -390,6 +396,9 @@ class MockProvider:
         ]
 
     def mesh_istio_config(self, namespace="bookinfo"):
+        scanned = deployments_scanner.scan_mesh_config()
+        if scanned:
+            return scanned
         return [
             {"kind": "VirtualService",    "name": "bookinfo",         "namespace": namespace, "valid": True,  "warning": False},
             {"kind": "VirtualService",    "name": "reviews-vs",       "namespace": namespace, "valid": True,  "warning": False},
@@ -512,6 +521,19 @@ class MockProvider:
 
     # ============================================================ engine: ACS (extended)
     def acs_policies(self):
+        scanned = deployments_scanner.scan_acs_policies()
+        if scanned:
+            out = []
+            for p in scanned:
+                out.append({
+                    "name": p["name"],
+                    "category": p["category"],
+                    "severity": "High" if p["status"] == "NonCompliant" else "Medium",
+                    "enabled": True,
+                    "deployments": 142,
+                    "violations": 1 if p["status"] == "NonCompliant" else 0
+                })
+            return out
         return [
             {"name": "No Privileged Containers",      "category": "Security Best Practices",   "severity": "Critical", "enabled": True,  "deployments": 142, "violations": 1},
             {"name": "Exposed Secrets in Env",        "category": "Security Best Practices",   "severity": "High",     "enabled": True,  "deployments": 142, "violations": 1},
