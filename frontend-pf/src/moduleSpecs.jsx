@@ -622,5 +622,92 @@ export function getSpecs() {
         Audit: { title: 'Execution Audit', table: { cols: ['Time', 'Task', 'Actor', 'Result'], rows: [['—', '—', '—', '—']] } },
       },
     },
+
+    /* ─── INFRASTRUCTURE CENTER */
+    infrastructure: {
+      title: 'Infrastructure Center', subtitle: 'Nodes, storage, network and bare-metal across the fleet',
+      meta: [{ k: 'Nodes', v: 'live' }], tabs: ['Overview', 'Nodes', 'Storage', 'Network'],
+      kpis: [{ label: 'Nodes', value: '—', state: 'info' }, { label: 'Ready', value: '—', state: 'ok' }, { label: 'Storage Used', value: '—', state: 'warn' }, { label: 'Network', value: 'OK', state: 'ok' }],
+      insights: [{ level: 'info', text: 'Physical and virtual infrastructure inventory federated from the cluster API — read-only and non-intrusive.' }],
+      views: { Overview: { title: 'Nodes', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Status'], rows: [] } } },
+    },
+
+    /* ─── CLUSTER CENTER */
+    cluster: {
+      title: 'Cluster Center', subtitle: 'Cluster lifecycle, claims, placements and fleet health',
+      meta: [{ k: 'Clusters', v: 'live' }], tabs: ['Overview', 'Clusters', 'Cluster Sets', 'Placements'],
+      kpis: [{ label: 'Clusters', value: '—', state: 'info' }, { label: 'Healthy', value: '—', state: 'ok' }, { label: 'Cluster Sets', value: '—', state: 'info' }, { label: 'Placements', value: '—', state: 'info' }],
+      insights: [{ level: 'info', text: 'Onboard a cluster with only its API URL, token or kubeconfig — the platform discovers everything automatically.' }],
+      views: { Overview: { title: 'Fleet', table: { cols: ['Cluster', 'Version', 'Nodes', 'Health'], rows: [] }, actions: ['Open Fleet Console', 'Onboard Cluster'] } },
+    },
+
+    /* ─── UPGRADE CENTER */
+    upgrade: {
+      title: 'Upgrade Center', subtitle: 'Release discovery, readiness, plans, rollback and risk scoring',
+      meta: [{ k: 'Channel', v: 'stable-4.16' }], tabs: ['Overview', 'Readiness', 'Operators', 'Risk'],
+      kpis: [{ label: 'Available Updates', value: '3', state: 'info' }, { label: 'Operators OK', value: '—', state: 'ok' }, { label: 'Deprecated APIs', value: '2', state: 'warn' }, { label: 'Risk', value: 'Low', state: 'ok' }],
+      insights: [{ level: 'warn', text: '2 deprecated APIs are still in use on PROD-01 — remediate before upgrading to 4.17.' }],
+      views: {
+        Overview: { title: 'Available Releases', table: { cols: ['Cluster', 'Current', 'Target', 'Readiness'], rows: [
+          ['PROD-01', '4.16.8', '4.16.11', P('warn', 'Review')], ['DEV-01', '4.17.3', '4.17.6', P('ok', 'Ready')] ] }, actions: ['Generate Upgrade Plan', 'Generate Rollback Plan'] },
+      },
+    },
+
+    /* ─── SERVICE MESH CENTER */
+    servicemesh: {
+      title: 'Service Mesh Center', subtitle: 'Traffic, request rates, latency and service dependencies',
+      meta: [{ k: 'Services', v: 'live' }], tabs: ['Overview', 'Services', 'Workloads', 'Traffic'],
+      kpis: [{ label: 'Services', value: '—', state: 'info' }, { label: 'Virtual Services', value: '—', state: 'ok' }, { label: 'Workloads', value: '—', state: 'info' }, { label: 'Error Rate', value: '0.8%', state: 'warn' }],
+      insights: [{ level: 'warn', text: 'Latency spike on routes matching /api/v1/checkout — 1.8× baseline; inspect the reviews→ratings hop.' }],
+      views: { Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService'], rows: [] } } },
+    },
+
+    /* ─── LOGGING CENTER */
+    logging: {
+      title: 'Logging Center', subtitle: 'Centralized search, AI log analysis and anomaly detection',
+      meta: [{ k: 'Streams', v: 'live' }], tabs: ['Overview', 'Streams', 'Search', 'Anomalies'],
+      kpis: [{ label: 'Active Streams', value: '—', state: 'info' }, { label: 'Ingest Rate', value: '—', state: 'info' }, { label: 'Retention', value: '—', state: 'ok' }, { label: 'Anomalies', value: '2', state: 'warn' }],
+      insights: [{ level: 'warn', text: 'Error-log pattern detected in retail-web after the latest deploy — 18 errors/s, 3.2× baseline.' }],
+      views: { Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'], rows: [] } } },
+    },
+
+    /* ─── TRACING CENTER */
+    tracing: {
+      title: 'Tracing Center', subtitle: 'Distributed traces, latency breakdown and dependency spans',
+      meta: [{ k: 'Backend', v: 'Tempo' }], tabs: ['Overview', 'Traces', 'Latency'],
+      kpis: [{ label: 'Spans/s', value: '420', state: 'info' }, { label: 'p99 Latency', value: '142ms', state: 'ok' }, { label: 'Error Spans', value: '0.8%', state: 'warn' }, { label: 'Services Traced', value: '12', state: 'ok' }],
+      insights: [{ level: 'info', text: 'Trace correlation links checkout latency to a slow database span in the postgres dependency.' }],
+      views: { Overview: { title: 'Slowest Traces', table: { cols: ['Trace', 'Service', 'Duration', 'Status'], rows: [
+        ['checkout-7f2a', 'checkout', '1.2s', P('warn', 'Slow')], ['auth-22b1', 'auth', '38ms', P('ok', 'OK')] ] } } },
+    },
+
+    /* ─── COMPLIANCE CENTER */
+    compliance: {
+      title: 'Compliance Center', subtitle: 'CIS, NIST, PCI-DSS and RBI controls with audit evidence',
+      meta: [{ k: 'Score', v: 'live' }], tabs: ['Overview', 'Frameworks', 'Controls', 'Evidence'],
+      kpis: [{ label: 'Overall', value: '—', state: 'warn' }, { label: 'Frameworks', value: '—', state: 'info' }, { label: 'Failing Controls', value: '—', state: 'warn' }, { label: 'Evidence Items', value: '5', state: 'info' }],
+      insights: [{ level: 'warn', text: 'PCI-DSS dip driven by 3 open controls in the card-gateway tenant; remediation runbooks available.' }],
+      views: { Overview: { title: 'Frameworks', table: { cols: ['Standard', 'Score', 'Passing', 'Status'], rows: [] }, actions: ['Open Security Console', 'Export Compliance Report'] } },
+    },
+
+    /* ─── BACKUP CENTER */
+    backup: {
+      title: 'Backup Center', subtitle: 'Velero / OADP backup schedules, restores and visibility',
+      meta: [{ k: 'Engine', v: 'OADP' }], tabs: ['Overview', 'Schedules', 'Backups', 'Restores'],
+      kpis: [{ label: 'Schedules', value: '6', state: 'info' }, { label: 'Last 24h OK', value: '5/6', state: 'warn' }, { label: 'Restore Points', value: '142', state: 'ok' }, { label: 'Failed', value: '1', state: 'crit' }],
+      insights: [{ level: 'crit', text: 'Backup schedule "dev-nightly" failed its last run — target object store returned 403; check the mirror credentials.' }],
+      views: { Overview: { title: 'Backup Schedules', table: { cols: ['Schedule', 'Scope', 'Last Run', 'Status'], rows: [
+        ['prod-hourly', 'sbi-banking-prod', '12m ago', P('ok', 'Success')], ['dev-nightly', 'sbi-dev', '6h ago', P('crit', 'Failed')] ] }, actions: ['Run Backup Now', 'New Schedule'] } },
+    },
+
+    /* ─── DISASTER RECOVERY CENTER */
+    dr: {
+      title: 'Disaster Recovery Center', subtitle: 'DR readiness, replication and failover orchestration',
+      meta: [{ k: 'RPO', v: '15m' }], tabs: ['Overview', 'Replication', 'Failover', 'Drills'],
+      kpis: [{ label: 'DR Readiness', value: '98%', state: 'ok' }, { label: 'RPO', value: '15m', state: 'ok' }, { label: 'RTO', value: '32m', state: 'warn' }, { label: 'Last Drill', value: '14d ago', state: 'ok' }],
+      insights: [{ level: 'info', text: 'PROD-01 → PROD-02 replication healthy; last failover drill met RTO target. Next drill scheduled in 16 days.' }],
+      views: { Overview: { title: 'Replication Status', table: { cols: ['Pair', 'Direction', 'Lag', 'Status'], rows: [
+        ['PROD-01 → PROD-02', 'Active/Passive', '15m', P('ok', 'Healthy')] ] }, actions: ['Initiate Failover Drill'] } },
+    },
   }
 }
