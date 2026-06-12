@@ -28,6 +28,7 @@ export default function Administration() {
               <Card>
                 <CardTitle>OpenID Connect (OIDC)</CardTitle>
                 <CardBody>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div>Issuer URL: <code>https://keycloak.apps.sbi.in/auth/realms/sovereign</code></div>
                     <div>Client ID: <code>sovereign-console</code></div>
                     <Label color="green" isCompact>Status: Active</Label>
