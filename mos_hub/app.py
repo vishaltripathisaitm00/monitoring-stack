@@ -982,6 +982,79 @@ def delete_report(report_id: str):
     return {"status": "success", "message": "Report deleted successfully"}
 
 
+# ============================================================ MEOP centers
+import centers as _centers
+
+IAM = _centers.IamStore(DB_DIR)
+
+
+@app.get("/api/v1/virtualization")
+def get_virtualization():
+    return _centers.virtualization()
+
+
+@app.get("/api/v1/ai")
+def get_ai_platform():
+    return _centers.ai_platform()
+
+
+@app.get("/api/v1/backup")
+def get_backup():
+    return _centers.backup()
+
+
+@app.get("/api/v1/dr")
+def get_dr():
+    return _centers.dr()
+
+
+@app.get("/api/v1/tracing")
+def get_tracing():
+    return _centers.tracing()
+
+
+# ============================================================ Identity Center (IAM CRUD)
+@app.get("/api/v1/iam/{collection}")
+def iam_list(collection: str):
+    if collection not in _centers.IAM_COLLECTIONS:
+        return JSONResponse({"error": "unknown collection"}, status_code=404)
+    return IAM.list(collection)
+
+
+@app.post("/api/v1/iam/{collection}")
+async def iam_create(collection: str, request: Request):
+    if collection not in _centers.IAM_COLLECTIONS or collection == "audit":
+        return JSONResponse({"error": "not writable"}, status_code=400)
+    row = IAM.create(collection, await request.json())
+    append_event({"id": f"ev-{int(datetime.now().timestamp())}",
+                  "title": f"IAM Create: {collection}/{row.get('name') or row.get('email') or row['id']}",
+                  "type": "Info", "target": "identity", "message": "Identity object created.",
+                  "timestamp": now_str(), "read": False})
+    return row
+
+
+@app.put("/api/v1/iam/{collection}/{obj_id}")
+async def iam_update(collection: str, obj_id: str, request: Request):
+    if collection not in _centers.IAM_COLLECTIONS or collection == "audit":
+        return JSONResponse({"error": "not writable"}, status_code=400)
+    row = IAM.update(collection, obj_id, await request.json())
+    if row is None:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return row
+
+
+@app.delete("/api/v1/iam/{collection}/{obj_id}")
+def iam_delete(collection: str, obj_id: str):
+    if collection not in _centers.IAM_COLLECTIONS or collection == "audit":
+        return JSONResponse({"error": "not writable"}, status_code=400)
+    ok = IAM.delete(collection, obj_id)
+    append_event({"id": f"ev-{int(datetime.now().timestamp())}",
+                  "title": f"IAM Delete: {collection}/{obj_id}",
+                  "type": "Warning", "target": "identity", "message": "Identity object deleted.",
+                  "timestamp": now_str(), "read": False})
+    return {"status": "success" if ok else "not_found"}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
