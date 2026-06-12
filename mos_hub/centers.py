@@ -1,0 +1,239 @@
+"""
+Meghadoot Centers — backend data + persistence for the MEOP centers that were
+previously curated only in the GUI:
+
+  * Read-only federated domains: Virtualization (KubeVirt), AI Platform (RHOAI),
+    Backup (OADP/Velero), Disaster Recovery, Tracing (Tempo/Jaeger).
+  * Persistent IAM store (Identity Center): users, groups, roles, permissions,
+    access policies, identity providers, conditional access, API tokens,
+    sessions — full CRUD persisted to data_store/iam.json and audited.
+
+Live connectors can replace the curated dicts later; the GUI contract stays the
+same. Stdlib only (rules.md §2).
+"""
+import os
+import json
+import uuid
+from datetime import datetime, timedelta
+
+
+def _now():
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def _uid(p):
+    return f"{p}-{uuid.uuid4().hex[:6]}"
+
+
+# ════════════════════════════════════════════════ read-only federated domains
+def virtualization():
+    vms = [
+        {"name": "core-db-01", "namespace": "sbi-banking-prod", "os": "RHEL 9", "node": "worker-1", "vcpu": 8, "mem": "32Gi", "cpu": 72, "memPct": 68, "status": "Running"},
+        {"name": "core-db-02", "namespace": "sbi-banking-prod", "os": "RHEL 9", "node": "worker-2", "vcpu": 8, "mem": "32Gi", "cpu": 64, "memPct": 61, "status": "Running"},
+        {"name": "win-ad-01", "namespace": "sbi-identity", "os": "Windows 2022", "node": "worker-4", "vcpu": 4, "mem": "16Gi", "cpu": 21, "memPct": 40, "status": "Running"},
+        {"name": "legacy-app", "namespace": "sbi-legacy", "os": "RHEL 8", "node": "worker-3", "vcpu": 4, "mem": "8Gi", "cpu": 0, "memPct": 0, "status": "Stopped"},
+        {"name": "app-tier-2", "namespace": "sbi-retail", "os": "RHEL 9", "node": "worker-2", "vcpu": 6, "mem": "24Gi", "cpu": 38, "memPct": 44, "status": "Migrating"},
+    ]
+    running = sum(1 for v in vms if v["status"] == "Running")
+    return {
+        "summary": {"total": 138, "running": 134, "stopped": 3, "migrating": 1, "storageUsed": 64},
+        "vms": vms,
+        "migrations": [{"vm": "app-tier-2", "fromNode": "worker-2", "toNode": "worker-5", "progress": 62, "status": "Migrating"}],
+        "snapshots": [{"vm": "core-db-01", "name": "pre-patch", "age": "2d", "status": "Valid"},
+                      {"vm": "win-ad-01", "name": "weekly", "age": "4d", "status": "Valid"}],
+        "backups": [{"vm": "core-db-01", "last": "6h ago", "status": "Success"},
+                    {"vm": "legacy-app", "last": "3d ago", "status": "Stale"}],
+        "_running": running,
+    }
+
+
+def ai_platform():
+    return {
+        "summary": {"servedModels": 12, "gpuUtil": 84, "inferenceRate": "1.2k/s", "avgTemp": 62},
+        "models": [
+            {"name": "llama-3-8b", "version": "v1.4", "stage": "Production", "runtime": "vLLM", "replicas": 3, "status": "Serving"},
+            {"name": "embeddings-v2", "version": "v2.1", "stage": "Production", "runtime": "TGI", "replicas": 2, "status": "Serving"},
+            {"name": "fraud-detect", "version": "v0.9", "stage": "Staging", "runtime": "Triton", "replicas": 1, "status": "Canary"},
+        ],
+        "endpoints": [{"path": "/v1/chat", "model": "llama-3-8b", "p99": "420ms", "status": "Healthy"},
+                      {"path": "/v1/embeddings", "model": "embeddings-v2", "p99": "38ms", "status": "Healthy"}],
+        "gpus": [
+            {"name": "gpu-0", "type": "A100", "util": 76, "temp": 60, "status": "Healthy"},
+            {"name": "gpu-1", "type": "A100", "util": 81, "temp": 63, "status": "Healthy"},
+            {"name": "gpu-2", "type": "A100", "util": 88, "temp": 68, "status": "Hot"},
+            {"name": "gpu-3", "type": "A100", "util": 54, "temp": 55, "status": "Healthy"},
+        ],
+        "providers": [{"name": "Anthropic", "type": "Hosted", "status": "Connected"},
+                      {"name": "vLLM (in-cluster)", "type": "Self-hosted", "status": "Connected"},
+                      {"name": "Groq", "type": "Hosted", "status": "Connected"}],
+        "guardrails": [{"policy": "PII redaction", "scope": "All endpoints", "status": "Enforced"},
+                       {"policy": "Prompt-injection filter", "scope": "All endpoints", "status": "Enforced"}],
+    }
+
+
+def backup():
+    return {
+        "summary": {"schedules": 6, "ok24h": 5, "restorePoints": 142, "failed": 1, "engine": "OADP 1.4 / Velero"},
+        "schedules": [
+            {"name": "prod-hourly", "scope": "sbi-banking-prod", "cron": "@hourly", "lastRun": "12m ago", "status": "Success"},
+            {"name": "prod-daily", "scope": "sbi-card-gateway", "cron": "@daily", "lastRun": "5h ago", "status": "Success"},
+            {"name": "dev-nightly", "scope": "sbi-dev", "cron": "@daily", "lastRun": "6h ago", "status": "Failed"},
+        ],
+        "restores": [{"name": "restore-banking-0612", "source": "prod-hourly", "when": "1d ago", "status": "Completed"}],
+    }
+
+
+def dr():
+    return {
+        "summary": {"readiness": 98, "rpo": "15m", "rto": "32m", "lastDrill": "14d ago"},
+        "replication": [{"pair": "PROD-01 → PROD-02", "direction": "Active/Passive", "lag": "15m", "status": "Healthy"},
+                        {"pair": "Registry → DR Mirror", "direction": "Active/Active", "lag": "2m", "status": "Healthy"}],
+        "drills": [{"name": "Q2 failover drill", "date": "2026-05-30", "rtoAchieved": "31m", "result": "Pass"}],
+        "failover": [{"service": "Core Banking", "primary": "PROD-01", "standby": "PROD-02", "status": "Ready"}],
+    }
+
+
+def tracing():
+    return {
+        "summary": {"spansPerSec": 420, "p99": "142ms", "errorPct": 0.8, "services": 12, "backend": "Tempo"},
+        "traces": [
+            {"trace": "checkout-7f2a91", "service": "checkout", "duration": "1.2s", "spans": 24, "status": "Slow"},
+            {"trace": "auth-22b1c4", "service": "auth", "duration": "38ms", "spans": 6, "status": "OK"},
+            {"trace": "payment-9d3e", "service": "payment", "duration": "210ms", "spans": 14, "status": "OK"},
+        ],
+        "latency": [{"service": "checkout", "p50": "180ms", "p99": "1.2s", "status": "Watch"},
+                    {"service": "auth", "p50": "12ms", "p99": "38ms", "status": "OK"}],
+    }
+
+
+# ════════════════════════════════════════════════════════ Identity (IAM) store
+IAM_COLLECTIONS = ("users", "groups", "roles", "permissions", "policies",
+                   "idps", "conditionalAccess", "apiTokens", "sessions", "audit")
+
+
+def _iam_seed():
+    today = datetime.now()
+    d = lambda n: (today + timedelta(days=n)).strftime("%Y-%m-%d")
+    return {
+        "users": [
+            {"id": _uid("u"), "name": "Aarav Mehta", "email": "admin@sbi.in", "role": "platform-admin", "group": "Platform Admins", "status": "Active", "mfa": "On", "lastLogin": _now()},
+            {"id": _uid("u"), "name": "Priya Nair", "email": "sre@sbi.in", "role": "sre", "group": "SRE", "status": "Active", "mfa": "On", "lastLogin": _now()},
+            {"id": _uid("u"), "name": "Rohan Das", "email": "security@sbi.in", "role": "security-admin", "group": "Security", "status": "Active", "mfa": "On", "lastLogin": _now()},
+            {"id": _uid("u"), "name": "Isha Verma", "email": "auditor@sbi.in", "role": "auditor", "group": "Auditors", "status": "Active", "mfa": "On", "lastLogin": _now()},
+            {"id": _uid("u"), "name": "Karan Shah", "email": "dev@sbi.in", "role": "developer", "group": "Developers", "status": "Suspended", "mfa": "Off", "lastLogin": "2026-05-30 11:10"},
+        ],
+        "groups": [
+            {"id": _uid("g"), "name": "Platform Admins", "source": "Entra ID", "members": 4, "role": "platform-admin"},
+            {"id": _uid("g"), "name": "SRE", "source": "Entra ID", "members": 11, "role": "sre"},
+            {"id": _uid("g"), "name": "Security", "source": "Entra ID", "members": 6, "role": "security-admin"},
+            {"id": _uid("g"), "name": "Auditors", "source": "LDAP", "members": 5, "role": "auditor"},
+            {"id": _uid("g"), "name": "Developers", "source": "Entra ID", "members": 22, "role": "developer"},
+        ],
+        "roles": [
+            {"id": _uid("r"), "name": "super-admin", "scope": "Global", "permissions": "*", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "platform-admin", "scope": "Global", "permissions": "clusters:*, workloads:*, settings:*, identity:*", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "cluster-admin", "scope": "Cluster", "permissions": "clusters:*, workloads:*", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "security-admin", "scope": "Security", "permissions": "security:*, registry:read, compliance:*", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "sre", "scope": "Fleet", "permissions": "clusters:*, observability:*, automation:execute", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "developer", "scope": "Namespace", "permissions": "applications:*, observability:read", "builtin": "No"},
+            {"id": _uid("r"), "name": "auditor", "scope": "Global", "permissions": "*:read, audit:read", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "executive", "scope": "Global", "permissions": "executive:read, reports:read", "builtin": "Yes"},
+            {"id": _uid("r"), "name": "viewer", "scope": "Global", "permissions": "*:read", "builtin": "Yes"},
+        ],
+        "permissions": [
+            {"id": _uid("p"), "resource": "Clusters", "verbs": "get, list, upgrade, drain", "category": "Platform"},
+            {"id": _uid("p"), "resource": "Workloads", "verbs": "get, list, scale, restart, delete", "category": "Applications"},
+            {"id": _uid("p"), "resource": "Security", "verbs": "get, list, policy:edit, exception:approve", "category": "Security"},
+            {"id": _uid("p"), "resource": "Registry", "verbs": "get, list, sync, retention:edit", "category": "Registry"},
+            {"id": _uid("p"), "resource": "Automation", "verbs": "get, list, execute, approve", "category": "Automation"},
+            {"id": _uid("p"), "resource": "Identity", "verbs": "user:*, role:*, policy:*", "category": "Governance"},
+            {"id": _uid("p"), "resource": "Settings", "verbs": "get, edit", "category": "Administration"},
+        ],
+        "policies": [
+            {"id": _uid("ap"), "name": "admins-full-access", "effect": "Allow", "subjects": "group:Platform Admins", "resources": "*", "condition": "mfa=true"},
+            {"id": _uid("ap"), "name": "sre-fleet-ops", "effect": "Allow", "subjects": "group:SRE", "resources": "clusters/*, workloads/*", "condition": "network=corp"},
+            {"id": _uid("ap"), "name": "deny-prod-delete-dev", "effect": "Deny", "subjects": "group:Developers", "resources": "prod/*:delete", "condition": "-"},
+            {"id": _uid("ap"), "name": "auditor-readonly", "effect": "Allow", "subjects": "group:Auditors", "resources": "*:read", "condition": "-"},
+        ],
+        "idps": [
+            {"id": _uid("idp"), "name": "Microsoft Entra ID", "type": "OIDC", "tenant": "sbi.onmicrosoft.com", "status": "Connected", "users": 48, "default": "Yes"},
+            {"id": _uid("idp"), "name": "Microsoft Entra ID (SAML)", "type": "SAML", "tenant": "sbi.onmicrosoft.com", "status": "Connected", "users": 48, "default": "No"},
+            {"id": _uid("idp"), "name": "Keycloak", "type": "OIDC", "tenant": "sso.sbi.bank.in", "status": "Connected", "users": 12, "default": "No"},
+            {"id": _uid("idp"), "name": "Corporate LDAP", "type": "LDAP", "tenant": "dc=sbi,dc=bank,dc=in", "status": "Connected", "users": 46, "default": "No"},
+            {"id": _uid("idp"), "name": "Okta", "type": "SAML", "tenant": "sbi.okta.com", "status": "Disabled", "users": 0, "default": "No"},
+        ],
+        "conditionalAccess": [
+            {"id": _uid("ca"), "name": "Require MFA for admins", "condition": "role=platform-admin", "control": "Require MFA", "status": "Enabled"},
+            {"id": _uid("ca"), "name": "Block legacy authentication", "condition": "protocol=legacy", "control": "Block", "status": "Enabled"},
+            {"id": _uid("ca"), "name": "Geo-restrict to India", "condition": "country!=IN", "control": "Block", "status": "Enabled"},
+            {"id": _uid("ca"), "name": "Compliant devices only", "condition": "device=unmanaged", "control": "Require compliant device", "status": "Report-only"},
+        ],
+        "apiTokens": [
+            {"id": _uid("tok"), "name": "ci-pipeline", "scope": "read-only", "created": "2026-03-15", "expires": d(90), "lastUsed": _now()},
+            {"id": _uid("tok"), "name": "terraform", "scope": "clusters:write", "created": "2026-06-01", "expires": d(170), "lastUsed": _now()},
+            {"id": _uid("tok"), "name": "metrics-exporter", "scope": "observability:read", "created": "2026-06-10", "expires": d(360), "lastUsed": _now()},
+        ],
+        "sessions": [
+            {"id": _uid("s"), "user": "admin@sbi.in", "ip": "10.12.4.21", "device": "Chrome · Windows", "started": _now()},
+            {"id": _uid("s"), "user": "sre@sbi.in", "ip": "10.12.5.88", "device": "Firefox · RHEL", "started": _now()},
+        ],
+        "audit": [],
+    }
+
+
+class IamStore:
+    def __init__(self, db_dir):
+        self.path = os.path.join(db_dir, "iam.json")
+        if not os.path.exists(self.path):
+            self._write(_iam_seed())
+
+    def _read(self):
+        try:
+            with open(self.path) as f:
+                return json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return _iam_seed()
+
+    def _write(self, data):
+        with open(self.path, "w") as f:
+            json.dump(data, f, indent=2)
+
+    def _audit(self, db, action, coll, name):
+        db.setdefault("audit", [])
+        db["audit"].insert(0, {"id": _uid("a"), "time": _now(), "actor": "admin@sbi.in",
+                               "action": action, "target": f"{coll}/{name}", "result": "Success"})
+        db["audit"] = db["audit"][:200]
+
+    def list(self, coll):
+        return self._read().get(coll, [])
+
+    def all(self):
+        return self._read()
+
+    def create(self, coll, obj):
+        db = self._read()
+        row = {"id": _uid(coll), **obj}
+        db.setdefault(coll, []).insert(0, row)
+        self._audit(db, "Create", coll, obj.get("name") or obj.get("email") or row["id"])
+        self._write(db)
+        return row
+
+    def update(self, coll, _id, patch):
+        db = self._read()
+        rows = db.get(coll, [])
+        for i, r in enumerate(rows):
+            if r.get("id") == _id:
+                rows[i] = {**r, **patch, "id": _id}
+                self._audit(db, "Update", coll, patch.get("name") or patch.get("email") or _id)
+                self._write(db)
+                return rows[i]
+        return None
+
+    def delete(self, coll, _id):
+        db = self._read()
+        rows = db.get(coll, [])
+        target = next((r for r in rows if r.get("id") == _id), None)
+        db[coll] = [r for r in rows if r.get("id") != _id]
+        self._audit(db, "Delete", coll, (target or {}).get("name") or (target or {}).get("email") or _id)
+        self._write(db)
+        return target is not None
