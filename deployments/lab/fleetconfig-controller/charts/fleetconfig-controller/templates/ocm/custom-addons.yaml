@@ -1,0 +1,25 @@
+{{- if .Values.fleetConfig.hub.addOnConfigs }}
+{{- $namespace := .Release.Namespace }}
+{{- $labels := include "chart.labels" . }}
+{{- $annotations := include "chart.annotations" . }}
+{{- range .Values.fleetConfig.hub.addOnConfigs }}
+{{- $versionedName := printf "%s-%s" .name (default "v0.0.1" .version) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fleet-addon-{{ $versionedName }}
+  namespace: {{ $namespace }}
+  annotations:
+    {{- $annotations | nindent 4 }}
+  labels:
+    {{- $labels | nindent 4 }}
+data:
+  {{- if or (hasPrefix "http://" .manifests) (hasPrefix "https://" .manifests) }}
+  manifestsURL: {{ .manifests }}
+  {{- else }}
+  manifestsRaw: |-
+    {{- .manifests | nindent 4 }}
+  {{- end }}
+---
+{{- end }}
+{{- end }}

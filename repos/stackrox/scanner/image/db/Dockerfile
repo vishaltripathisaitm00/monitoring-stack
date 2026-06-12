@@ -1,0 +1,49 @@
+ARG PG_VERSION=15
+FROM quay.io/sclorg/postgresql-${PG_VERSION}-c9s:latest
+
+USER root
+
+ENV LANG="en_US.utf8"
+
+# This will be ignored if empty in the init script.
+COPY --link init-bundles/db-init.dump.zst /db-init.dump.zst
+
+RUN --mount=type=cache,target=/var/cache/dnf,sharing=locked \
+    --mount=type=cache,target=/var/cache/yum,sharing=locked \
+    dnf upgrade -y --nobest && \
+    localedef -f UTF-8 -i en_US en_US.UTF-8 && \
+    mkdir -p /var/lib/postgresql && \
+    groupmod -g 70 postgres && \
+    usermod -u 70 postgres -d /var/lib/postgresql && \
+    chown -R postgres:postgres /var/lib/postgresql && \
+    chown -R postgres:postgres /var/run/postgresql && \
+    chown -R postgres /var/lib/pgsql && \
+    chown -R postgres /opt/app-root && \
+    # Cleanup - cache mounts are automatically unmounted, no need to clean
+    rpm --verbose -e --nodeps $(rpm -qa curl '*rpm*' '*dnf*' '*libsolv*' '*hawkey*' 'yum*') && \
+    mkdir /docker-entrypoint-initdb.d
+
+COPY --link scripts/docker-entrypoint.sh scripts/init-entrypoint.sh scripts/cert-watcher.sh /usr/local/bin/
+
+ARG LABEL_VERSION
+ARG LABEL_RELEASE
+ARG QUAY_TAG_EXPIRATION
+
+LABEL name="scanner-v4-db" \
+      vendor="StackRox" \
+      maintainer="https://stackrox.io/" \
+      summary="Static vulnerability scanner database for the StackRox Security Platform" \
+      description="This image supports static vulnerability scanning for the StackRox Security Platform." \
+      version="${LABEL_VERSION}" \
+      release="${LABEL_RELEASE}" \
+      quay.expires-after="${QUAY_TAG_EXPIRATION}"
+
+STOPSIGNAL SIGINT
+
+# This is equivalent to postgres:postgres.
+USER 70:70
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+EXPOSE 5432
+CMD ["postgres", "-c", "config_file=/etc/stackrox.d/config/postgresql.conf"]

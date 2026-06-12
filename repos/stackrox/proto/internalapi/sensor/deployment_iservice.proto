@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package sensor;
+
+import "storage/deployment.proto";
+
+option go_package = "./internalapi/sensor;sensor";
+
+message GetDeploymentForPodRequest {
+  string pod_name = 1;
+  string namespace = 2;
+}
+
+// A Sensor service that allows admission controller to retrieve deployments from Sensor.
+service DeploymentService {
+  rpc GetDeploymentForPod(GetDeploymentForPodRequest) returns (storage.Deployment);
+}

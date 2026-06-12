@@ -1,0 +1,11 @@
+.gradle
+build/
+/buildSrc/build/
+qa-tests-backend.iml
+/out/
+/.project
+/bin/
+/classes/
+/src/main/proto/scanner
+/qa-test-settings.properties
+/export/

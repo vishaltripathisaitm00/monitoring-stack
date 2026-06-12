@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package central;
+
+import "storage/service_identity.proto";
+
+option go_package = "./internalapi/central;central";
+
+message LocalScannerCertsIssueError {
+  string message = 1;
+}
+
+message IssueLocalScannerCertsRequest {
+  string request_id = 1;
+}
+
+message IssueLocalScannerCertsResponse {
+  string request_id = 1;
+  oneof response {
+    storage.TypedServiceCertificateSet certificates = 2;
+    LocalScannerCertsIssueError error = 3;
+  }
+}

@@ -1,0 +1,8 @@
+# Meghadoot Observability Hub — backend (FastAPI) dependencies
+# Stdlib-only modules (notifications, diagnostics rule-engine) need nothing here.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27          # Prometheus / Loki / Alertmanager REST federation
+kubernetes>=30.1     # OpenShift / Kubernetes API discovery (live mode)
+cryptography>=42.0   # x509 parsing for live certificate-expiry collection
+pydantic>=2.7

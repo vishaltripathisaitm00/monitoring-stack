@@ -1,0 +1,24 @@
+import { Card, CardBody, CardTitle } from '@patternfly/react-core';
+
+export type AffectedImagesProps = {
+    className?: string;
+    affectedImageCount: number;
+    totalImagesCount: number;
+};
+
+function AffectedImages({
+    className = '',
+    affectedImageCount,
+    totalImagesCount,
+}: AffectedImagesProps) {
+    return (
+        <Card className={className} isCompact>
+            <CardTitle>Affected images</CardTitle>
+            <CardBody>
+                {affectedImageCount}/{totalImagesCount} images affected
+            </CardBody>
+        </Card>
+    );
+}
+
+export default AffectedImages;

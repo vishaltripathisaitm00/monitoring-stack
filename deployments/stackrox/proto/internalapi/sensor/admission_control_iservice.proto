@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package sensor;
+
+import "google/protobuf/empty.proto";
+import "internalapi/sensor/admission_control.proto";
+
+option go_package = "./internalapi/sensor;sensor";
+
+message MsgFromAdmissionControl {}
+
+message MsgToAdmissionControl {
+  oneof msg {
+    AdmissionControlSettings settings_push = 1;
+    AdmCtrlUpdateResourceRequest update_resource_request = 2;
+    AdmCtrlImageCacheInvalidation image_cache_invalidation = 3;
+  }
+}
+
+// A Sensor service that allows node scrapes to report results.
+service AdmissionControlManagementService {
+  rpc Communicate(stream MsgFromAdmissionControl) returns (stream MsgToAdmissionControl);
+
+  rpc PolicyAlerts(AdmissionControlAlerts) returns (google.protobuf.Empty);
+}

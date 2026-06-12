@@ -1,0 +1,20 @@
+values:
+  imagePullSecrets:
+    allowNone: true
+  monitoring:
+    openshift:
+      enabled: false
+tests:
+- name: "Detect OpenShift 4 if env.openshift is unset and server resources are visible"
+  server:
+    visibleSchemas:
+      - openshift-4.12
+  expect: |
+    .notes | assertThat(contains("we have inferred that you are deploying into an OpenShift 4"))
+    .configmaps["injected-cabundle-stackrox-central-services"] | assertThat(. != null)
+- name: "Fail if env.openshift is set to an unsupported version"
+  set:
+    env.openshift: 3
+  expectError: true
+  expect: |
+    .error | assertThat(contains("You have specified OpenShift version 3.x, but only version 4.x is currently supported."))

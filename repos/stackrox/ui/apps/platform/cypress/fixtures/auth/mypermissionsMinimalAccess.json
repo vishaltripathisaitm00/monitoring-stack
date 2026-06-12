@@ -1,0 +1,28 @@
+{
+    "resourceToAccess": {
+        "Access": "NO_ACCESS",
+        "Administration": "NO_ACCESS",
+        "Alert": "READ_ACCESS",
+        "CVE": "NO_ACCESS",
+        "Cluster": "READ_ACCESS",
+        "Compliance": "NO_ACCESS",
+        "Deployment": "READ_ACCESS",
+        "DeploymentExtension": "NO_ACCESS",
+        "Detection": "NO_ACCESS",
+        "Image": "READ_ACCESS",
+        "Integration": "NO_ACCESS",
+        "K8sRole": "NO_ACCESS",
+        "K8sRoleBinding": "NO_ACCESS",
+        "K8sSubject": "NO_ACCESS",
+        "Namespace": "NO_ACCESS",
+        "NetworkGraph": "READ_ACCESS",
+        "NetworkPolicy": "READ_ACCESS",
+        "Node": "NO_ACCESS",
+        "Secret": "READ_ACCESS",
+        "ServiceAccount": "NO_ACCESS",
+        "VulnerabilityManagementApprovals": "NO_ACCESS",
+        "VulnerabilityManagementRequests": "NO_ACCESS",
+        "WatchedImage": "READ_ACCESS",
+        "WorkflowAdministration" : "READ_ACCESS"
+    }
+}

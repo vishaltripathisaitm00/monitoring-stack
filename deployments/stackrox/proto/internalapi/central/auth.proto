@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package central;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "./internalapi/central;central";
+
+message ServiceCertAuth {
+  bytes cert_der = 1;
+  google.protobuf.Timestamp current_time = 2;
+}

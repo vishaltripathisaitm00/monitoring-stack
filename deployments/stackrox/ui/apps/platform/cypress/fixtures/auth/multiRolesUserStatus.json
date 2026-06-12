@@ -1,0 +1,46 @@
+{
+    "userId": "user-id",
+    "authProvider": {
+        "id": "id",
+        "name": "My OIDC Provider",
+        "type": "oidc",
+        "validated": true,
+        "active": true
+    },
+    "userInfo": {
+        "username": "ai",
+        "permissions": {
+            "name": "Admin",
+            "resourceToAccess": {
+                "Access": "READ_WRITE_ACCESS"
+            }
+        },
+        "roles": [
+            {
+                "name": "Admin",
+                "accessScopeId": "io.stackrox.authz.accessscope.unrestricted",
+                "resourceToAccess": {
+                    "Access": "READ_WRITE_ACCESS"
+                }
+            },
+            {
+                "name": "Analyst",
+                "accessScopeId": "io.stackrox.authz.accessscope.unrestricted",
+                "resourceToAccess": {
+                    "Access": "READ_ACCESS"
+                }
+            },
+            {
+                "name": "Continuous Integration",
+                "accessScopeId": "io.stackrox.authz.accessscope.unrestricted",
+                "resourceToAccess": {}
+            }
+        ],
+        "role": {
+            "name": "Admin",
+            "accessScopeId": "io.stackrox.authz.accessscope.unrestricted",
+            "resourceToAccess": {}
+        }
+    },
+    "userAttributes": [{ "key": "email", "values": ["ai@stackrox.com"] }]
+}

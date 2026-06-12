@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package central;
+
+import "storage/policy.proto";
+
+option go_package = "./internalapi/central;central";
+
+message PolicySync {
+  repeated storage.Policy policies = 1;
+}

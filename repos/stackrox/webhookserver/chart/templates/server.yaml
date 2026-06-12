@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: webhookserver
+  name: webhookserver
+  namespace: stackrox
+spec:
+  selector:
+    matchLabels:
+      app: webhookserver
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: webhookserver
+    spec:
+      imagePullSecrets:
+      - name: stackrox
+      - name: stackrox-dockerhub
+      containers:
+      - image: quay.io/rhacs-eng/qa-multi-arch:webhookserver-1.2
+        name: webhookserver
+        command: ["/webhookserver"]
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            memory: "100Mi"
+            cpu: "100m"
+          limits:
+            memory: "100Mi"
+            cpu: "100m"
+        volumeMounts:
+        - name: certs
+          mountPath: /tmp/certs
+          readOnly: true
+        securityContext:
+          capabilities:
+            drop: ["NET_RAW"]
+          readOnlyRootFilesystem: true
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 2
+      volumes:
+      - name: certs
+        secret:
+          secretName: webhook-server-certs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: webhookserver
+  namespace: stackrox
+  labels:
+    app: webhookserver
+spec:
+  ports:
+  - name: "nontls"
+    port: 8080
+    targetPort: 8080
+  - name: "tls"
+    port: 8443
+    targetPort: 8443
+  selector:
+    app: webhookserver
+  type: ClusterIP
+---

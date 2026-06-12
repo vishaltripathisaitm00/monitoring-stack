@@ -1,0 +1,82 @@
+apiVersion: platform.stackrox.io/v1alpha1
+kind: SecuredCluster
+metadata:
+  name: stackrox-secured-cluster-services
+spec:
+  centralEndpoint: $central_endpoint
+  clusterName: remote
+  admissionControl:
+    resources:
+      requests:
+        memory: "100Mi"
+        cpu: "100m"
+  sensor:
+    resources:
+      requests:
+        memory: "100Mi"
+        cpu: "300m"
+  perNode:
+    fileActivityMonitoring:
+      mode: $fam_mode_setting
+    collector:
+      resources:
+        requests:
+          memory: "100Mi"
+          cpu: "100m"
+    compliance:
+      resources:
+        requests:
+          memory: "100Mi"
+          cpu: "100m"
+    nodeInventory:
+      resources:
+        requests:
+          memory: "100Mi"
+          cpu: "100m"
+  processIndicators:
+    excludeNamespaceRegex: namespace-without-persistence
+  scanner:
+    scannerComponent: $scanner_component_setting
+    analyzer:
+      scaling:
+        autoScaling: Disabled
+        replicas: 1
+      resources:
+        requests:
+          memory: 500Mi
+          cpu: 500m
+        limits:
+          memory: 2500Mi
+          cpu: 1000m
+    db:
+      resources:
+        requests:
+          cpu: 400m
+          memory: 512Mi
+        limits:
+          cpu: 1000m
+          memory: 4Gi
+  scannerV4:
+    scannerComponent: AutoSense
+    indexer:
+      scaling:
+        autoScaling: Disabled
+        replicas: 1
+      resources:
+        requests:
+          cpu: "1000m"
+          memory: "1500Mi"
+        limits:
+          cpu: "2000m"
+          memory: "2Gi"
+    db:
+$scannerV4DbPersistenceYaml
+      resources:
+        requests:
+          cpu: "200m"
+          memory: "2Gi"
+        limits:
+          cpu: "1000m"
+          memory: "2500Mi"
+  customize:
+    envVars:$customize_envVars

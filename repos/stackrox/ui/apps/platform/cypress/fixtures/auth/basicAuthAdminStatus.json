@@ -1,0 +1,35 @@
+{
+  "userId": "user-id",
+  "authProvider": {
+    "id": "id",
+    "name": "Login with username/password",
+    "type": "basic",
+    "validated": true,
+    "active": true
+  },
+  "userInfo": {
+    "username": "admin",
+    "permissions": {
+      "name": "Admin",
+      "resourceToAccess": {
+        "Access": "READ_WRITE_ACCESS",
+        "Cluster": "READ_WRITE_ACCESS"
+      }
+    },
+    "roles": [
+      {
+        "name": "Admin",
+        "resourceToAccess": {
+          "Access": "READ_WRITE_ACCESS",
+          "Cluster": "READ_WRITE_ACCESS"
+        }
+      }
+    ],
+    "role": {
+      "name": "Admin",
+      "resourceToAccess": {}
+    }
+  },
+  "userAttributes": [
+  ]
+}

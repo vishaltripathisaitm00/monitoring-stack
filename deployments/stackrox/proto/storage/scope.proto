@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package storage;
+
+option go_package = "./storage;storage";
+option java_package = "io.stackrox.proto.storage";
+
+message Scope {
+  string cluster = 1; // @gotags: crYaml:",omitempty"`
+  string namespace = 2; // @gotags: crYaml:",omitempty"`
+  message Label {
+    string key = 1;
+    string value = 2;
+  }
+  Label label = 3; // Deployment label. @gotags: crYaml:",omitempty"`
+  Label cluster_label = 4; // @gotags: crYaml:",omitempty"`
+  Label namespace_label = 5; // @gotags: crYaml:",omitempty"`
+}

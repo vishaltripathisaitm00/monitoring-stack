@@ -1,0 +1,31 @@
+.policy-section-card {
+    width: 100%;
+}
+
+.policy-section-card-header {
+    border-bottom: 1px solid var(--pf-t--global--border--color--default);
+}
+
+.policy-section-card-body {
+    overflow: auto;
+    padding-top: var(--pf-t--global--spacer--md);
+}
+
+#policy-sections article.pf-v6-c-card.policy-section-card {
+    width: 100%;
+}
+
+/* for large size screens, change the policy sections to be width limited */
+@media (min-width: 992px) {
+    .policy-section-card {
+        min-width: 450px;
+        max-width: 450px;
+        height: 100%;
+    }
+
+    .policy-section-card-header {
+        position: sticky;
+        top: 0;
+        z-index: 101;
+    }
+}

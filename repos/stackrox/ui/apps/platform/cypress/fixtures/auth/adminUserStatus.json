@@ -1,0 +1,30 @@
+{
+    "userId": "user-id",
+    "userInfo": {
+        "username": "ai@stackrox.com",
+        "permissions": {
+            "name": "Admin",
+            "resourceToAccess": {
+                "Access": "READ_WRITE_ACCESS",
+                "Cluster": "READ_WRITE_ACCESS"
+            }
+        },
+        "roles": [
+            {
+                "name": "Admin",
+                "resourceToAccess": {
+                    "Access": "READ_WRITE_ACCESS",
+                    "Cluster": "READ_WRITE_ACCESS"
+                }
+            }
+        ],
+        "role": {
+            "name": "Admin",
+            "resourceToAccess": {}
+        }
+    },
+    "userAttributes": [
+        { "key": "email", "values": ["ai@stackrox.com"] },
+        { "key": "name", "values": ["Artificial Intelligence"] }
+    ]
+}

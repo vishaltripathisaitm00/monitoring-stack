@@ -1,0 +1,10 @@
+apiVersion: v2
+name: meghadoot-observability-hub
+description: Meghadoot Observability Hub — single-pane control plane for the Red Hat ecosystem
+type: application
+version: 2.0.0
+appVersion: "2.0.0"
+keywords: [openshift, observability, sbi, redhat, monitoring]
+maintainers:
+  - name: Vishal Tripathi
+    email: vishal.tripathi@sbi.co.in

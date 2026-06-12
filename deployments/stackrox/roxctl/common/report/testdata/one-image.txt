@@ -1,0 +1,16 @@
+
+
+✗ Image nginx failed policy 'CI Test Policy One' (policy enforcement caused failure)
+- Description:
+    ↳ CI policy one that is used for tests
+- Rationale:
+    ↳ Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent nec orci
+      bibendum sapien suscipit maximus. Quisque dapibus accumsan tempor. Vivamus at
+      justo tellus. Vivamus vel sem vel mauris cursus ullamcorper.
+- Remediation:
+    ↳ Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus cursus
+      convallis lacinia.
+- Violations:
+    - This is awesome
+    - This is more awesome
+

@@ -1,0 +1,8 @@
+apiVersion: v2
+name: fleetconfig-controller
+description: Declarative management of OCM multi-clusters.
+type: application
+version: 1.0.0
+appVersion: latest
+maintainers:
+  - name: TylerGillson

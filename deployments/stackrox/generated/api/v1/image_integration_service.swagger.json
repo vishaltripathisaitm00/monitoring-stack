@@ -1,0 +1,771 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "api/v1/image_integration_service.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ImageIntegrationService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/imageintegrations": {
+      "get": {
+        "summary": "GetImageIntegrations returns all image integrations that match the request filters.",
+        "operationId": "ImageIntegrationService_GetImageIntegrations",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetImageIntegrationsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cluster",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      },
+      "post": {
+        "summary": "PostImageIntegration creates a image integration.",
+        "operationId": "ImageIntegrationService_PostImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/storageImageIntegration"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/storageImageIntegration"
+            }
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      }
+    },
+    "/v1/imageintegrations/test": {
+      "post": {
+        "summary": "TestImageIntegration checks if the given image integration is correctly configured, without using stored credential reconciliation.",
+        "operationId": "ImageIntegrationService_TestImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/storageImageIntegration"
+            }
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      }
+    },
+    "/v1/imageintegrations/test/updated": {
+      "post": {
+        "summary": "TestUpdatedImageIntegration checks if the given image integration is correctly configured, with optional stored credential reconciliation.",
+        "operationId": "ImageIntegrationService_TestUpdatedImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateImageIntegrationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      }
+    },
+    "/v1/imageintegrations/{config.id}": {
+      "patch": {
+        "summary": "UpdateImageIntegration modifies a given image integration, with optional stored credential reconciliation.",
+        "operationId": "ImageIntegrationService_UpdateImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "config.id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImageIntegrationServiceUpdateImageIntegrationBody"
+            }
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      }
+    },
+    "/v1/imageintegrations/{id}": {
+      "get": {
+        "summary": "GetImageIntegration returns the image integration given its ID.",
+        "operationId": "ImageIntegrationService_GetImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/storageImageIntegration"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      },
+      "delete": {
+        "summary": "DeleteImageIntegration removes a image integration given its ID.",
+        "operationId": "ImageIntegrationService_DeleteImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      },
+      "put": {
+        "summary": "PutImageIntegration modifies a given image integration, without using stored credential reconciliation.",
+        "operationId": "ImageIntegrationService_PutImageIntegration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImageIntegrationServicePutImageIntegrationBody"
+            }
+          }
+        ],
+        "tags": [
+          "ImageIntegrationService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ECRConfigAuthorizationData": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "An authorization data represents the IAM authentication credentials and\ncan be used to access any Amazon ECR registry that the IAM principal has\naccess to."
+    },
+    "ImageIntegrationServicePutImageIntegrationBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/storageImageIntegrationCategory"
+          }
+        },
+        "clairify": {
+          "$ref": "#/definitions/storageClairifyConfig"
+        },
+        "scannerV4": {
+          "$ref": "#/definitions/storageScannerV4Config"
+        },
+        "docker": {
+          "$ref": "#/definitions/storageDockerConfig"
+        },
+        "quay": {
+          "$ref": "#/definitions/storageQuayConfig"
+        },
+        "ecr": {
+          "$ref": "#/definitions/storageECRConfig"
+        },
+        "google": {
+          "$ref": "#/definitions/storageGoogleConfig"
+        },
+        "clair": {
+          "$ref": "#/definitions/storageClairConfig"
+        },
+        "clairV4": {
+          "$ref": "#/definitions/storageClairV4Config"
+        },
+        "ibm": {
+          "$ref": "#/definitions/storageIBMRegistryConfig"
+        },
+        "azure": {
+          "$ref": "#/definitions/storageAzureConfig"
+        },
+        "autogenerated": {
+          "type": "boolean"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "skipTestIntegration": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/definitions/storageImageIntegrationSource"
+        }
+      },
+      "title": "Next Tag: 25"
+    },
+    "ImageIntegrationServiceUpdateImageIntegrationBody": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/storageImageIntegrationCategory"
+              }
+            },
+            "clairify": {
+              "$ref": "#/definitions/storageClairifyConfig"
+            },
+            "scannerV4": {
+              "$ref": "#/definitions/storageScannerV4Config"
+            },
+            "docker": {
+              "$ref": "#/definitions/storageDockerConfig"
+            },
+            "quay": {
+              "$ref": "#/definitions/storageQuayConfig"
+            },
+            "ecr": {
+              "$ref": "#/definitions/storageECRConfig"
+            },
+            "google": {
+              "$ref": "#/definitions/storageGoogleConfig"
+            },
+            "clair": {
+              "$ref": "#/definitions/storageClairConfig"
+            },
+            "clairV4": {
+              "$ref": "#/definitions/storageClairV4Config"
+            },
+            "ibm": {
+              "$ref": "#/definitions/storageIBMRegistryConfig"
+            },
+            "azure": {
+              "$ref": "#/definitions/storageAzureConfig"
+            },
+            "autogenerated": {
+              "type": "boolean"
+            },
+            "clusterId": {
+              "type": "string"
+            },
+            "skipTestIntegration": {
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/definitions/storageImageIntegrationSource"
+            }
+          },
+          "title": "Next Tag: 25"
+        },
+        "updatePassword": {
+          "type": "boolean",
+          "description": "When false, use the stored credentials of an existing image integration given its ID."
+        }
+      }
+    },
+    "QuayConfigRobotAccount": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "description": "The server will mask the value of this password in responses and logs."
+        }
+      },
+      "title": "Robot account is Quay's named tokens that can be granted permissions on multiple repositories under an organization.\nIt's Quay's recommended authentication model when possible (i.e. registry integration)"
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com. As of May 2023, there are no widely used type server\nimplementations and no plans to implement one.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(&foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n    // or ...\n    if (any.isSameTypeAs(Foo.getDefaultInstance())) {\n      foo = any.unpack(Foo.getDefaultInstance());\n    }\n\n Example 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\n Example 4: Pack and unpack a message in Go\n\n     foo := &pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := &pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\nJSON\n====\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": <string>,\n      \"lastName\": <string>\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "storageAzureConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "description": "The password for the integration. The server will mask the value of this credential in responses and logs."
+        },
+        "wifEnabled": {
+          "type": "boolean",
+          "description": "Enables authentication with short-lived tokens using Azure managed identities or Azure workload identities."
+        }
+      },
+      "description": "Azure container registry configuration. Used by integrations of type \"azure\"."
+    },
+    "storageClairConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "insecure": {
+          "type": "boolean"
+        }
+      }
+    },
+    "storageClairV4Config": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "insecure": {
+          "type": "boolean"
+        }
+      }
+    },
+    "storageClairifyConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "grpcEndpoint": {
+          "type": "string"
+        },
+        "numConcurrentScans": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "storageDockerConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "description": "The password for the integration. The server will mask the value of this credential in responses and logs."
+        },
+        "insecure": {
+          "type": "boolean"
+        }
+      },
+      "description": "Docker registry configuration. Used by integrations of type \"docker\" and other docker compliant registries without dedicated configuration type.\n\nUse of type \"azure\" with `DockerConfig` has been deprecated in 4.7. Use `AzureConfig` instead."
+    },
+    "storageECRConfig": {
+      "type": "object",
+      "properties": {
+        "registryId": {
+          "type": "string"
+        },
+        "accessKeyId": {
+          "type": "string",
+          "description": "The access key ID for the integration. The server will mask the value of this credential in responses and logs."
+        },
+        "secretAccessKey": {
+          "type": "string",
+          "description": "The secret access key for the integration. The server will mask the value of this credential in responses and logs."
+        },
+        "region": {
+          "type": "string"
+        },
+        "useIam": {
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "useAssumeRole": {
+          "type": "boolean"
+        },
+        "assumeRoleId": {
+          "type": "string"
+        },
+        "assumeRoleExternalId": {
+          "type": "string"
+        },
+        "authorizationData": {
+          "$ref": "#/definitions/ECRConfigAuthorizationData"
+        }
+      }
+    },
+    "storageGoogleConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "serviceAccount": {
+          "type": "string",
+          "description": "The service account for the integration. The server will mask the value of this credential in responses and logs."
+        },
+        "project": {
+          "type": "string"
+        },
+        "wifEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "storageIBMRegistryConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "The API key for the integration. The server will mask the value of this credential in responses and logs."
+        }
+      }
+    },
+    "storageImageIntegration": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/storageImageIntegrationCategory"
+          }
+        },
+        "clairify": {
+          "$ref": "#/definitions/storageClairifyConfig"
+        },
+        "scannerV4": {
+          "$ref": "#/definitions/storageScannerV4Config"
+        },
+        "docker": {
+          "$ref": "#/definitions/storageDockerConfig"
+        },
+        "quay": {
+          "$ref": "#/definitions/storageQuayConfig"
+        },
+        "ecr": {
+          "$ref": "#/definitions/storageECRConfig"
+        },
+        "google": {
+          "$ref": "#/definitions/storageGoogleConfig"
+        },
+        "clair": {
+          "$ref": "#/definitions/storageClairConfig"
+        },
+        "clairV4": {
+          "$ref": "#/definitions/storageClairV4Config"
+        },
+        "ibm": {
+          "$ref": "#/definitions/storageIBMRegistryConfig"
+        },
+        "azure": {
+          "$ref": "#/definitions/storageAzureConfig"
+        },
+        "autogenerated": {
+          "type": "boolean"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "skipTestIntegration": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/definitions/storageImageIntegrationSource"
+        }
+      },
+      "title": "Next Tag: 25"
+    },
+    "storageImageIntegrationCategory": {
+      "type": "string",
+      "enum": [
+        "REGISTRY",
+        "SCANNER",
+        "NODE_SCANNER"
+      ],
+      "default": "REGISTRY",
+      "description": " - NODE_SCANNER: Image and Node integrations are currently done on the same form in the UI\nso the image integration is also currently used for node integrations.\nThis decision was made because we currently only support one node scanner (our scanner)."
+    },
+    "storageImageIntegrationSource": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "imagePullSecretName": {
+          "type": "string"
+        }
+      }
+    },
+    "storageQuayConfig": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "oauthToken": {
+          "type": "string",
+          "description": "The OAuth token for the integration. Required if this is a scanner integration. The server will mask the value of this credential in responses and logs."
+        },
+        "insecure": {
+          "type": "boolean"
+        },
+        "registryRobotCredentials": {
+          "$ref": "#/definitions/QuayConfigRobotAccount",
+          "description": "For registry integrations, Quay recommends using robot accounts. oauthToken will continue to be used for scanner integration."
+        }
+      }
+    },
+    "storageScannerV4Config": {
+      "type": "object",
+      "properties": {
+        "numConcurrentScans": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "indexerEndpoint": {
+          "type": "string"
+        },
+        "matcherEndpoint": {
+          "type": "string"
+        }
+      }
+    },
+    "v1Empty": {
+      "type": "object"
+    },
+    "v1GetImageIntegrationsResponse": {
+      "type": "object",
+      "properties": {
+        "integrations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storageImageIntegration"
+          }
+        }
+      }
+    },
+    "v1UpdateImageIntegrationRequest": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/storageImageIntegration"
+        },
+        "updatePassword": {
+          "type": "boolean",
+          "description": "When false, use the stored credentials of an existing image integration given its ID."
+        }
+      }
+    }
+  }
+}

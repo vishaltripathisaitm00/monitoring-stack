@@ -1,0 +1,42 @@
+# Meghadoot Observability Hub — Helm values
+image:
+  repository: quay.delhi.sbi.in:8443/sbi/meghadoot-observability-hub
+  tag: "2.0.0"
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+# mock | live  — live federates real OCP/Prometheus/Loki/Alertmanager
+mohMode: mock
+redactSecrets: true          # MOH_REDACT_SECRETS=1
+verifyTls: false             # sovereign self-signed CAs
+
+backends:
+  prometheusUrl: ""          # e.g. https://thanos-querier-openshift-monitoring.apps.<cluster>
+  lokiUrl: ""
+  alertmanagerUrl: ""
+
+route:
+  enabled: true
+  host: ""                   # e.g. meghadoot.apps.<cluster>
+  tls: true
+
+networkPolicy:
+  enabled: true
+
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits:   { cpu: "1",  memory: 512Mi }
+
+# Notification / remediation / cluster secrets — supply via a pre-created Secret OR set here.
+# Prefer: helm install --set-string secrets.MOH_SMTP_PASSWORD=... (never commit real values)
+secrets: {}
+  # MOH_SMTP_HOST: smtp.sbi.in
+  # MOH_SMTP_PASSWORD: ""
+  # MOH_TWILIO_SID: ""
+  # MOH_TWILIO_TOKEN: ""
+  # MOH_WHATSAPP_TO: ""
+  # MOH_AAP_URL: ""
+  # MOH_AAP_TOKEN: ""
+
+route_note: "Backend serves both the API and dashboard.html on port 8080."

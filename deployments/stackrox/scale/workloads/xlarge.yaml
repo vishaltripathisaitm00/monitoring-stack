@@ -1,0 +1,27 @@
+deploymentWorkload:
+- deploymentType: Deployment
+  lifecycleDuration: 30m
+  numDeployments: 15000
+  numLifecycles: 0
+  podWorkload:
+    containerWorkload:
+      numImages: 0
+    lifecycleDuration: 5m
+    numContainers: 2
+    numPods: 5
+    processWorkload:
+      alertRate: 0.001
+      processInterval: 30s
+  updateInterval: 5m
+networkWorkload:
+  batchSize: 500
+  flowInterval: 1s
+  generateUnclosedEndpoints: true
+  openPortReuseProbability: 0.05
+nodeWorkload:
+  numNodes: 1000
+rbacWorkload:
+  numBindings: 50000
+  numRoles: 50000
+  numServiceAccounts: 50000
+numNamespaces: 1000

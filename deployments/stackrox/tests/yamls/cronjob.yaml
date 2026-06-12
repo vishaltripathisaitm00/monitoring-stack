@@ -1,0 +1,15 @@
+# Will be used within roxctl_verification.sh.
+# Contains a CronJob resource.
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: hello
+spec:
+  schedule: "*/1 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: hello
+            image: nginx

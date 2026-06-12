@@ -1,0 +1,90 @@
+import { Link, generatePath } from 'react-router-dom-v5-compat';
+import { Alert, Button, Content, Flex, FlexItem, List, ListItem } from '@patternfly/react-core';
+import { MinusCircleIcon, PlusCircleIcon } from '@patternfly/react-icons';
+
+import ExternalLink from 'Components/PatternFly/IconText/ExternalLink';
+import { vulnerabilitiesAllImagesPath } from 'routePaths';
+
+const vulnerabilitiesWorkloadCveSinglePath = `${vulnerabilitiesAllImagesPath}/cves/:cve`;
+
+export type CveSelectionsProps = {
+    cves: { cve: string; summary: string; numAffectedImages: number }[];
+    selectedCVEIds: string[];
+    onAdd: (cve: string) => void;
+    onRemove: (cve: string) => void;
+};
+
+function CveSelections({ cves, selectedCVEIds, onAdd, onRemove }: CveSelectionsProps) {
+    const onAddHandler = (cve: string) => () => {
+        onAdd(cve);
+    };
+
+    const onRemoveHandler = (cve: string) => () => {
+        onRemove(cve);
+    };
+
+    return (
+        <>
+            <div className="pf-v6-u-mb-md">
+                <Alert
+                    title="Include or exclude selected CVEs"
+                    component="p"
+                    variant="info"
+                    isInline
+                >
+                    You currently have ({selectedCVEIds.length}) selected. Review your selection
+                    below.
+                </Alert>
+            </div>
+            <List isPlain isBordered>
+                {cves.map(({ cve, summary }) => {
+                    const isSelected = selectedCVEIds.includes(cve);
+                    return (
+                        <ListItem key={cve}>
+                            <Flex direction={{ default: 'column' }}>
+                                <Flex direction={{ default: 'row' }}>
+                                    <ExternalLink>
+                                        <Link
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            to={generatePath(vulnerabilitiesWorkloadCveSinglePath, {
+                                                cve,
+                                            })}
+                                        >
+                                            {cve}
+                                        </Link>
+                                    </ExternalLink>
+                                    <FlexItem align={{ default: 'alignRight' }}>
+                                        {isSelected ? (
+                                            <Button
+                                                variant="link"
+                                                aria-label={`Remove ${cve}`}
+                                                onClick={onRemoveHandler(cve)}
+                                                icon={<MinusCircleIcon />}
+                                                isDanger
+                                            >
+                                                Exclude CVE
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                variant="link"
+                                                aria-label={`Add ${cve}`}
+                                                onClick={onAddHandler(cve)}
+                                                icon={<PlusCircleIcon />}
+                                            >
+                                                Include CVE
+                                            </Button>
+                                        )}
+                                    </FlexItem>
+                                </Flex>
+                                <Content component="p">{summary}</Content>
+                            </Flex>
+                        </ListItem>
+                    );
+                })}
+            </List>
+        </>
+    );
+}
+
+export default CveSelections;

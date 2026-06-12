@@ -1,0 +1,80 @@
+values:
+  imagePullSecrets:
+    allowNone: true
+tests:
+- name: default release
+  expect: |
+    verifyNamespace("stackrox")
+  tests:
+  - name: default settings
+    expect: |
+      verifySensorEndpoint("sensor.stackrox.svc:443")
+      verifyCentralEndpoint("central.stackrox.svc:443")
+
+  - name: different sensor endpoint
+    set:
+      sensor.endpoint: stackrox-sensor.example.com:8443
+    expect: |
+      verifySensorEndpoint("stackrox-sensor.example.com:8443")
+      verifyCentralEndpoint("central.stackrox.svc:443")
+  - name: different central endpoint
+    set:
+      centralEndpoint: stackrox-central.example.com:8443
+    expect: |
+      verifySensorEndpoint("sensor.stackrox.svc:443")
+      verifyCentralEndpoint("stackrox-central.example.com:8443")
+  - name: central endpoint without explicit port
+    set:
+      centralEndpoint: "https://stackrox-central.example.com"
+    expect: |
+      verifyCentralEndpoint("https://stackrox-central.example.com:443")
+      .notes | assertThat(contains("Specified centralEndpoint https://stackrox-central.example.com does not contain a port"))
+
+- name: different namespace
+  release:
+    namespace: custom-ns
+  tests:
+  - name: fails without explicit allow
+    expectError: true
+  - name: succeeds with explicit allow
+    set:
+      allowNonstandardNamespace: true
+    expect: |
+      verifyNamespace("custom-ns")
+      verifyCentralEndpoint("central.custom-ns.svc:443")
+      verifySensorEndpoint("sensor.custom-ns.svc:443")
+
+- name: different release name
+  release:
+    name: custom-name
+  tests:
+  - name: fails without explicit allow
+    expectError: true
+  - name: succeeds with explicit allow
+    set:
+      allowNonstandardReleaseName: true
+
+- name: with cluster labels
+  values:
+    clusterLabels:
+      my-label1: my value 1
+      my-label2: my value 2
+  expect: |
+    helmClusterConfig | .clusterConfig.clusterLabels | assertThat(length == 2)
+
+- name: fails with cluster labels being a string
+  values:
+    clusterLabels: a-string-even-though-a-dict-is-expected
+  expectError: true
+
+- name: fails with cluster labels being a dict with a numeric value
+  values:
+    clusterLabels:
+      pi: 3
+  expectError: true
+
+- name: fails with cluster labels being a dict with a boolean value
+  values:
+    clusterLabels:
+      pi-is-rational: false
+  expectError: true

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "moh.name" . }}
+  labels: {{- include "moh.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {{- include "moh.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "moh.selector" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "moh.name" . }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: hub
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - { name: MOH_MODE, value: {{ .Values.mohMode | quote }} }
+            - { name: MOH_REDACT_SECRETS, value: {{ if .Values.redactSecrets }}"1"{{ else }}"0"{{ end }} }
+            - { name: MOH_VERIFY_TLS, value: {{ if .Values.verifyTls }}"1"{{ else }}"0"{{ end }} }
+            - { name: MOH_PROMETHEUS_URL, value: {{ .Values.backends.prometheusUrl | quote }} }
+          envFrom:
+            - secretRef:
+                name: {{ include "moh.name" . }}-secrets
+                optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /api/v1/health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            httpGet: { path: /api/v1/health, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources: {{- toYaml .Values.resources | nindent 12 }}

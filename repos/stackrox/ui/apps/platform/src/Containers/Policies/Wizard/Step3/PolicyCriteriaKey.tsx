@@ -1,0 +1,23 @@
+import { useDrag } from 'react-dnd';
+import { Flex } from '@patternfly/react-core';
+
+import './PolicyCriteriaKey.css';
+
+function PolicyCriteriaKey({ fieldKey }) {
+    const { name, shortName } = fieldKey;
+    const [, drag] = useDrag({
+        type: name,
+        item: { id: name, type: name, fieldKey },
+    });
+
+    return (
+        <div ref={drag} className="pf-v6-u-p-sm pf-v6-u-mb-md policy-criteria-key">
+            <Flex alignItems={{ default: 'alignItemsCenter' }} flexWrap={{ default: 'nowrap' }}>
+                <span className="draggable-grip" />
+                {shortName}
+            </Flex>
+        </div>
+    );
+}
+
+export default PolicyCriteriaKey;

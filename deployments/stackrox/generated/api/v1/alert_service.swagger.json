@@ -1,0 +1,2020 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "api/v1/alert_service.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AlertService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/alerts": {
+      "get": {
+        "summary": "List returns the slim list version of the alerts.",
+        "operationId": "AlertService_ListAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAlertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.sortOption.field",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.sortOption.reversed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.aggrFunc",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "COUNT",
+              "MIN",
+              "MAX"
+            ],
+            "default": "UNSET"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.distinct",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      },
+      "delete": {
+        "operationId": "AlertService_DeleteAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteAlertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query.query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "query.pagination.limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "query.pagination.offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "query.pagination.sortOption.field",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "query.pagination.sortOption.reversed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "query.pagination.sortOption.aggregateBy.aggrFunc",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "COUNT",
+              "MIN",
+              "MAX"
+            ],
+            "default": "UNSET"
+          },
+          {
+            "name": "query.pagination.sortOption.aggregateBy.distinct",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alerts/resolve": {
+      "patch": {
+        "summary": "ResolveAlertsByQuery marks alerts matching search query as resolved.",
+        "operationId": "AlertService_ResolveAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ResolveAlertsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alerts/summary/counts": {
+      "get": {
+        "summary": "GetAlertsCounts returns the number of alerts in the requested cluster or category.",
+        "operationId": "AlertService_GetAlertsCounts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAlertsCountsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "request.query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "request.pagination.limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "request.pagination.offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "request.pagination.sortOption.field",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "request.pagination.sortOption.reversed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "request.pagination.sortOption.aggregateBy.aggrFunc",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "COUNT",
+              "MIN",
+              "MAX"
+            ],
+            "default": "UNSET"
+          },
+          {
+            "name": "request.pagination.sortOption.aggregateBy.distinct",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "CATEGORY",
+              "CLUSTER"
+            ],
+            "default": "UNSET"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alerts/summary/groups": {
+      "get": {
+        "summary": "GetAlertsGroup returns alerts grouped by policy.",
+        "operationId": "AlertService_GetAlertsGroup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAlertsGroupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.sortOption.field",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.sortOption.reversed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.aggrFunc",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "COUNT",
+              "MIN",
+              "MAX"
+            ],
+            "default": "UNSET"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.distinct",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alerts/summary/timeseries": {
+      "get": {
+        "summary": "GetAlertTimeseries returns the alerts sorted by time.",
+        "operationId": "AlertService_GetAlertTimeseries",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAlertTimeseriesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.sortOption.field",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.sortOption.reversed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.aggrFunc",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "COUNT",
+              "MIN",
+              "MAX"
+            ],
+            "default": "UNSET"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.distinct",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alerts/{id}": {
+      "get": {
+        "summary": "GetAlert returns the alert given its id.",
+        "operationId": "AlertService_GetAlert",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/storageAlert"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alerts/{id}/resolve": {
+      "patch": {
+        "summary": "ResolveAlert marks the given alert (by ID) as resolved.",
+        "operationId": "AlertService_ResolveAlert",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AlertServiceResolveAlertBody"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/v1/alertscount": {
+      "get": {
+        "summary": "CountAlerts counts how many alerts match the get request.",
+        "operationId": "AlertService_CountAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CountAlertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.sortOption.field",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pagination.sortOption.reversed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.aggrFunc",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "UNSET",
+              "COUNT",
+              "MIN",
+              "MAX"
+            ],
+            "default": "UNSET"
+          },
+          {
+            "name": "pagination.sortOption.aggregateBy.distinct",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "AlertEnforcement": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/definitions/storageEnforcementAction"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "AlertEntityType": {
+      "type": "string",
+      "enum": [
+        "UNSET",
+        "DEPLOYMENT",
+        "CONTAINER_IMAGE",
+        "RESOURCE",
+        "NODE"
+      ],
+      "default": "UNSET"
+    },
+    "AlertGroupAlertCounts": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "$ref": "#/definitions/storageSeverity"
+        },
+        "count": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "AlertNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "clusterName": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        }
+      }
+    },
+    "AlertProcessViolation": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "processes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storageProcessIndicator"
+          }
+        }
+      }
+    },
+    "AlertResourceResourceType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "SECRETS",
+        "CONFIGMAPS",
+        "CLUSTER_ROLES",
+        "CLUSTER_ROLE_BINDINGS",
+        "NETWORK_POLICIES",
+        "SECURITY_CONTEXT_CONSTRAINTS",
+        "EGRESS_FIREWALLS"
+      ],
+      "default": "UNKNOWN"
+    },
+    "AlertServiceResolveAlertBody": {
+      "type": "object",
+      "properties": {
+        "whitelist": {
+          "type": "boolean"
+        },
+        "addToBaseline": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AlertViolation": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "keyValueAttrs": {
+          "$ref": "#/definitions/ViolationKeyValueAttrs"
+        },
+        "networkFlowInfo": {
+          "$ref": "#/definitions/ViolationNetworkFlowInfo"
+        },
+        "fileAccess": {
+          "$ref": "#/definitions/storageFileAccess"
+        },
+        "type": {
+          "$ref": "#/definitions/AlertViolationType",
+          "description": "'type' is for internal use only."
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Indicates violation time. This field differs from top-level field 'time' which represents last time the alert\noccurred in case of multiple occurrences of the policy alert. As of 55.0, this field is set only for kubernetes\nevent violations, but may not be limited to it in future."
+        }
+      }
+    },
+    "AlertViolationType": {
+      "type": "string",
+      "enum": [
+        "GENERIC",
+        "K8S_EVENT",
+        "NETWORK_FLOW",
+        "NETWORK_POLICY",
+        "FILE_ACCESS"
+      ],
+      "default": "GENERIC"
+    },
+    "ClusterAlertsAlertEvents": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "$ref": "#/definitions/storageSeverity"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AlertEvent"
+          }
+        }
+      }
+    },
+    "DeploymentContainer": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "$ref": "#/definitions/storageContainerImage"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "ExclusionImage": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "FileAccessFileMetadata": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "gid": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "mode": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "username": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        }
+      }
+    },
+    "FileAccessOperation": {
+      "type": "string",
+      "enum": [
+        "CREATE",
+        "UNLINK",
+        "RENAME",
+        "PERMISSION_CHANGE",
+        "OWNERSHIP_CHANGE",
+        "OPEN"
+      ],
+      "default": "CREATE"
+    },
+    "GetAlertTimeseriesResponseClusterAlerts": {
+      "type": "object",
+      "properties": {
+        "cluster": {
+          "type": "string"
+        },
+        "severities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ClusterAlertsAlertEvents"
+          }
+        }
+      }
+    },
+    "GetAlertsCountsRequestRequestGroup": {
+      "type": "string",
+      "enum": [
+        "UNSET",
+        "CATEGORY",
+        "CLUSTER"
+      ],
+      "default": "UNSET"
+    },
+    "GetAlertsCountsResponseAlertGroup": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "counts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/AlertGroupAlertCounts"
+          }
+        }
+      }
+    },
+    "KeyValueAttrsKeyValueAttr": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "ListAlertCommonEntityInfo": {
+      "type": "object",
+      "properties": {
+        "clusterName": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        },
+        "resourceType": {
+          "$ref": "#/definitions/storageListAlertResourceType"
+        }
+      },
+      "description": "Fields common to all entities that an alert might belong to."
+    },
+    "ListAlertNodeEntity": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "ListAlertPolicyDevFields": {
+      "type": "object",
+      "properties": {
+        "SORTName": {
+          "type": "string"
+        }
+      }
+    },
+    "ListAlertResourceEntity": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "NetworkFlowInfoEntity": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "entityType": {
+          "$ref": "#/definitions/storageNetworkEntityInfoType"
+        },
+        "deploymentNamespace": {
+          "type": "string"
+        },
+        "deploymentType": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "PolicyMitreAttackVectors": {
+      "type": "object",
+      "properties": {
+        "tactic": {
+          "type": "string"
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ProcessSignalLineageInfo": {
+      "type": "object",
+      "properties": {
+        "parentUid": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "parentExecFilePath": {
+          "type": "string"
+        }
+      }
+    },
+    "ViolationKeyValueAttrs": {
+      "type": "object",
+      "properties": {
+        "attrs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/KeyValueAttrsKeyValueAttr"
+          }
+        }
+      }
+    },
+    "ViolationNetworkFlowInfo": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "$ref": "#/definitions/storageL4Protocol"
+        },
+        "source": {
+          "$ref": "#/definitions/NetworkFlowInfoEntity"
+        },
+        "destination": {
+          "$ref": "#/definitions/NetworkFlowInfoEntity"
+        }
+      }
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com. As of May 2023, there are no widely used type server\nimplementations and no plans to implement one.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(&foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n    // or ...\n    if (any.isSameTypeAs(Foo.getDefaultInstance())) {\n      foo = any.unpack(Foo.getDefaultInstance());\n    }\n\n Example 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\n Example 4: Pack and unpack a message in Go\n\n     foo := &pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := &pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\nJSON\n====\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": <string>,\n      \"lastName\": <string>\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "storageAlert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "policy": {
+          "$ref": "#/definitions/storagePolicy"
+        },
+        "lifecycleStage": {
+          "$ref": "#/definitions/storageLifecycleStage"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "clusterName": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        },
+        "deployment": {
+          "$ref": "#/definitions/storageAlertDeployment",
+          "title": "Represents an alert on a deployment\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        },
+        "image": {
+          "$ref": "#/definitions/storageContainerImage",
+          "title": "Represents an alert on a container image.\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        },
+        "resource": {
+          "$ref": "#/definitions/storageAlertResource",
+          "title": "Represents an alert on a kubernetes resource (configmaps, secrets, etc.)\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        },
+        "node": {
+          "$ref": "#/definitions/AlertNode",
+          "title": "Represents an alert on a node.\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/AlertViolation"
+          },
+          "description": "For run-time phase alert, a maximum of 40 violations are retained."
+        },
+        "processViolation": {
+          "$ref": "#/definitions/AlertProcessViolation"
+        },
+        "enforcement": {
+          "$ref": "#/definitions/AlertEnforcement"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "firstOccurred": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time at which the alert was resolved. Only set if ViolationState is RESOLVED."
+        },
+        "state": {
+          "$ref": "#/definitions/storageViolationState"
+        },
+        "platformComponent": {
+          "type": "boolean"
+        },
+        "entityType": {
+          "$ref": "#/definitions/AlertEntityType"
+        },
+        "enforcementCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Cached enforcement count, computed on upsert. For RUNTIME+KILL_POD alerts\nthis is the number of unique pods killed. For DEPLOY alerts with enforcement\nthis is 1. Avoids deserializing the full alert blob for ListAlert queries."
+        }
+      },
+      "title": "Next available tag: 26"
+    },
+    "storageAlertDeployment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "namespaceId": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "clusterId": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "clusterName": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/DeploymentContainer"
+          }
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "inactive": {
+          "type": "boolean"
+        }
+      }
+    },
+    "storageAlertResource": {
+      "type": "object",
+      "properties": {
+        "resourceType": {
+          "$ref": "#/definitions/AlertResourceResourceType"
+        },
+        "name": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "clusterName": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "namespace": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        },
+        "namespaceId": {
+          "type": "string",
+          "description": "This field has to be duplicated in Alert for scope management and search."
+        }
+      },
+      "title": "Represents an alert on a kubernetes resource other than a deployment (configmaps, secrets, etc.)"
+    },
+    "storageBooleanOperator": {
+      "type": "string",
+      "enum": [
+        "OR",
+        "AND"
+      ],
+      "default": "OR"
+    },
+    "storageContainerImage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/definitions/storageImageName"
+        },
+        "notPullable": {
+          "type": "boolean"
+        },
+        "isClusterLocal": {
+          "type": "boolean"
+        },
+        "idV2": {
+          "type": "string"
+        }
+      },
+      "title": "Next tag: 13"
+    },
+    "storageContainerType": {
+      "type": "string",
+      "enum": [
+        "REGULAR",
+        "INIT"
+      ],
+      "default": "REGULAR"
+    },
+    "storageEnforcementAction": {
+      "type": "string",
+      "enum": [
+        "UNSET_ENFORCEMENT",
+        "SCALE_TO_ZERO_ENFORCEMENT",
+        "UNSATISFIABLE_NODE_CONSTRAINT_ENFORCEMENT",
+        "KILL_POD_ENFORCEMENT",
+        "FAIL_BUILD_ENFORCEMENT",
+        "FAIL_KUBE_REQUEST_ENFORCEMENT",
+        "FAIL_DEPLOYMENT_CREATE_ENFORCEMENT",
+        "FAIL_DEPLOYMENT_UPDATE_ENFORCEMENT"
+      ],
+      "default": "UNSET_ENFORCEMENT",
+      "description": " - FAIL_KUBE_REQUEST_ENFORCEMENT: FAIL_KUBE_REQUEST_ENFORCEMENT takes effect only if admission control webhook is enabled to listen on exec and port-forward events.\n - FAIL_DEPLOYMENT_CREATE_ENFORCEMENT: FAIL_DEPLOYMENT_CREATE_ENFORCEMENT takes effect only if admission control webhook is configured to enforce on object creates.\n - FAIL_DEPLOYMENT_UPDATE_ENFORCEMENT: FAIL_DEPLOYMENT_UPDATE_ENFORCEMENT takes effect only if admission control webhook is configured to enforce on object updates."
+    },
+    "storageEvaluationFilter": {
+      "type": "object",
+      "properties": {
+        "skipContainerTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/storageContainerType"
+          }
+        }
+      },
+      "description": "EvaluationFilter pre-filters which entities a policy evaluates."
+    },
+    "storageEventSource": {
+      "type": "string",
+      "enum": [
+        "NOT_APPLICABLE",
+        "DEPLOYMENT_EVENT",
+        "AUDIT_LOG_EVENT",
+        "NODE_EVENT"
+      ],
+      "default": "NOT_APPLICABLE"
+    },
+    "storageExclusion": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "deployment": {
+          "$ref": "#/definitions/storageExclusionDeployment"
+        },
+        "image": {
+          "$ref": "#/definitions/ExclusionImage"
+        },
+        "expiration": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "storageExclusionDeployment": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/definitions/storageScope"
+        }
+      }
+    },
+    "storageFileAccess": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/definitions/storageFileAccessFile"
+        },
+        "operation": {
+          "$ref": "#/definitions/FileAccessOperation"
+        },
+        "moved": {
+          "$ref": "#/definitions/storageFileAccessFile",
+          "description": "specific to `RENAME` activity, the new location / metadata of the file."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "title": "When the file activity happened"
+        },
+        "process": {
+          "$ref": "#/definitions/storageProcessIndicator",
+          "description": "The process that performed the action. May contain deployment/namespace\ninformation."
+        },
+        "hostname": {
+          "type": "string",
+          "title": "The hostname/name of the node where the file activity occurred"
+        }
+      },
+      "description": "FileAccess contains fields related to arbitrary file accesses\nperformed by a given process. This activity can come from k8s, or\ndirectly on a node.\n\nIt is currently intended to be used in Sensor and for detection,\nbut will only be stored embedded in an Alert. As a result, it\ndoes not currently define a primary key."
+    },
+    "storageFileAccessFile": {
+      "type": "object",
+      "properties": {
+        "effectivePath": {
+          "type": "string",
+          "title": "Relevant to deployment-based events, this is the path of a file in the\ncontainer.\ne.g. if /etc/ is mounted to /tmp/etc/ in the container, and the passwd file\nis accessed from within the container: effective_path will be /tmp/etc/passwd"
+        },
+        "actualPath": {
+          "type": "string",
+          "title": "The path on the node file system. This is relevant to both deployment- and\nnode-based events.\ne.g. if /etc/ is mounted to /tmp/etc/ in the container, and the passwd file\nis accessed from within the container: actual_path will be /etc/passwd"
+        },
+        "meta": {
+          "$ref": "#/definitions/FileAccessFileMetadata"
+        }
+      }
+    },
+    "storageImageName": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "string"
+        },
+        "remote": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        }
+      }
+    },
+    "storageL4Protocol": {
+      "type": "string",
+      "enum": [
+        "L4_PROTOCOL_UNKNOWN",
+        "L4_PROTOCOL_TCP",
+        "L4_PROTOCOL_UDP",
+        "L4_PROTOCOL_ICMP",
+        "L4_PROTOCOL_RAW",
+        "L4_PROTOCOL_SCTP",
+        "L4_PROTOCOL_ANY"
+      ],
+      "default": "L4_PROTOCOL_UNKNOWN"
+    },
+    "storageLifecycleStage": {
+      "type": "string",
+      "enum": [
+        "DEPLOY",
+        "BUILD",
+        "RUNTIME"
+      ],
+      "default": "DEPLOY"
+    },
+    "storageListAlert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "lifecycleStage": {
+          "$ref": "#/definitions/storageLifecycleStage"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "policy": {
+          "$ref": "#/definitions/storageListAlertPolicy"
+        },
+        "state": {
+          "$ref": "#/definitions/storageViolationState"
+        },
+        "enforcementCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "enforcementAction": {
+          "$ref": "#/definitions/storageEnforcementAction"
+        },
+        "commonEntityInfo": {
+          "$ref": "#/definitions/ListAlertCommonEntityInfo"
+        },
+        "deployment": {
+          "$ref": "#/definitions/storageListAlertDeployment",
+          "title": "Represents an alert on a deployment\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        },
+        "resource": {
+          "$ref": "#/definitions/ListAlertResourceEntity",
+          "title": "Represents an alert on a kubernetes resource (configmaps, secrets, etc.)\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        },
+        "node": {
+          "$ref": "#/definitions/ListAlertNodeEntity",
+          "title": "Represents an alert on a node\nAn alert cannot be on more than one entity (deployment, container image, resource, etc.)"
+        }
+      }
+    },
+    "storageListAlertDeployment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "clusterName": {
+          "type": "string",
+          "description": "This field is deprecated and can be found in CommonEntityInfo. It will be removed from here in a future release.\n\nThis field has moved to CommonEntityInfo"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "This field is deprecated and can be found in CommonEntityInfo. It will be removed from here in a future release.\n\nThis field has moved to CommonEntityInfo"
+        },
+        "clusterId": {
+          "type": "string",
+          "description": "This field is deprecated and can be found in CommonEntityInfo. It will be removed from here in a future release.\n\nThis field has moved to CommonEntityInfo"
+        },
+        "inactive": {
+          "type": "boolean"
+        },
+        "namespaceId": {
+          "type": "string",
+          "description": "This field is deprecated and can be found in CommonEntityInfo. It will be removed from here in a future release.\n\nThis field has moved to CommonEntityInfo"
+        },
+        "deploymentType": {
+          "type": "string"
+        }
+      }
+    },
+    "storageListAlertPolicy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/storageSeverity"
+        },
+        "description": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "developerInternalFields": {
+          "$ref": "#/definitions/ListAlertPolicyDevFields",
+          "description": "For internal use only."
+        }
+      }
+    },
+    "storageListAlertResourceType": {
+      "type": "string",
+      "enum": [
+        "DEPLOYMENT",
+        "SECRETS",
+        "CONFIGMAPS",
+        "CLUSTER_ROLES",
+        "CLUSTER_ROLE_BINDINGS",
+        "NETWORK_POLICIES",
+        "SECURITY_CONTEXT_CONSTRAINTS",
+        "EGRESS_FIREWALLS",
+        "NODE"
+      ],
+      "default": "DEPLOYMENT",
+      "title": "A special ListAlert-only enumeration of all resource types. Unlike Alert.Resource.ResourceType this also includes deployment and node as types\nThis must be kept in sync with Alert.Resource.ResourceType (excluding the deployment and node values)"
+    },
+    "storageNetworkEntityInfoType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN_TYPE",
+        "DEPLOYMENT",
+        "INTERNET",
+        "LISTEN_ENDPOINT",
+        "EXTERNAL_SOURCE",
+        "INTERNAL_ENTITIES"
+      ],
+      "default": "UNKNOWN_TYPE",
+      "title": "- INTERNAL_ENTITIES: INTERNAL_ENTITIES is for grouping all internal entities under a single network graph node"
+    },
+    "storagePolicy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the policy.  Must be unique."
+        },
+        "description": {
+          "type": "string",
+          "description": "Free-form text description of this policy."
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "remediation": {
+          "type": "string",
+          "description": "Describes how to remediate a violation of this policy."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Toggles whether or not this policy will be executing and actively firing alerts."
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of categories that this policy falls under.  Category names must already exist in Central."
+        },
+        "lifecycleStages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/storageLifecycleStage"
+          },
+          "description": "Describes which policy lifecylce stages this policy applies to.  Choices are DEPLOY, BUILD, and RUNTIME."
+        },
+        "eventSource": {
+          "$ref": "#/definitions/storageEventSource",
+          "title": "Describes which events should trigger execution of this policy"
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storageExclusion"
+          },
+          "description": "Define deployments or images that should be excluded from this policy."
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storageScope"
+          },
+          "description": "Defines clusters, namespaces, and deployments that should be included in this policy.  No scopes defined includes everything."
+        },
+        "severity": {
+          "$ref": "#/definitions/storageSeverity",
+          "description": "Defines how severe a violation from this policy is.  Possible values are UNSET_SEVERITY, LOW_SEVERITY, MEDIUM_SEVERITY, HIGH_SEVERITY, and CRITICAL_SEVERITY."
+        },
+        "enforcementActions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/storageEnforcementAction"
+          },
+          "description": "FAIL_DEPLOYMENT_CREATE_ENFORCEMENT takes effect only if admission control webhook is configured to enforce on object creates/updates.\nFAIL_KUBE_REQUEST_ENFORCEMENT takes effect only if admission control webhook is enabled to listen on exec and port-forward events.\nFAIL_DEPLOYMENT_UPDATE_ENFORCEMENT takes effect only if admission control webhook is configured to enforce on object updates.\nLists the enforcement actions to take when a violation from this policy is identified.  Possible value are UNSET_ENFORCEMENT, SCALE_TO_ZERO_ENFORCEMENT, UNSATISFIABLE_NODE_CONSTRAINT_ENFORCEMENT, KILL_POD_ENFORCEMENT, FAIL_BUILD_ENFORCEMENT, FAIL_KUBE_REQUEST_ENFORCEMENT, FAIL_DEPLOYMENT_CREATE_ENFORCEMENT, and. FAIL_DEPLOYMENT_UPDATE_ENFORCEMENT."
+        },
+        "notifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of IDs of the notifiers that should be triggered when a violation from this policy is identified.  IDs should be in the form of a UUID and are found through the Central API."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "SORTName": {
+          "type": "string",
+          "description": "For internal use only."
+        },
+        "SORTLifecycleStage": {
+          "type": "string",
+          "description": "For internal use only."
+        },
+        "SORTEnforcement": {
+          "type": "boolean",
+          "description": "For internal use only."
+        },
+        "policyVersion": {
+          "type": "string"
+        },
+        "policySections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storagePolicySection"
+          },
+          "description": "PolicySections define the violation criteria for this policy."
+        },
+        "mitreAttackVectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/PolicyMitreAttackVectors"
+          }
+        },
+        "criteriaLocked": {
+          "type": "boolean",
+          "description": "Read-only field. If true, the policy's criteria fields are rendered read-only."
+        },
+        "mitreVectorsLocked": {
+          "type": "boolean",
+          "description": "Read-only field. If true, the policy's MITRE ATT&CK fields are rendered read-only."
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Read-only field. Indicates the policy is a default policy if true and a custom policy if false."
+        },
+        "source": {
+          "$ref": "#/definitions/storagePolicySource"
+        },
+        "evaluationFilter": {
+          "$ref": "#/definitions/storageEvaluationFilter",
+          "description": "Pre-filters which entities the policy evaluates."
+        }
+      },
+      "title": "Next tag: 29"
+    },
+    "storagePolicyGroup": {
+      "type": "object",
+      "properties": {
+        "fieldName": {
+          "type": "string",
+          "description": "Defines which field on a deployment or image this PolicyGroup evaluates.  See https://docs.openshift.com/acs/operating/manage-security-policies.html#policy-criteria_manage-security-policies for a complete list of possible values."
+        },
+        "booleanOperator": {
+          "$ref": "#/definitions/storageBooleanOperator",
+          "description": "Determines if the values are combined with an OR or an AND.  Defaults to OR."
+        },
+        "negate": {
+          "type": "boolean",
+          "description": "Determines if the evaluation of this PolicyGroup is negated.  Default to false."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storagePolicyValue"
+          },
+          "title": "List of values for the specified field"
+        }
+      }
+    },
+    "storagePolicySection": {
+      "type": "object",
+      "properties": {
+        "sectionName": {
+          "type": "string"
+        },
+        "policyGroups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storagePolicyGroup"
+          },
+          "description": "The set of policies groups that make up this section.  Each group can be considered an individual criterion."
+        }
+      }
+    },
+    "storagePolicySource": {
+      "type": "string",
+      "enum": [
+        "IMPERATIVE",
+        "DECLARATIVE"
+      ],
+      "default": "IMPERATIVE"
+    },
+    "storagePolicyValue": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "storageProcessIndicator": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "A unique UUID for the Indicator message"
+        },
+        "deploymentId": {
+          "type": "string"
+        },
+        "containerName": {
+          "type": "string"
+        },
+        "podId": {
+          "type": "string",
+          "title": "Pod name"
+        },
+        "podUid": {
+          "type": "string"
+        },
+        "signal": {
+          "$ref": "#/definitions/storageProcessSignal",
+          "title": "A process signal message passed from Collector to Sensor"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "containerStartTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "imageId": {
+          "type": "string"
+        }
+      },
+      "title": "Next available tag: 13"
+    },
+    "storageProcessSignal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A unique UUID for identifying the message\nWe have this here instead of at the top level\nbecause we want to have each message to be\nself contained."
+        },
+        "containerId": {
+          "type": "string",
+          "title": "ID of container associated with this process"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Process creation time"
+        },
+        "name": {
+          "type": "string",
+          "title": "Process name"
+        },
+        "args": {
+          "type": "string",
+          "title": "Process arguments"
+        },
+        "execFilePath": {
+          "type": "string",
+          "title": "Process executable file path"
+        },
+        "pid": {
+          "type": "integer",
+          "format": "int64",
+          "title": "Host process ID"
+        },
+        "uid": {
+          "type": "integer",
+          "format": "int64",
+          "title": "Real user ID"
+        },
+        "gid": {
+          "type": "integer",
+          "format": "int64",
+          "title": "Real group ID"
+        },
+        "lineage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Process Lineage"
+        },
+        "scraped": {
+          "type": "boolean",
+          "title": "Signal origin"
+        },
+        "lineageInfo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ProcessSignalLineageInfo"
+          },
+          "title": "Process LineageInfo"
+        }
+      }
+    },
+    "storageScope": {
+      "type": "object",
+      "properties": {
+        "cluster": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/definitions/storageScopeLabel",
+          "title": "Deployment label."
+        },
+        "clusterLabel": {
+          "$ref": "#/definitions/storageScopeLabel"
+        },
+        "namespaceLabel": {
+          "$ref": "#/definitions/storageScopeLabel"
+        }
+      }
+    },
+    "storageScopeLabel": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "storageSeverity": {
+      "type": "string",
+      "enum": [
+        "UNSET_SEVERITY",
+        "LOW_SEVERITY",
+        "MEDIUM_SEVERITY",
+        "HIGH_SEVERITY",
+        "CRITICAL_SEVERITY"
+      ],
+      "default": "UNSET_SEVERITY"
+    },
+    "storageViolationState": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "RESOLVED",
+        "ATTEMPTED"
+      ],
+      "default": "ACTIVE"
+    },
+    "v1AggregateBy": {
+      "type": "object",
+      "properties": {
+        "aggrFunc": {
+          "$ref": "#/definitions/v1Aggregation"
+        },
+        "distinct": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v1Aggregation": {
+      "type": "string",
+      "enum": [
+        "UNSET",
+        "COUNT",
+        "MIN",
+        "MAX"
+      ],
+      "default": "UNSET"
+    },
+    "v1AlertEvent": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "format": "int64"
+        },
+        "type": {
+          "$ref": "#/definitions/v1Type"
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "v1CountAlertsResponse": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v1DeleteAlertsResponse": {
+      "type": "object",
+      "properties": {
+        "numDeleted": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "dryRun": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v1Empty": {
+      "type": "object"
+    },
+    "v1GetAlertTimeseriesResponse": {
+      "type": "object",
+      "properties": {
+        "clusters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/GetAlertTimeseriesResponseClusterAlerts"
+          }
+        }
+      }
+    },
+    "v1GetAlertsCountsResponse": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/GetAlertsCountsResponseAlertGroup"
+          }
+        }
+      }
+    },
+    "v1GetAlertsGroupResponse": {
+      "type": "object",
+      "properties": {
+        "alertsByPolicies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GetAlertsGroupResponsePolicyGroup"
+          }
+        }
+      }
+    },
+    "v1GetAlertsGroupResponsePolicyGroup": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "$ref": "#/definitions/storageListAlertPolicy"
+        },
+        "numAlerts": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1ListAlertsRequest": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1Pagination"
+        }
+      }
+    },
+    "v1ListAlertsResponse": {
+      "type": "object",
+      "properties": {
+        "alerts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/storageListAlert"
+          }
+        }
+      }
+    },
+    "v1Pagination": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "offset": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sortOption": {
+          "$ref": "#/definitions/v1SortOption"
+        },
+        "sortOptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SortOption"
+          },
+          "description": "This field is under development. It is not supported on any REST APIs."
+        }
+      }
+    },
+    "v1RawQuery": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1Pagination"
+        }
+      },
+      "description": "RawQuery represents the search query string.\nThe format of the query string is \"<field name>:<value,value,...>+<field name>:<value, value,...>+...\"\nFor example:\nTo search for deployments named \"central\" and \"sensor\" in the namespace \"stackrox\", the query string would be\n\"Deployment:central,sensor+Namespace:stackrox\"\nRawQuery is used in ListAPIs to search for a particular object."
+    },
+    "v1ResolveAlertsRequest": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      }
+    },
+    "v1SortOption": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "reversed": {
+          "type": "boolean"
+        },
+        "aggregateBy": {
+          "$ref": "#/definitions/v1AggregateBy",
+          "description": "This field is under development. It is not supported on any REST APIs."
+        }
+      }
+    },
+    "v1Type": {
+      "type": "string",
+      "enum": [
+        "CREATED",
+        "REMOVED"
+      ],
+      "default": "CREATED"
+    }
+  }
+}

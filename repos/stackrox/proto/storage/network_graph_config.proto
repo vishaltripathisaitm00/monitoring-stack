@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package storage;
+
+option go_package = "./storage;storage";
+option java_package = "io.stackrox.proto.storage";
+
+message NetworkGraphConfig {
+  string id = 2; // @gotags: sql:"pk"
+  bool hide_default_external_srcs = 1;
+}
