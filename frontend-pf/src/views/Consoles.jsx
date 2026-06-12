@@ -1543,7 +1543,10 @@ export function MultiClusterManager() {
       <EngineHeader
         title="Meghadoot Fleet"
         blurb="Multi-cluster management — cluster fleet, cluster sets, placement policies, manifest works, and workload distribution across all managed clusters."
+        liveUrl="http://localhost:8082/overview"
+        liveName="Meghadoot Fleet"
         liveColor="#009596"
+        liveLetterIcon="M"
         compact={compact}
         onCompact={() => setCompact(v => !v)}
       />

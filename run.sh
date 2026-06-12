@@ -30,9 +30,16 @@ free_port() {
 
 start_acs() {
   free_port 8081
-  echo "ACS panel (StackRox) -> http://localhost:8081/main/dashboard  (log: /tmp/moh_acs.log)"
-  python "$ROOT/deployments/spa_server.py" &> /tmp/moh_acs.log &
-  echo "  ACS PID: $!"
+  echo "Meghadoot Shield engine -> http://localhost:8081/main/dashboard  (log: /tmp/moh_shield.log)"
+  python "$ROOT/deployments/spa_server.py" &> /tmp/moh_shield.log &
+  echo "  Shield PID: $!"
+}
+
+start_fleet() {
+  free_port 8082
+  echo "Meghadoot Fleet engine  -> http://localhost:8082/overview  (log: /tmp/moh_fleet.log)"
+  python "$ROOT/deployments/acm_server.py" &> /tmp/moh_fleet.log &
+  echo "  Fleet PID: $!"
 }
 
 start_moh() {
@@ -46,6 +53,7 @@ case "${1:-all}" in
     . .venv/bin/activate
     pip install -q -r mos_hub/requirements.txt
     start_acs
+    start_fleet
     start_moh
     cd mos_hub && exec python app.py
     ;;
@@ -56,8 +64,12 @@ case "${1:-all}" in
     start_moh
     cd mos_hub && exec python app.py
     ;;
-  acs)
+  acs|shield)
     start_acs
+    wait
+    ;;
+  fleet|acm)
+    start_fleet
     wait
     ;;
   pf-dev)
@@ -66,5 +78,5 @@ case "${1:-all}" in
     exec npm run dev
     ;;
   *)
-    echo "unknown command: $1  (use: all | backend | acs | pf-dev)"; exit 1;;
+    echo "unknown command: $1  (use: all | backend | shield | fleet | pf-dev)"; exit 1;;
 esac
