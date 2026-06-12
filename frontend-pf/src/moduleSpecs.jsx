@@ -584,5 +584,43 @@ export function getSpecs() {
         ] } },
       },
     },
+
+    /* 16 ────────────────────────────── GITOPS (declarative delivery) */
+    gitops: {
+      title: 'GitOps', subtitle: 'Declarative delivery — desired state, sync and drift control',
+      meta: [{ k: 'Apps', v: 'live' }],
+      tabs: ['Overview', 'Delivery', 'Sync', 'Drift', 'Audit'],
+      kpis: [
+        { label: 'Applications', value: '—', state: 'info' },
+        { label: 'Synced', value: '—', state: 'ok' },
+        { label: 'Healthy', value: '—', state: 'ok' },
+        { label: 'Delivery Sets', value: '—', state: 'info' },
+      ],
+      insights: [{ level: 'info', text: 'Applications are delivered declaratively to managed clusters; drift is auto-healed against the desired state in Git.' }],
+      views: {
+        Overview: { title: 'GitOps Applications', table: { cols: ['Application', 'Namespace', 'Clusters', 'Health', 'Sync'], rows: [] }, actions: ['Sync Application', 'View Diff'] },
+        Drift: { title: 'Drift', table: { cols: ['Resource', 'Cluster', 'Status'], rows: [['—', '—', 'No drift detected']] } },
+        Audit: { title: 'Sync History', table: { cols: ['Time', 'Application', 'Result'], rows: [['—', '—', 'Synced']] } },
+      },
+    },
+
+    /* 17 ────────────────────────────── DEVOPS (cluster tasks) */
+    devops: {
+      title: 'DevOps', subtitle: 'Pipelines, manifests and day-2 cluster operations',
+      meta: [{ k: 'Pipelines', v: '6' }],
+      tabs: ['Overview', 'Toolchain', 'Tasks', 'Manifests', 'Audit'],
+      kpis: [
+        { label: 'Pipelines', value: '6', state: 'info' },
+        { label: 'Workloads', value: '—', state: 'info' },
+        { label: 'Toolchain', value: '—', state: 'ok' },
+        { label: 'Bastion', value: '—', state: 'ok' },
+      ],
+      insights: [{ level: 'info', text: 'Run CI/CD pipelines, apply manifests and execute day-2 operations through audited, read-scoped automation — no direct cluster write access required.' }],
+      views: {
+        Overview: { title: 'Pipelines', table: { cols: ['Pipeline', 'Trigger', 'Last Run', 'Status'], rows: [] }, actions: ['Run Pipeline', 'Apply Manifest', 'New Pipeline'] },
+        Manifests: { title: 'Apply Manifest', table: { cols: ['Manifest', 'Target', 'Status'], rows: [['—', '—', 'Idle']] }, actions: ['Apply Manifest'] },
+        Audit: { title: 'Execution Audit', table: { cols: ['Time', 'Task', 'Actor', 'Result'], rows: [['—', '—', '—', '—']] } },
+      },
+    },
   }
 }
