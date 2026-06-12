@@ -450,4 +450,109 @@ export const LOADERS = {
       },
     }
   },
+
+  /* ── VIRTUALIZATION CENTER (KubeVirt) */
+  virtualization: async () => {
+    const d = await g('/virtualization'); if (!d) return null
+    const s = d.summary || {}; const vms = d.vms || []
+    return {
+      kpis: [
+        { label: 'Total VMs', value: String(s.total), state: 'info' },
+        { label: 'Running', value: String(s.running), state: 'ok' },
+        { label: 'Stopped', value: String(s.stopped), state: s.stopped ? 'warn' : 'ok' },
+        { label: 'Storage Used', value: `${s.storageUsed}%`, state: s.storageUsed > 75 ? 'warn' : 'ok' },
+      ],
+      insights: [{ level: 'warn', text: 'Live-migration throughput limited by storage IOPS on the PROD-01 datastore.' },
+                 { level: 'info', text: `${s.stopped} stopped VMs are scheduled dev environments — no action required.` }],
+      views: {
+        Overview: { title: 'Virtual Machines', table: { cols: ['VM', 'Namespace', 'vCPU', 'CPU', 'Memory', 'Status'], rows: vms.map(v => [v.name, v.namespace, v.vcpu, `${v.cpu}%`, `${v.memPct}%`, P(SEV(v.status), v.status)]) } },
+        'VM Inventory': { title: 'Inventory', table: { cols: ['VM', 'OS', 'Node', 'Status'], rows: vms.map(v => [v.name, v.os, v.node, P(SEV(v.status), v.status)]) } },
+        Performance: { title: 'Performance', table: { cols: ['VM', 'CPU', 'Memory', 'Status'], rows: vms.map(v => [v.name, `${v.cpu}%`, `${v.memPct}%`, P(v.cpu > 70 ? 'warn' : 'ok', v.cpu > 70 ? 'Busy' : 'Healthy')]) } },
+        Migration: { title: 'Live Migration', table: { cols: ['VM', 'From', 'To', 'Progress', 'Status'], rows: (d.migrations || []).map(m => [m.vm, m.fromNode, m.toNode, `${m.progress}%`, P('info', 'Migrating')]) } },
+        Snapshots: { title: 'Snapshots', table: { cols: ['VM', 'Snapshot', 'Age', 'Status'], rows: (d.snapshots || []).map(x => [x.vm, x.name, x.age, P('ok', x.status)]) } },
+        Backups: { title: 'Backups', table: { cols: ['VM', 'Last Backup', 'Status'], rows: (d.backups || []).map(x => [x.vm, x.last, P(SEV(x.status), x.status)]) }, actions: ['Run Backup Now'] },
+      },
+    }
+  },
+
+  /* ── AI CENTER (RHOAI) */
+  'ai-platform': async () => {
+    const d = await g('/ai'); if (!d) return null; const s = d.summary || {}
+    return {
+      kpis: [
+        { label: 'Served Models', value: String(s.servedModels), state: 'ok' },
+        { label: 'GPU Utilisation', value: `${s.gpuUtil}%`, state: s.gpuUtil > 85 ? 'warn' : 'ok' },
+        { label: 'Inference Rate', value: s.inferenceRate, state: 'info' },
+        { label: 'Avg GPU Temp', value: `${s.avgTemp}°C`, state: 'ok' },
+      ],
+      insights: [{ level: 'info', text: 'vLLM replica auto-scaled to meet checkout-assist demand; latency within target.' },
+                 { level: 'warn', text: 'GPU node gpu-2 at 88% sustained — consider rebalancing inference pods.' }],
+      views: {
+        Overview: { title: 'Model Serving', table: { cols: ['Model', 'Runtime', 'Replicas', 'Status'], rows: (d.models || []).map(m => [m.name, m.runtime, m.replicas, P(SEV(m.status), m.status)]) } },
+        Models: { title: 'Model Registry', table: { cols: ['Model', 'Version', 'Stage', 'Status'], rows: (d.models || []).map(m => [m.name, m.version, m.stage, P(SEV(m.status), m.status)]) } },
+        Serving: { title: 'Endpoints', table: { cols: ['Endpoint', 'Model', 'p99', 'Status'], rows: (d.endpoints || []).map(e => [e.path, e.model, e.p99, P(SEV(e.status), e.status)]) } },
+        GPUs: { title: 'GPU Fleet', table: { cols: ['GPU', 'Type', 'Util', 'Temp', 'Status'], rows: (d.gpus || []).map(x => [x.name, x.type, `${x.util}%`, `${x.temp}°C`, P(SEV(x.status), x.status)]) } },
+        Providers: { title: 'AI Providers', table: { cols: ['Provider', 'Type', 'Status'], rows: (d.providers || []).map(p => [p.name, p.type, P(SEV(p.status), p.status)]) }, actions: ['Add Provider', 'Test Connection'] },
+        Guardrails: { title: 'Guardrails', table: { cols: ['Policy', 'Scope', 'Status'], rows: (d.guardrails || []).map(gx => [gx.policy, gx.scope, P('ok', gx.status)]) } },
+      },
+    }
+  },
+
+  /* ── BACKUP CENTER (OADP/Velero) */
+  backup: async () => {
+    const d = await g('/backup'); if (!d) return null; const s = d.summary || {}
+    return {
+      kpis: [
+        { label: 'Schedules', value: String(s.schedules), state: 'info' },
+        { label: 'Last 24h OK', value: `${s.ok24h}/${s.schedules}`, state: s.ok24h < s.schedules ? 'warn' : 'ok' },
+        { label: 'Restore Points', value: String(s.restorePoints), state: 'ok' },
+        { label: 'Failed', value: String(s.failed), state: s.failed ? 'crit' : 'ok' },
+      ],
+      insights: [{ level: 'crit', text: 'Backup schedule "dev-nightly" failed its last run — object store returned 403; check the mirror credentials.' }],
+      views: {
+        Overview: { title: 'Backup Schedules', table: { cols: ['Schedule', 'Scope', 'Cron', 'Last Run', 'Status'], rows: (d.schedules || []).map(x => [x.name, x.scope, x.cron, x.lastRun, P(SEV(x.status), x.status)]) }, actions: ['Run Backup Now', 'New Schedule'] },
+        Schedules: { title: 'Schedules', table: { cols: ['Schedule', 'Scope', 'Cron', 'Status'], rows: (d.schedules || []).map(x => [x.name, x.scope, x.cron, P(SEV(x.status), x.status)]) } },
+        Restores: { title: 'Restores', table: { cols: ['Restore', 'Source', 'When', 'Status'], rows: (d.restores || []).map(x => [x.name, x.source, x.when, P(SEV(x.status), x.status)]) } },
+      },
+    }
+  },
+
+  /* ── DISASTER RECOVERY CENTER */
+  dr: async () => {
+    const d = await g('/dr'); if (!d) return null; const s = d.summary || {}
+    return {
+      kpis: [
+        { label: 'DR Readiness', value: `${s.readiness}%`, state: 'ok' },
+        { label: 'RPO', value: s.rpo, state: 'ok' },
+        { label: 'RTO', value: s.rto, state: 'warn' },
+        { label: 'Last Drill', value: s.lastDrill, state: 'ok' },
+      ],
+      insights: [{ level: 'info', text: 'PROD-01 → PROD-02 replication healthy; last failover drill met the RTO target.' }],
+      views: {
+        Overview: { title: 'Replication Status', table: { cols: ['Pair', 'Direction', 'Lag', 'Status'], rows: (d.replication || []).map(x => [x.pair, x.direction, x.lag, P(SEV(x.status), x.status)]) }, actions: ['Initiate Failover Drill'] },
+        Replication: { title: 'Replication', table: { cols: ['Pair', 'Direction', 'Lag', 'Status'], rows: (d.replication || []).map(x => [x.pair, x.direction, x.lag, P(SEV(x.status), x.status)]) } },
+        Failover: { title: 'Failover Readiness', table: { cols: ['Service', 'Primary', 'Standby', 'Status'], rows: (d.failover || []).map(x => [x.service, x.primary, x.standby, P('ok', x.status)]) } },
+        Drills: { title: 'DR Drills', table: { cols: ['Drill', 'Date', 'RTO Achieved', 'Result'], rows: (d.drills || []).map(x => [x.name, x.date, x.rtoAchieved, P('ok', x.result)]) } },
+      },
+    }
+  },
+
+  /* ── TRACING CENTER (Tempo/Jaeger) */
+  tracing: async () => {
+    const d = await g('/tracing'); if (!d) return null; const s = d.summary || {}
+    return {
+      kpis: [
+        { label: 'Spans/s', value: String(s.spansPerSec), state: 'info' },
+        { label: 'p99 Latency', value: s.p99, state: 'ok' },
+        { label: 'Error Spans', value: `${s.errorPct}%`, state: 'warn' },
+        { label: 'Services Traced', value: String(s.services), state: 'ok' },
+      ],
+      insights: [{ level: 'info', text: 'Trace correlation links checkout latency to a slow database span in the postgres dependency.' }],
+      views: {
+        Overview: { title: 'Slowest Traces', table: { cols: ['Trace', 'Service', 'Duration', 'Spans', 'Status'], rows: (d.traces || []).map(x => [x.trace, x.service, x.duration, x.spans, P(SEV(x.status), x.status)]) } },
+        Traces: { title: 'Traces', table: { cols: ['Trace', 'Service', 'Duration', 'Status'], rows: (d.traces || []).map(x => [x.trace, x.service, x.duration, P(SEV(x.status), x.status)]) } },
+        Latency: { title: 'Service Latency', table: { cols: ['Service', 'p50', 'p99', 'Status'], rows: (d.latency || []).map(x => [x.service, x.p50, x.p99, P(SEV(x.status), x.status)]) } },
+      },
+    }
+  },
 }
