@@ -1716,7 +1716,7 @@ export function MultiClusterManager() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.82em' }}>
                           <div style={{ padding: '8px 12px', borderRadius: 7, background: 'var(--moh-surface-2)', border: '1px solid var(--moh-border)' }}>
                             <div style={{ color: 'var(--moh-text-muted)', fontSize: '0.7em', marginBottom: 2 }}>ENGINE</div>
-                            <span style={{ color: '#009596', fontWeight: 700, fontSize: '0.9em' }}>Meghadoot Fleet</span>
+                            <span style={{ color: '#009596', fontWeight: 700, fontSize: '0.9em' }}>Sovereign Fleet Center</span>
                           </div>
                           <div style={{ padding: '8px 12px', borderRadius: 7, background: 'var(--moh-surface-2)', border: '1px solid var(--moh-border)' }}>
                             <div style={{ color: 'var(--moh-text-muted)', fontSize: '0.7em', marginBottom: 2 }}>TOTAL MANAGED CLUSTERS</div>
@@ -2064,10 +2064,10 @@ export function ClusterSecurity() {
   return (
     <PageSection isFilled hasBodyWrapper={false} padding={{ default: 'noPadding' }}>
       <EngineHeader
-        title="Meghadoot Shield"
+        title="Enterprise Security Center"
         blurb="Cluster security — violations, risk scoring, network graph, CVE management, compliance frameworks, RBAC, and integrations across your managed clusters."
         liveUrl="http://localhost:8081/main/dashboard"
-        liveName="Meghadoot Shield"
+        liveName="Enterprise Security Center"
         liveColor="#7c3aed"
         liveLetterIcon="M"
         compact={compact}

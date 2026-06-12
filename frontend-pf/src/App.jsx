@@ -55,21 +55,20 @@ import NotificationPanel from './NotificationPanel.jsx'
 import { api, post } from './api.js'
 
 const ICON_MAP = {
-  home:           <TachometerAltIcon />,
-  executive:      <ChartBarIcon />,
-  operations:     <ServerIcon />,
-  kubernetes:     <CubesIcon />,
-  applications:   <CubeIcon />,
-  observability:  <ChartLineIcon />,
-  security:       <ShieldAltIcon />,
-  virtualization: <CloudIcon />,
-  'ai-platform':  <RobotIcon />,
-  registry:       <DatabaseIcon />,
-  automation:     <ShareAltIcon />,
-  capacity:       <SearchIcon />,
-  governance:     <KeyIcon />,
-  reports:        <FileAltIcon />,
-  administration: <CogIcon />,
+  home:           '🏠',
+  executive:      '🎯',
+  operations:     '⚙️',
+  kubernetes:     '☸️',
+  applications:   '📦',
+  observability:  '📊',
+  security:       '🔒',
+  virtualization: '🖥️',
+  'ai-platform':  '🤖',
+  registry:       '📥',
+  automation:     '🔄',
+  capacity:       '📈',
+  reports:        '📑',
+  administration: '⚙️',
 }
 
 const GROUPS = [
@@ -78,8 +77,8 @@ const GROUPS = [
     ['executive',     'Executive Center',       Executive],
   ]},
   { title: 'Platform Ops', items: [
-    ['operations',    'Platform Operations',    Operations],
-    ['kubernetes',    'Kubernetes & OpenShift', Kubernetes],
+    ['operations',    'Operations Center',      Operations],
+    ['kubernetes',    'Platform Center',        Kubernetes],
     ['applications',  'Applications',           Applications],
   ]},
   { title: 'Intelligence', items: [
@@ -91,10 +90,9 @@ const GROUPS = [
   ]},
   { title: 'Management', items: [
     ['automation',    'Automation',            Automation],
-    ['capacity',      'Capacity & FinOps',     Capacity],
-    ['governance',    'Governance',            Governance],
+    ['capacity',      'Capacity',              Capacity],
     ['reports',       'Reports',               Reports],
-    ['administration','Administration',         Administration],
+    ['administration','Administration',        Administration],
   ]}
 ]
 
