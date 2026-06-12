@@ -1,16 +1,37 @@
 /* ===========================================================================
-   MOH — SBI × Red Hat  |  Liquid Glass Design System on PatternFly v6
-   Apple Liquid Glass — animated mesh gradient bg, frosted glass surfaces
+   Meghadoot — Cognitive Operations Interface (COI) on PatternFly v6
+   Luxury enterprise minimalism: dark-first, flat, sharp, 90% signal /10% decor.
+   No glassmorphism · no random gradients · semantic colour only ·
+   micro-interactions (fade/slide/scale, 150–250ms) only.
    =========================================================================== */
 
-/* ─── Design tokens ─────────────────────────────────────────────────────── */
+/* ─── Design tokens (COI) ───────────────────────────────────────────────── */
 :root {
-  --sbi-teal:          #00c4c4;
-  --sbi-teal-light:    #2ee8d0;
-  --rh-red:            #e11d48;
-  --state-ok:          #22c55e;
-  --state-warn:        #f59e0b;
-  --state-crit:        #f43f5e;
+  /* Semantic colour — every colour communicates meaning, never decoration */
+  --state-ok:          #00C853;   /* Healthy  */
+  --state-warn:        #FFB300;   /* Warning  */
+  --state-crit:        #FF5252;   /* Critical */
+  --state-info:        #3B82F6;   /* Info     */
+  --moh-ai:            #8B5CF6;   /* AI       */
+  --sbi-teal:          #3B82F6;   /* brand accent == info blue (COI) */
+  --sbi-teal-light:    #60A5FA;
+  --rh-red:            #FF5252;
+
+  /* 8px spacing scale — nothing else */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+
+  /* Radius — flat & confident, 8px max for cards, 6px controls */
+  --radius:        8px;
+  --radius-sm:     6px;
+  --radius-pill:   999px;
+
+  /* Motion — micro-interactions only */
+  --ease:          cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-1:         150ms;
+  --dur-2:         200ms;
+  --dur-3:         250ms;
+
   --nav-w:             64px;
   --nav-w-open:        272px;
   --header-h:          58px;
@@ -66,6 +87,7 @@ html.pf-v6-theme-dark {
   --moh-input-border:  #374151;
 }
 
+/* Light mode — flat, solid, neutral. No translucency, no blur, no purple wash. */
 html:not(.pf-v6-theme-dark) {
   --glass-bg:          #FFFFFF;
   --glass-bg-heavy:    #FFFFFF;
@@ -73,26 +95,20 @@ html:not(.pf-v6-theme-dark) {
   --glass-border:      #E5E7EB;
   --glass-border-top:  #E5E7EB;
   --glass-shadow:      none;
-  --blob-violet:       rgba(139, 92, 246,  0.22);
-  --blob-blue:         rgba(59, 130, 246,  0.18);
-  --blob-cyan:         rgba(6,  182, 212,  0.16);
-  --blob-pink:         rgba(236, 72, 153,  0.14);
-  --blob-amber:        rgba(251,191,  36,  0.12);
-  --blob-emerald:      rgba(16, 185, 129,  0.12);
-  --moh-bg:            #f0eef8;
-  --moh-surface:       rgba(255, 255, 255, 0.60);
-  --moh-surface-2:     rgba(255, 255, 255, 0.78);
-  --moh-surface-3:     rgba(240, 238, 248, 0.85);
-  --moh-border:        rgba(120, 80, 220, 0.14);
-  --moh-border-accent: rgba(3, 105, 161, 0.24);
-  --moh-text:          #1e1b4b;
-  --moh-text-muted:    #6b7280;
-  --moh-text-heading:  #0f0c2e;
-  --moh-text-code:     #0369a1;
-  --moh-tab-active:    #0f0c2e;
-  --moh-tab-inactive:  #6b7280;
-  --moh-input-bg:      rgba(255, 255, 255, 0.82);
-  --moh-input-border:  rgba(120, 80, 220, 0.22);
+  --moh-bg:            #F3F4F6;
+  --moh-surface:       #FFFFFF;
+  --moh-surface-2:     #F9FAFB;
+  --moh-surface-3:     #F3F4F6;
+  --moh-border:        #E5E7EB;
+  --moh-border-accent: #D1D5DB;
+  --moh-text:          #111827;
+  --moh-text-muted:    #6B7280;
+  --moh-text-heading:  #0B0F14;
+  --moh-text-code:     #2563EB;
+  --moh-tab-active:    #0B0F14;
+  --moh-tab-inactive:  #6B7280;
+  --moh-input-bg:      #FFFFFF;
+  --moh-input-border:  #D1D5DB;
 }
 
 /* ─── Typography ─────────────────────────────────────────────────────────── */
@@ -113,19 +129,19 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Global colour foundation — override PF token defaults ─────────────── */
 
-/* Dark theme: rich purple-white text, never slate-grey or black */
+/* Dark theme: neutral high-contrast text (COI — colour only for meaning) */
 html.pf-v6-theme-dark {
-  --pf-v6-global--Color--100:             #ede9fe !important;
-  --pf-v6-global--Color--200:             #c4b5fd !important;
-  --pf-v6-global--Color--300:             #a78bfa !important;
+  --pf-v6-global--Color--100:             #F3F4F6 !important;
+  --pf-v6-global--Color--200:             #D1D5DB !important;
+  --pf-v6-global--Color--300:             #9CA3AF !important;
   --pf-v6-global--BackgroundColor--100:   transparent !important;
   --pf-v6-global--BackgroundColor--200:   transparent !important;
-  color: #ede9fe;
+  color: #F3F4F6;
 }
 html.pf-v6-theme-dark body,
 html.pf-v6-theme-dark .pf-v6-c-page,
 html.pf-v6-theme-dark .pf-v6-c-page__main,
-html.pf-v6-theme-dark .pf-v6-c-page__main-section { color: #ede9fe !important; }
+html.pf-v6-theme-dark .pf-v6-c-page__main-section { color: #F3F4F6 !important; }
 
 /* Force all bare text elements in dark mode to inherit correctly */
 html.pf-v6-theme-dark p   { color: #d4caf7; }
