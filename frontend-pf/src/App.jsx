@@ -160,14 +160,14 @@ function AiContextPanel({ view }) {
           title: 'Observability Telemetry',
           score: '98%',
           items: [
-            { type: 'info', text: 'Prometheus scraping target ratios at 99.9%.' },
-            { type: 'warning', text: 'Loki ingress ingestion rate increased by 20%.' }
+            { type: 'info', text: 'Metrics scraping target ratios at 99.9%.' },
+            { type: 'warning', text: 'Logs ingress ingestion rate increased by 20%.' }
           ],
           actions: ['View active Alerts', 'Query logs console']
         }
       case 'security':
         return {
-          title: 'ACS Risk Summary',
+          title: 'Security Risk Summary',
           score: '94/100',
           items: [
             { type: 'critical', text: 'Critical vulnerability (CVE-2024-34064) detected on base images.' },
@@ -187,7 +187,7 @@ function AiContextPanel({ view }) {
         }
       case 'ai-platform':
         return {
-          title: 'RHOAI GPU Telemetry',
+          title: 'AI GPU Telemetry',
           score: '84%',
           items: [
             { type: 'info', text: 'Active GPU temperature: 62°C (A100).' },
@@ -197,23 +197,23 @@ function AiContextPanel({ view }) {
         }
       case 'registry':
         return {
-          title: 'Quay Sync Inspector',
+          title: 'Registry Sync Inspector',
           score: '99%',
           items: [
             { type: 'info', text: 'Air-gapped sync catalog matches catalog index.' },
-            { type: 'warning', text: 'Quay replication latency is 14 mins.' }
+            { type: 'warning', text: 'Registry replication latency is 14 mins.' }
           ],
-          actions: ['Force Quay sync', 'Verify Image pull secrets']
+          actions: ['Force registry sync', 'Verify Image pull secrets']
         }
       case 'automation':
         return {
           title: 'Remediation Engine',
           score: 'Active',
           items: [
-            { type: 'info', text: 'Ansible Automation Platform webhook listeners active.' },
+            { type: 'info', text: 'Automation webhook listeners active.' },
             { type: 'info', text: 'Last remedy: defrag etcd finished successfully.' }
           ],
-          actions: ['Verify Ansible credentials', 'Launch AAP templates']
+          actions: ['Verify automation credentials', 'Launch remediation playbooks']
         }
       case 'capacity':
         return {
@@ -441,11 +441,11 @@ export default function App() {
   const commands = [
     { title: 'Show Unhealthy Clusters', desc: 'Navigate to operations fleet matrix', icon: <ServerIcon />, action: () => setView('operations') },
     { title: 'Analyze Active Alerts', desc: 'Diagnose alerts with HolmesGPT CNCF SRE agent', icon: <BellIcon />, action: () => setView('observability') },
-    { title: 'Verify Disconnected Registry Mirrorkey', desc: 'Inspect local Quay mirror repositories', icon: <DatabaseIcon />, action: () => setView('registry') },
+    { title: 'Verify Disconnected Registry Mirror Key', desc: 'Inspect local mirror repositories', icon: <DatabaseIcon />, action: () => setView('registry') },
     { title: 'Check SSL Certificate Lifecycles', desc: 'Audit OCP and ingress TLS status', icon: <KeyIcon />, action: () => setView('operations') },
     { title: 'Compile Auditable Diagnostic Report', desc: 'Gather screenshots and run diagnostics sandbox', icon: <FileAltIcon />, action: () => setView('reports') },
-    { title: 'Generate Automated Day-2 Upgrade Plan', desc: 'Launch Ansible Automation Platform playbooks', icon: <ShareAltIcon />, action: () => setView('automation') },
-    { title: 'Monitor RHOAI GPU Utilization', desc: 'Trace GPU temperature and served models', icon: <RobotIcon />, action: () => setView('ai-platform') },
+    { title: 'Generate Automated Day-2 Upgrade Plan', desc: 'Launch automated playbooks', icon: <ShareAltIcon />, action: () => setView('automation') },
+    { title: 'Monitor AI GPU Utilization', desc: 'Trace GPU temperature and served models', icon: <RobotIcon />, action: () => setView('ai-platform') },
     { title: 'Deploy High-Availability Virtual Machine', desc: 'Manage VMIs via OpenShift Virtualization', icon: <CloudIcon />, action: () => setView('virtualization') },
     { title: 'Audit Governance & Tenant Mappings', desc: 'Check tenant namespace limits and RBAC bindings', icon: <ShieldAltIcon />, action: () => setView('governance') },
     { title: 'Configure System Integrations', desc: 'Manage OIDC SSO and AI Providers credential keys', icon: <CogIcon />, action: () => setView('administration') }
