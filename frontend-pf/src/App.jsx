@@ -78,20 +78,21 @@ function Login({ onLogin }) {
   )
 }
 
-/* ── AI context pane ──────────────────────────────────────────────────────── */
-function AiPane({ spec, onAction }) {
+/* ── AI context pane (fully collapsible) ──────────────────────────────────── */
+function AiPane({ spec, onAction, onClose }) {
   const ins = spec.insights || []
-  const acts = (spec.actions || [])
+  const acts = spec.actions || []
   return (
     <aside className="coi-ai">
-      <h3>Meghadoot AI</h3>
+      <div className="coi-ai-head">
+        <h3>Meghadoot AI</h3>
+        <button className="coi-ai-close" onClick={onClose} aria-label="collapse insights" title="Collapse panel">⟩</button>
+      </div>
       <div style={{ fontSize: 12, color: 'var(--moh-text-muted)', marginBottom: 14 }}>Live insights correlated for <b style={{ color: 'var(--moh-text)' }}>{spec.title}</b>.</div>
       <div style={{ display: 'grid', gap: 8 }}>
         {ins.map((it, i) => {
           const c = { crit: 'var(--state-crit)', warn: 'var(--state-warn)', info: 'var(--state-info)', ok: 'var(--state-ok)' }[it.level] || 'var(--state-info)'
-          return (
-            <div key={i} style={{ background: 'var(--moh-surface-2)', borderLeft: `3px solid ${c}`, borderRadius: 6, padding: '10px 12px', fontSize: 12.5, lineHeight: 1.5, color: 'var(--moh-text)' }}>{it.text}</div>
-          )
+          return <div key={i} style={{ background: 'var(--moh-surface-2)', borderLeft: `3px solid ${c}`, borderRadius: 6, padding: '10px 12px', fontSize: 12.5, lineHeight: 1.5, color: 'var(--moh-text)' }}>{it.text}</div>
         })}
         {ins.length === 0 && <div style={{ fontSize: 12, color: 'var(--moh-text-muted)' }}>No active insights.</div>}
       </div>
@@ -112,11 +113,6 @@ function AiPane({ spec, onAction }) {
 /* ── Embedded live console overlay ────────────────────────────────────────── */
 function LiveConsole({ cfg, onClose }) {
   const [loaded, setLoaded] = useState(false)
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
   return (
     <div className="coi-console">
       <div className="coi-console-bar">
@@ -126,6 +122,7 @@ function LiveConsole({ cfg, onClose }) {
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: loaded ? 'var(--state-ok)' : 'var(--state-warn)' }} />{loaded ? 'Connected' : 'Connecting…'}
         </span>
         <div style={{ flex: 1 }} />
+        <span style={{ fontSize: 11, color: 'var(--moh-text-muted)' }}>Press Esc to close</span>
         <button onClick={onClose} style={{ padding: '6px 14px', borderRadius: 6, background: 'rgba(255,82,82,0.12)', border: '1px solid rgba(255,82,82,0.3)', color: '#FF5252', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>✕ Close</button>
       </div>
       <iframe src={cfg.url} title={cfg.name} onLoad={() => setLoaded(true)} style={{ flex: 1, border: 'none', width: '100%', background: '#0e062a' }} />
@@ -144,6 +141,7 @@ export default function App() {
   const [cmdq, setCmdq] = useState('')
   const [chatOpen, setChatOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [userOpen, setUserOpen] = useState(false)
   const [events, setEvents] = useState([])
   const [console_, setConsole] = useState(null)
   const [toast, setToast] = useState('')
@@ -155,20 +153,39 @@ export default function App() {
   const loadEvents = useCallback(() => api('/events').then(setEvents).catch(() => {}), [])
   useEffect(() => { if (loggedIn) { loadEvents(); const t = setInterval(loadEvents, 20000); return () => clearInterval(t) } }, [loggedIn, loadEvents])
 
+  /* Global keyboard: Ctrl/⌘+K opens palette; Esc closes whatever is open (in priority order) */
   useEffect(() => {
-    const h = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); setCmdkOpen(o => !o) } }
-    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
-  }, [])
+    const h = (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); setCmdkOpen(o => !o); return }
+      if (e.key === 'Escape') {
+        if (console_) { setConsole(null); return }
+        if (cmdkOpen)  { setCmdkOpen(false); return }
+        if (chatOpen)  { setChatOpen(false); return }
+        if (notifOpen) { setNotifOpen(false); return }
+        if (userOpen)  { setUserOpen(false); return }
+        if (aiOpen)    { setAiOpen(false); return }
+      }
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [console_, cmdkOpen, chatOpen, notifOpen, userOpen, aiOpen])
+
+  /* close transient menus on outside click */
+  useEffect(() => {
+    if (!userOpen && !notifOpen) return
+    const h = () => { setUserOpen(false); setNotifOpen(false) }
+    window.addEventListener('click', h)
+    return () => window.removeEventListener('click', h)
+  }, [userOpen, notifOpen])
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(''), 2600) }
-
   const handleAction = (label) => {
     if (/security console|live console/i.test(label)) setConsole(CONSOLE.shield)
     else if (/fleet console/i.test(label)) setConsole(CONSOLE.fleet)
     else flash(`${label} — queued`)
   }
-
   const go = (k) => { setView(k); setCmdkOpen(false); setCmdq('') }
+  const signOut = () => { localStorage.removeItem('moh_logged_in'); setLoggedIn(false) }
   const unread = events.filter(e => !e.read).length
 
   const commands = useMemo(() => [
@@ -184,18 +201,27 @@ export default function App() {
     <div className="coi-app">
       {/* Top bar */}
       <header className="coi-topbar">
-        <button className="coi-iconbtn" onClick={() => setNavCollapsed(c => !c)} aria-label="toggle navigation">☰</button>
-        <div className="coi-logo"><Mark /><span>Meghadoot</span></div>
+        <button className="coi-iconbtn" onClick={() => setNavCollapsed(c => !c)} aria-label="toggle navigation" title="Toggle navigation">☰</button>
+        <div className="coi-logo">
+          <Mark />
+          <div className="coi-logo-meta">
+            <span className="nm">Meghadoot</span>
+            <span className="sub">Enterprise Operations Platform</span>
+          </div>
+        </div>
+        <span className="coi-divider" />
+        <span className="coi-env">● Production</span>
+
         <div className="coi-search">
           <span className="ic">🔍</span>
           <input readOnly placeholder="Search or run a command…  (Ctrl K)" onFocus={() => setCmdkOpen(true)} onClick={() => setCmdkOpen(true)} />
         </div>
+
         <div className="coi-topbar-actions">
-          <button className="coi-iconbtn" onClick={() => setChatOpen(o => !o)} aria-label="AI copilot" title="Ask Meghadoot">🤖</button>
-          <button className="coi-iconbtn" onClick={() => setNotifOpen(o => !o)} aria-label="notifications" title="Notifications">🔔{unread > 0 && <span className="coi-badge">{unread}</span>}</button>
-          <button className="coi-iconbtn" onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')} aria-label="theme" title="Theme">{theme === 'dark' ? '☀️' : '🌙'}</button>
-          <button className={`coi-iconbtn${aiOpen ? ' on' : ''}`} onClick={() => setAiOpen(o => !o)} aria-label="AI pane" title="AI insights">⚡</button>
-          <div className="coi-user" onClick={() => { localStorage.removeItem('moh_logged_in'); setLoggedIn(false) }} title="Sign out">
+          <button className="coi-iconbtn" onClick={(e) => { e.stopPropagation(); setNotifOpen(o => !o); setUserOpen(false) }} aria-label="notifications" title="Notifications">🔔{unread > 0 && <span className="coi-badge">{unread}</span>}</button>
+          <button className="coi-iconbtn" onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')} aria-label="theme" title="Toggle theme">{theme === 'dark' ? '☀️' : '🌙'}</button>
+          <button className={`coi-iconbtn${aiOpen ? ' on' : ''}`} onClick={() => setAiOpen(o => !o)} aria-label="insights panel" title="Toggle AI insights">⚡</button>
+          <div className="coi-user" onClick={(e) => { e.stopPropagation(); setUserOpen(o => !o); setNotifOpen(false) }} title="Account">
             <span className="coi-avatar">AD</span>
           </div>
         </div>
@@ -220,7 +246,7 @@ export default function App() {
           <Module spec={spec} onAction={handleAction} />
         </main>
 
-        {aiOpen && <AiPane spec={spec} onAction={handleAction} />}
+        {aiOpen && <AiPane spec={spec} onAction={handleAction} onClose={() => setAiOpen(false)} />}
       </div>
 
       {/* Status bar */}
@@ -238,7 +264,7 @@ export default function App() {
           <div className="coi-cmdk" onClick={e => e.stopPropagation()}>
             <input autoFocus placeholder="Type a command or search…" value={cmdq}
               onChange={e => setCmdq(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Escape') setCmdkOpen(false); if (e.key === 'Enter' && filtered[0]) filtered[0].run() }} />
+              onKeyDown={e => { if (e.key === 'Enter' && filtered[0]) filtered[0].run() }} />
             <div style={{ maxHeight: 360, overflowY: 'auto' }}>
               {filtered.map((c, i) => (
                 <div key={i} className="coi-cmdk-item" onClick={c.run}><span className="ic">{c.ic}</span>{c.title}</div>
@@ -249,28 +275,53 @@ export default function App() {
         </div>
       )}
 
+      {/* User menu */}
+      {userOpen && (
+        <div className="coi-usermenu" onClick={e => e.stopPropagation()}>
+          <div className="coi-usermenu-head">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="coi-avatar">AD</span>
+              <div style={{ lineHeight: 1.3 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--moh-text-heading)' }}>Administrator</div>
+                <div style={{ fontSize: 11, color: 'var(--moh-text-muted)' }}>admin@sbi.in · Platform Admin</div>
+              </div>
+            </div>
+          </div>
+          <button className="coi-usermenu-item" onClick={() => { setView('administration'); setUserOpen(false) }}>⚙️ Administration</button>
+          <button className="coi-usermenu-item" onClick={() => { setTheme(t => t === 'dark' ? 'light' : 'dark'); setUserOpen(false) }}>{theme === 'dark' ? '☀️ Light theme' : '🌙 Dark theme'}</button>
+          <button className="coi-usermenu-item" onClick={signOut} style={{ color: 'var(--state-crit)', borderTop: '1px solid var(--moh-border)' }}>🚪 Sign out</button>
+        </div>
+      )}
+
       {/* Notifications */}
       {notifOpen && (
-        <div style={{ position: 'fixed', top: 52, right: 12, width: 340, maxHeight: '70vh', overflowY: 'auto', background: 'var(--moh-surface)', border: '1px solid var(--moh-border-accent)', borderRadius: 8, zIndex: 9000, boxShadow: '0 12px 32px rgba(0,0,0,0.4)' }}>
+        <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', top: 52, right: 12, width: 360, maxHeight: '72vh', overflowY: 'auto', background: 'var(--moh-surface)', border: '1px solid var(--moh-border-accent)', borderRadius: 8, zIndex: 9000, boxShadow: '0 12px 32px rgba(0,0,0,0.4)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderBottom: '1px solid var(--moh-border)' }}>
-            <b style={{ fontSize: 13, color: 'var(--moh-text-heading)' }}>Notifications</b>
-            <button onClick={() => post('/events/clear', {}).then(loadEvents)} style={{ fontSize: 11, background: 'transparent', border: 'none', color: 'var(--moh-text-muted)', cursor: 'pointer' }}>Clear all</button>
+            <b style={{ fontSize: 13, color: 'var(--moh-text-heading)' }}>Notifications {unread > 0 && <span style={{ color: 'var(--state-crit)' }}>· {unread} new</span>}</b>
+            <button onClick={() => post('/events/clear', {}).then(loadEvents)} style={{ fontSize: 11, background: 'transparent', border: 'none', color: 'var(--state-info)', cursor: 'pointer', fontWeight: 600 }}>Clear all</button>
           </div>
-          {events.length === 0 && <div style={{ padding: 20, fontSize: 13, color: 'var(--moh-text-muted)', textAlign: 'center' }}>No notifications.</div>}
-          {events.slice(0, 30).map((e, i) => (
-            <div key={i} style={{ padding: '10px 14px', borderBottom: '1px solid var(--moh-border)', fontSize: 12.5 }}>
-              <div style={{ color: 'var(--moh-text)' }}>{e.title || e.message || 'Event'}</div>
-              <div style={{ color: 'var(--moh-text-muted)', fontSize: 11, marginTop: 2 }}>{e.type || ''} {e.target ? `· ${e.target}` : ''}</div>
-            </div>
-          ))}
+          {events.length === 0 && <div style={{ padding: 28, fontSize: 13, color: 'var(--moh-text-muted)', textAlign: 'center' }}>You're all caught up.</div>}
+          {events.slice(0, 30).map((e, i) => {
+            const sev = String(e.type || '').toUpperCase()
+            const c = sev.includes('CRIT') ? 'var(--state-crit)' : sev.includes('WARN') ? 'var(--state-warn)' : 'var(--state-info)'
+            return (
+              <div key={i} style={{ display: 'flex', gap: 10, padding: '11px 14px', borderBottom: '1px solid var(--moh-border)' }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: c, marginTop: 6, flexShrink: 0 }} />
+                <div style={{ fontSize: 12.5 }}>
+                  <div style={{ color: 'var(--moh-text)' }}>{e.title || e.message || 'Event'}</div>
+                  <div style={{ color: 'var(--moh-text-muted)', fontSize: 11, marginTop: 2 }}>{e.type || 'Info'}{e.target ? ` · ${e.target}` : ''}</div>
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
 
       {/* Live console overlay */}
       {console_ && <LiveConsole cfg={console_} onClose={() => setConsole(null)} />}
 
-      {/* Copilot */}
-      {!chatOpen && <button className="moh-fab" aria-label="AI copilot" onClick={() => setChatOpen(true)}>🤖</button>}
+      {/* Copilot (floating — “Ask Meghadoot”) */}
+      {!chatOpen && <button className="moh-fab" aria-label="Ask Meghadoot" title="Ask Meghadoot" onClick={() => setChatOpen(true)}>🤖</button>}
       <Chatbot open={chatOpen} onClose={() => setChatOpen(false)} />
 
       {/* Toast */}
