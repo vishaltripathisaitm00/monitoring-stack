@@ -15,6 +15,7 @@ import os
 import json
 import uuid
 from datetime import datetime, timedelta
+from .connectors import deployments_scanner
 
 
 def _now():
