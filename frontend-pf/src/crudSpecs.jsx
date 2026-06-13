@@ -11,6 +11,7 @@ const SCOPES = ['Global', 'Fleet', 'Cluster', 'Namespace', 'Security', 'Registry
 const IDP_TYPES = ['OIDC', 'SAML', 'LDAP', 'OAuth2', 'Certificate']
 const cnt = (c) => store.list(c).length
 const iget = (p) => api(`/${p}`).catch(() => [])
+const ocounts = (...cs) => Promise.all(cs.map(c => iget(c).then(r => Array.isArray(r) ? r.length : 0)))
 
 export const CRUD_SPECS = {
   /* ───────────────────────────── IDENTITY CENTER (RBAC / SSO / Entra) */
@@ -140,7 +141,7 @@ export const CRUD_SPECS = {
           { name: 'effect', label: 'Effect', type: 'select', options: ['Allow', 'Deny'] },
           { name: 'subjects', label: 'Subjects' }, { name: 'resources', label: 'Resources' }, { name: 'condition', label: 'Condition' },
         ] },
-      { name: 'Roles', api: 'ops/roles', readOnly: true,
+      { name: 'Roles', api: 'iam/roles', readOnly: true,
         columns: [{ key: 'name', label: 'Role' }, { key: 'scope', label: 'Scope' }, { key: 'permissions', label: 'Permissions' }] },
       { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
@@ -236,7 +237,7 @@ export const CRUD_SPECS = {
           { name: 'target', label: 'Target / Channel' },
           { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Disabled'] },
         ] },
-      { name: 'API Tokens', api: 'ops/apiTokens', singular: 'Token',
+      { name: 'API Tokens', api: 'iam/apiTokens', singular: 'Token',
         columns: [{ key: 'name', label: 'Name' }, { key: 'scope', label: 'Scope' }, { key: 'expires', label: 'Expires' }, { key: 'lastUsed', label: 'Last Used' }],
         defaults: { scope: 'read-only' },
         fields: [{ name: 'name', label: 'Name', required: true }, { name: 'scope', label: 'Scope', type: 'select', options: ['read-only', 'clusters:write', 'full'] }, { name: 'expires', label: 'Expires', type: 'date' }] },
