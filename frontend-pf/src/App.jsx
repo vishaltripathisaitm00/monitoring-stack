@@ -15,9 +15,12 @@ const NAV = [
   ]},
   { group: 'Operations', items: [
     ['operations', '⚙️', 'Operations Center'],
+    ['discovery', '🛰️', 'Discovery & Onboarding'],
     ['infrastructure', '🧱', 'Infrastructure Center'],
     ['cluster', '☸️', 'Cluster Center'],
     ['upgrade', '⬆️', 'Upgrade Center'],
+    ['lifecycle', '♻️', 'Lifecycle Manager'],
+    ['certificates', '🔑', 'Certificate Center'],
   ]},
   { group: 'Workloads', items: [
     ['applications', '📦', 'Application Center'],
@@ -48,10 +51,22 @@ const NAV = [
   ]},
   { group: 'Platform', items: [
     ['capacity', '📈', 'Capacity & FinOps'],
+    ['cmdb', '🗂️', 'CMDB & Assets'],
+    ['knowledge', '📚', 'Knowledge Base'],
+    ['notification-center', '🔔', 'Notification Center'],
     ['marketplace', '🧩', 'Marketplace'],
     ['reports', '📑', 'Reports'],
     ['administration', '⚙️', 'Administration'],
   ]},
+]
+
+/* Persona → landing center (vision.md persona-based experience) */
+const PERSONAS = [
+  ['Executive', '🎯', 'executive'],
+  ['SRE', '⚙️', 'operations'],
+  ['Security', '🔒', 'security'],
+  ['Developer', '📦', 'applications'],
+  ['Auditor', '🛡️', 'governance'],
 ]
 const FLAT = NAV.flatMap(g => g.items)
 const CONSOLE = {
