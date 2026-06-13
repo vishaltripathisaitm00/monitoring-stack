@@ -109,6 +109,8 @@ function cellText(c) {
 
 /* ── Data table — clean, dense, semantic cells + filter ───────────────────── */
 export function DataTable({ cols, rows, search }) {
+  rows = Array.isArray(rows) ? rows : []
+  cols = cols || []
   const showSearch = search ?? rows.length > 8
   const [q, setQ] = useState('')
   const filtered = q ? rows.filter(r => r.some(c => cellText(c).toLowerCase().includes(q.toLowerCase()))) : rows
