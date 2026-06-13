@@ -135,101 +135,101 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Dark theme: neutral high-contrast text (COI — colour only for meaning) */
 html.pf-v6-theme-dark {
-  --pf-v6-global--Color--100:             #F3F4F6 !important;
-  --pf-v6-global--Color--200:             #D1D5DB !important;
-  --pf-v6-global--Color--300:             #9CA3AF !important;
+  --pf-v6-global--Color--100:             var(--moh-text) !important;
+  --pf-v6-global--Color--200:             var(--moh-text-muted) !important;
+  --pf-v6-global--Color--300:             var(--moh-text-muted) !important;
   --pf-v6-global--BackgroundColor--100:   transparent !important;
   --pf-v6-global--BackgroundColor--200:   transparent !important;
-  color: #F3F4F6;
+  color: var(--moh-text);
 }
 html.pf-v6-theme-dark body,
 html.pf-v6-theme-dark .pf-v6-c-page,
 html.pf-v6-theme-dark .pf-v6-c-page__main,
-html.pf-v6-theme-dark .pf-v6-c-page__main-section { color: #F3F4F6 !important; }
+html.pf-v6-theme-dark .pf-v6-c-page__main-section { color: var(--moh-text) !important; }
 
 /* Force all bare text elements in dark mode to inherit correctly */
-html.pf-v6-theme-dark p   { color: #d4caf7; }
+html.pf-v6-theme-dark p   { color: var(--moh-text-muted) !important; }
 html.pf-v6-theme-dark span { color: inherit; }
 html.pf-v6-theme-dark div  { color: inherit; }
 html.pf-v6-theme-dark td,
-html.pf-v6-theme-dark th   { color: #ede9fe; }
-html.pf-v6-theme-dark li   { color: #d4caf7; }
-html.pf-v6-theme-dark label { color: #c4b5fd; }
-html.pf-v6-theme-dark a    { color: #c4b5fd; }
+html.pf-v6-theme-dark th   { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark li   { color: var(--moh-text-muted) !important; }
+html.pf-v6-theme-dark label { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark a    { color: var(--state-info) !important; }
 html.pf-v6-theme-dark h1,
 html.pf-v6-theme-dark h2,
 html.pf-v6-theme-dark h3,
 html.pf-v6-theme-dark h4,
 html.pf-v6-theme-dark h5,
-html.pf-v6-theme-dark h6  { color: #f5f3ff !important; }
-html.pf-v6-theme-dark code { color: #67e8f9; }
-html.pf-v6-theme-dark small { color: #c4b5fd; }
+html.pf-v6-theme-dark h6  { color: var(--moh-text-heading) !important; }
+html.pf-v6-theme-dark code { color: var(--moh-text-code) !important; }
+html.pf-v6-theme-dark small { color: var(--moh-text-muted) !important; }
 
 /* PF-specific text elements — dark */
-html.pf-v6-theme-dark .pf-v6-c-helper-text__item    { color: #c4b5fd !important; }
-html.pf-v6-theme-dark .pf-v6-c-form__label-text     { color: #c4b5fd !important; }
-html.pf-v6-theme-dark .pf-v6-c-form__label-required  { color: #f43f5e !important; }
-html.pf-v6-theme-dark .pf-v6-c-description-list__term { color: #a78bfa !important; }
-html.pf-v6-theme-dark .pf-v6-c-description-list__description { color: #ede9fe !important; }
-html.pf-v6-theme-dark .pf-v6-c-breadcrumb__item       { color: #c4b5fd !important; }
-html.pf-v6-theme-dark .pf-v6-c-breadcrumb__link       { color: #a78bfa !important; }
-html.pf-v6-theme-dark .pf-v6-c-menu__item-text         { color: #ede9fe !important; }
-html.pf-v6-theme-dark .pf-v6-c-select__toggle           { color: #ede9fe !important; background: rgba(8,3,26,0.80) !important; }
-html.pf-v6-theme-dark .pf-v6-c-dropdown__toggle         { color: #ede9fe !important; }
-html.pf-v6-theme-dark .pf-v6-c-dropdown__menu-item      { color: #ede9fe !important; }
-html.pf-v6-theme-dark .pf-v6-c-popover__body            { color: #ede9fe !important; }
-html.pf-v6-theme-dark .pf-v6-c-tooltip__content         { color: #ede9fe !important; }
-html.pf-v6-theme-dark .pf-v6-c-empty-state__title       { color: #f5f3ff !important; }
-html.pf-v6-theme-dark .pf-v6-c-empty-state__body        { color: #a78bfa !important; }
-html.pf-v6-theme-dark .pf-v6-c-page__main-breadcrumb    { color: #a78bfa !important; }
-html.pf-v6-theme-dark .pf-v6-c-text-input-group__text-input { color: #ede9fe !important; background: rgba(8,3,26,0.80) !important; }
+html.pf-v6-theme-dark .pf-v6-c-helper-text__item    { color: var(--moh-text-muted) !important; }
+html.pf-v6-theme-dark .pf-v6-c-form__label-text     { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-form__label-required  { color: var(--state-crit) !important; }
+html.pf-v6-theme-dark .pf-v6-c-description-list__term { color: var(--state-info) !important; }
+html.pf-v6-theme-dark .pf-v6-c-description-list__description { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-breadcrumb__item       { color: var(--moh-text-muted) !important; }
+html.pf-v6-theme-dark .pf-v6-c-breadcrumb__link       { color: var(--state-info) !important; }
+html.pf-v6-theme-dark .pf-v6-c-menu__item-text         { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-select__toggle           { color: var(--moh-text) !important; background: var(--moh-surface-2) !important; }
+html.pf-v6-theme-dark .pf-v6-c-dropdown__toggle         { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-dropdown__menu-item      { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-popover__body            { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-tooltip__content         { color: var(--moh-text) !important; }
+html.pf-v6-theme-dark .pf-v6-c-empty-state__title       { color: var(--moh-text-heading) !important; }
+html.pf-v6-theme-dark .pf-v6-c-empty-state__body        { color: var(--moh-text-muted) !important; }
+html.pf-v6-theme-dark .pf-v6-c-page__main-breadcrumb    { color: var(--moh-text-muted) !important; }
+html.pf-v6-theme-dark .pf-v6-c-text-input-group__text-input { color: var(--moh-text) !important; background: var(--moh-surface-2) !important; }
 
-/* Light theme: deep indigo text, never black or washed-out grey */
+/* Light theme: clean Google theme */
 html:not(.pf-v6-theme-dark) {
-  --pf-v6-global--Color--100:             #1e1b4b !important;
-  --pf-v6-global--Color--200:             #4c1d95 !important;
-  --pf-v6-global--Color--300:             #6d28d9 !important;
-  color: #1e1b4b;
+  --pf-v6-global--Color--100:             var(--moh-text) !important;
+  --pf-v6-global--Color--200:             var(--moh-text-muted) !important;
+  --pf-v6-global--Color--300:             var(--moh-text-muted) !important;
+  color: var(--moh-text);
 }
 html:not(.pf-v6-theme-dark) body,
 html:not(.pf-v6-theme-dark) .pf-v6-c-page,
 html:not(.pf-v6-theme-dark) .pf-v6-c-page__main,
-html:not(.pf-v6-theme-dark) .pf-v6-c-page__main-section { color: #1e1b4b !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-page__main-section { color: var(--moh-text) !important; }
 
-/* Force all bare text elements in light mode — deep indigo, not black or grey */
-html:not(.pf-v6-theme-dark) p     { color: #2e1f6b; }
+/* Force all bare text elements in light mode */
+html:not(.pf-v6-theme-dark) p     { color: var(--moh-text-muted) !important; }
 html:not(.pf-v6-theme-dark) span  { color: inherit; }
 html:not(.pf-v6-theme-dark) div   { color: inherit; }
 html:not(.pf-v6-theme-dark) td,
-html:not(.pf-v6-theme-dark) th    { color: #1e1b4b; }
-html:not(.pf-v6-theme-dark) li    { color: #2e1f6b; }
-html:not(.pf-v6-theme-dark) label { color: #4c1d95; }
-html:not(.pf-v6-theme-dark) a     { color: #6d28d9; }
+html:not(.pf-v6-theme-dark) th    { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) li    { color: var(--moh-text-muted) !important; }
+html:not(.pf-v6-theme-dark) label { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) a     { color: var(--state-info) !important; }
 html:not(.pf-v6-theme-dark) h1,
 html:not(.pf-v6-theme-dark) h2,
 html:not(.pf-v6-theme-dark) h3,
 html:not(.pf-v6-theme-dark) h4,
 html:not(.pf-v6-theme-dark) h5,
-html:not(.pf-v6-theme-dark) h6   { color: #0f0c2e !important; }
-html:not(.pf-v6-theme-dark) code  { color: #0369a1; }
-html:not(.pf-v6-theme-dark) small { color: #4c1d95; }
+html:not(.pf-v6-theme-dark) h6   { color: var(--moh-text-heading) !important; }
+html:not(.pf-v6-theme-dark) code  { color: var(--moh-text-code) !important; }
+html:not(.pf-v6-theme-dark) small { color: var(--moh-text-muted) !important; }
 
 /* PF-specific text elements — light */
-html:not(.pf-v6-theme-dark) .pf-v6-c-helper-text__item    { color: #4c1d95 !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-form__label-text     { color: #4c1d95 !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-form__label-required  { color: #dc2626 !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-description-list__term { color: #4c1d95 !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-description-list__description { color: #1e1b4b !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-breadcrumb__item       { color: #4c1d95 !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-breadcrumb__link       { color: #6d28d9 !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-menu__item-text         { color: #1e1b4b !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-select__toggle           { color: #1e1b4b !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-dropdown__toggle         { color: #1e1b4b !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-dropdown__menu-item      { color: #1e1b4b !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-popover__body            { color: #1e1b4b !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-tooltip__content         { color: #f5f3ff !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__title       { color: #0f0c2e !important; }
-html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__body        { color: #4c1d95 !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-helper-text__item    { color: var(--moh-text-muted) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-form__label-text     { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-form__label-required  { color: var(--state-crit) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-description-list__term { color: var(--state-info) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-description-list__description { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-breadcrumb__item       { color: var(--moh-text-muted) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-breadcrumb__link       { color: var(--state-info) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-menu__item-text         { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-select__toggle           { color: var(--moh-text) !important; background: var(--moh-surface-2) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-dropdown__toggle         { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-dropdown__menu-item      { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-popover__body            { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-tooltip__content         { color: var(--moh-text) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__title       { color: var(--moh-text-heading) !important; }
+html:not(.pf-v6-theme-dark) .pf-v6-c-empty-state__body        { color: var(--moh-text-muted) !important; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ANIMATED LIQUID GLASS BACKGROUND
