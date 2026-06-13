@@ -4,6 +4,7 @@ import { CrudModule } from './crud.jsx'
 import { getSpecs } from './moduleSpecs.jsx'
 import { CRUD_SPECS } from './crudSpecs.jsx'
 import { LOADERS } from './loaders.jsx'
+import IncidentCenter from './incidents.jsx'
 import Chatbot from './Chatbot.jsx'
 import { api, post } from './api.js'
 
