@@ -709,5 +709,32 @@ export function getSpecs() {
       views: { Overview: { title: 'Replication Status', table: { cols: ['Pair', 'Direction', 'Lag', 'Status'], rows: [
         ['PROD-01 → PROD-02', 'Active/Passive', '15m', P('ok', 'Healthy')] ] }, actions: ['Initiate Failover Drill'] } },
     },
+
+    /* ─── LIFECYCLE MANAGER */
+    lifecycle: {
+      title: 'Lifecycle Manager', subtitle: 'Versions, CVEs, support status and EOL forecasting per component',
+      meta: [{ k: 'Components', v: 'live' }], tabs: ['Overview'],
+      kpis: [{ label: 'Components', value: '—', state: 'info' }, { label: 'Updates', value: '—', state: 'warn' }, { label: 'CVEs', value: '—', state: 'warn' }, { label: 'EOL < 6mo', value: '—', state: 'warn' }],
+      insights: [{ level: 'info', text: 'Every integrated component is tracked for version, CVEs and end-of-life — with controlled upgrade workflows.' }],
+      views: { Overview: { title: 'Component Lifecycle', table: { cols: ['Component', 'Current', 'Available', 'Support', 'CVEs', 'EOL', 'Status'], rows: [] }, actions: ['Generate Upgrade Plan'] } },
+    },
+
+    /* ─── CERTIFICATE CENTER */
+    certificates: {
+      title: 'Certificate Center', subtitle: 'Traffic-light lifecycle, expiry tracking and auto-renewal',
+      meta: [{ k: 'Certs', v: 'live' }], tabs: ['Overview'],
+      kpis: [{ label: 'Certificates', value: '—', state: 'info' }, { label: 'Expiring < 30d', value: '—', state: 'crit' }, { label: 'Expiring < 60d', value: '—', state: 'warn' }, { label: 'Auto-Rotation', value: '—', state: 'ok' }],
+      insights: [{ level: 'warn', text: 'Certificates inside 30 days are flagged red with copy-to-clipboard renewal commands.' }],
+      views: { Overview: { title: 'Certificate Lifecycle', table: { cols: ['Certificate', 'Source', 'Expires', 'Days', 'Rotation', 'Status'], rows: [] }, actions: ['Rotate Certificate', 'Enable Auto-Rotation'] } },
+    },
+
+    /* ─── DISCOVERY & ONBOARDING */
+    discovery: {
+      title: 'Discovery & Onboarding', subtitle: 'Onboard clusters with API URL / token / kubeconfig — read-only auto-discovery',
+      meta: [{ k: 'Scan', v: 'live' }], tabs: ['Overview'],
+      kpis: [{ label: 'Clusters', value: '—', state: 'info' }, { label: 'Resource Kinds', value: '—', state: 'info' }, { label: 'Resources', value: '—', state: 'ok' }, { label: 'Last Scan', value: '—', state: 'ok' }],
+      insights: [{ level: 'info', text: 'The universal discovery engine maps ClusterVersion, Operators, Nodes, MCPs, workloads, storage, registries, mesh, RBAC and more — no agents required.' }],
+      views: { Overview: { title: 'Discovered Inventory', table: { cols: ['Kind', 'API Group', 'Count', 'Discovered'], rows: [] }, actions: ['Onboard Cluster'] } },
+    },
   }
 }
