@@ -20,10 +20,11 @@ const sev = (s) => {
 
 /* unified data hook — backend (tab.api) or local store (tab.collection) */
 function useRows(tab) {
-  const [rows, setRows] = useState(() => tab.api ? [] : store.list(tab.collection))
+  const arr = (d) => (Array.isArray(d) ? d : [])
+  const [rows, setRows] = useState(() => tab.api ? [] : arr(store.list(tab.collection)))
   const refresh = useCallback(() => {
-    if (tab.api) api(`/${tab.api}`).then(setRows).catch(() => setRows([]))
-    else setRows(store.list(tab.collection))
+    if (tab.api) api(`/${tab.api}`).then(d => setRows(arr(d))).catch(() => setRows([]))
+    else setRows(arr(store.list(tab.collection)))
   }, [tab.api, tab.collection])
   useEffect(() => {
     refresh()
