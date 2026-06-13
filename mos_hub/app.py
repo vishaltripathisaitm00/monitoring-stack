@@ -1058,27 +1058,53 @@ def iam_delete(collection: str, obj_id: str):
 # ============================================================ Ops store (server-backed CRUD)
 OPS = _centers.OpsStore(DB_DIR)
 
+# Secret fields are masked on read and preserved on write (mask-merge) — never
+# returned in clear from the API (enterprise hardening, rules.md §5).
+SECRET_FIELDS = ("apiKey", "token", "clientSecret", "kubeconfig", "password", "secret")
+SMASK = "••••••••"
+
+
+def mask_secrets(rows):
+    if isinstance(rows, dict):
+        return {k: (SMASK if k in SECRET_FIELDS and v else mask_secrets(v)) for k, v in rows.items()}
+    if isinstance(rows, list):
+        return [mask_secrets(r) for r in rows]
+    return rows
+
+
+def unmask_secrets(incoming, stored):
+    """Where the form sent the mask, keep the stored secret instead of clobbering."""
+    if not isinstance(incoming, dict):
+        return incoming
+    out = dict(incoming)
+    for k in SECRET_FIELDS:
+        if out.get(k) == SMASK:
+            out[k] = (stored or {}).get(k, "")
+    return out
+
 
 @app.get("/api/v1/ops/{collection}")
 def ops_list(collection: str):
     if collection not in _centers.OPS_COLLECTIONS:
         return JSONResponse({"error": "unknown collection"}, status_code=404)
-    return OPS.list(collection)
+    return mask_secrets(OPS.list(collection))
 
 
 @app.post("/api/v1/ops/{collection}")
 async def ops_create(collection: str, request: Request):
     if collection not in _centers.OPS_COLLECTIONS or collection == "audit":
         return JSONResponse({"error": "not writable"}, status_code=400)
-    return OPS.create(collection, await request.json())
+    return mask_secrets(OPS.create(collection, await request.json()))
 
 
 @app.put("/api/v1/ops/{collection}/{obj_id}")
 async def ops_update(collection: str, obj_id: str, request: Request):
     if collection not in _centers.OPS_COLLECTIONS or collection == "audit":
         return JSONResponse({"error": "not writable"}, status_code=400)
-    row = OPS.update(collection, obj_id, await request.json())
-    return row if row is not None else JSONResponse({"error": "not found"}, status_code=404)
+    incoming = await request.json()
+    stored = next((r for r in OPS.list(collection) if r.get("id") == obj_id), None)
+    row = OPS.update(collection, obj_id, unmask_secrets(incoming, stored))
+    return mask_secrets(row) if row is not None else JSONResponse({"error": "not found"}, status_code=404)
 
 
 @app.delete("/api/v1/ops/{collection}/{obj_id}")
