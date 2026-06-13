@@ -328,13 +328,22 @@ def scheduling(cluster: str = "prod-cluster-delhi"):
 
 # ============================================================ fleet (Phase 5)
 @app.get("/api/v1/fleet")
-def fleet():
+async def fleet():
+    import asyncio
     targets = load_json(TARGETS_FILE, {"clusters": []})
-    rows = []
-    for c in targets.get("clusters", []):
-        h = PROVIDER.cluster_health(c["name"])
-        h["url"] = c.get("url", "")
-        rows.append(h)
+    cluster_list = targets.get("clusters", [])
+    # Fallback: if no targets configured, use built-in mock clusters so the GUI is
+    # never blank in demo / dev mode.
+    if not cluster_list:
+        cluster_list = [
+            {"name": "prod-cluster-delhi",    "url": "https://api.prod-delhi.sbi.co.in:6443"},
+            {"name": "prod-cluster-mumbai",   "url": "https://api.prod-mumbai.sbi.co.in:6443"},
+            {"name": "dev-cluster-hyderabad", "url": "https://api.dev-hyderabad.sbi.co.in:6443"},
+        ]
+    rows = await asyncio.gather(
+        *[asyncio.to_thread(_cluster_health_row, c) for c in cluster_list]
+    )
+    rows = list(rows)
     healthy = sum(1 for r in rows if r["verdict"] == "HEALTHY")
     return {
         "clusters": rows,
@@ -342,6 +351,12 @@ def fleet():
                     "operators_degraded": sum(r["operators_degraded"] for r in rows)},
         "mode": PROVIDER.mode,
     }
+
+
+def _cluster_health_row(c):
+    h = PROVIDER.cluster_health(c["name"])
+    h["url"] = c.get("url", "")
+    return h
 
 
 # ============================================================ remediation status
