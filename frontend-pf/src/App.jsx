@@ -270,7 +270,19 @@ export default function App() {
     window.addEventListener('click', h); return () => window.removeEventListener('click', h)
   }, [userOpen, notifOpen])
 
+  const [backends, setBackends] = useState({})
+  useEffect(() => { if (loggedIn) api('/settings').then(s => setBackends(s.backends || {})).catch(() => {}) }, [loggedIn])
+
   const flash = (m) => { setToast(m); setTimeout(() => setToast(''), 2600) }
+
+  /* Centers can open the real embedded tool console (white-labelled), like ACS/ACM */
+  const TOOL = {
+    'dashboards console': ['grafana_url', 'Meghadoot Dashboards'],
+    'mesh console': ['kiali_url', 'Meghadoot Mesh'],
+    'logs console': ['loki_url', 'Meghadoot Logs'],
+    'metrics console': ['prometheus_url', 'Meghadoot Metrics'],
+    'registry console': ['quay_url', 'Meghadoot Registry'],
+  }
 
   /* ── editable / actionable workflows wired to the backend ── */
   const openDrawer = (cfg) => setDrawer(cfg)
@@ -287,6 +299,14 @@ export default function App() {
     const L = label.toLowerCase()
     if (/security console|live console/.test(L)) return setConsole(CONSOLE.shield)
     if (/fleet console/.test(L)) return setConsole(CONSOLE.fleet)
+    for (const key in TOOL) {
+      if (L.includes(key)) {
+        const [field, name] = TOOL[key]
+        const url = backends[field]
+        if (url) return setConsole({ url, name, letter: 'M' })
+        return flash(`${name}: no endpoint configured yet — add it in Administration → Connections`)
+      }
+    }
     if (/edit settings/.test(L)) {
       const s = await api('/settings').catch(() => ({}))
       return openDrawer({ title: 'Edit Platform Settings', values: { api_url: s.api_url || '', namespaces: s.namespaces || '' },
