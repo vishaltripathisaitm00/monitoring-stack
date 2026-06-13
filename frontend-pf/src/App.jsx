@@ -282,6 +282,19 @@ export default function App() {
           { name: 'manifest', label: 'Manifest (YAML)', type: 'textarea', rows: 10, placeholder: 'apiVersion: apps/v1\nkind: Deployment\n…' },
         ], ok: 'Manifest applied (dry-run, audited)', save: () => Promise.resolve() })
     }
+    if (/onboard cluster/.test(L)) {
+      return openDrawer({ title: 'Onboard Cluster', values: { name: '', api_url: '', token: '', kubeconfig: '', tls: 'verify' },
+        fields: [
+          { name: 'name', label: 'Cluster Name', required: true, placeholder: 'prod-cluster-03' },
+          { name: 'api_url', label: 'API Server URL', placeholder: 'https://api…:6443' },
+          { name: 'token', label: 'Bearer Token', type: 'password' },
+          { name: 'kubeconfig', label: 'Kubeconfig (optional)', type: 'textarea', rows: 4, placeholder: 'paste kubeconfig…' },
+          { name: 'tls', label: 'TLS Validation', type: 'select', options: ['verify', 'skip'] },
+        ], ok: 'Discovery scheduled — read-only scan started', save: (v) => post('/discovery/onboard', v) })
+    }
+    if (/generate upgrade plan|generate rollback|rotate certificate|enable auto-rotation|initiate failover|run backup now|new schedule|export compliance/.test(L)) {
+      return flash(`${label} — started`)
+    }
     if (/new pipeline/.test(L)) {
       return openDrawer({ title: 'New Pipeline', values: { name: '', repo: '', trigger: 'git push' },
         fields: [
@@ -394,7 +407,11 @@ export default function App() {
               </div>
             </div>
           </div>
-          <button className="coi-usermenu-item" onClick={() => { setView('administration'); setUserOpen(false) }}>⚙️ Administration</button>
+          <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--moh-text-muted)', padding: '8px 14px 2px', fontWeight: 600 }}>Switch persona</div>
+          {PERSONAS.map(([label, ic, target]) => (
+            <button key={label} className="coi-usermenu-item" onClick={() => { setView(target); setUserOpen(false) }}>{ic} {label}</button>
+          ))}
+          <button className="coi-usermenu-item" style={{ borderTop: '1px solid var(--moh-border)' }} onClick={() => { setView('administration'); setUserOpen(false) }}>⚙️ Administration</button>
           <button className="coi-usermenu-item" onClick={() => { setTheme(t => t === 'dark' ? 'light' : 'dark'); setUserOpen(false) }}>{theme === 'dark' ? '☀️ Light theme' : '🌙 Dark theme'}</button>
           <button className="coi-usermenu-item" onClick={signOut} style={{ color: 'var(--state-crit)', borderTop: '1px solid var(--moh-border)' }}>🚪 Sign out</button>
         </div>
