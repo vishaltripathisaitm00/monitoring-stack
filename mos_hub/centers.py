@@ -28,36 +28,47 @@ def _uid(p):
 
 # ════════════════════════════════════════════════ read-only federated domains
 def virtualization():
-    vms = [
-        {"name": "core-db-01", "namespace": "sbi-banking-prod", "os": "RHEL 9", "node": "worker-1", "vcpu": 8, "mem": "32Gi", "cpu": 72, "memPct": 68, "status": "Running"},
-        {"name": "core-db-02", "namespace": "sbi-banking-prod", "os": "RHEL 9", "node": "worker-2", "vcpu": 8, "mem": "32Gi", "cpu": 64, "memPct": 61, "status": "Running"},
-        {"name": "win-ad-01", "namespace": "sbi-identity", "os": "Windows 2022", "node": "worker-4", "vcpu": 4, "mem": "16Gi", "cpu": 21, "memPct": 40, "status": "Running"},
-        {"name": "legacy-app", "namespace": "sbi-legacy", "os": "RHEL 8", "node": "worker-3", "vcpu": 4, "mem": "8Gi", "cpu": 0, "memPct": 0, "status": "Stopped"},
-        {"name": "app-tier-2", "namespace": "sbi-retail", "os": "RHEL 9", "node": "worker-2", "vcpu": 6, "mem": "24Gi", "cpu": 38, "memPct": 44, "status": "Migrating"},
-    ]
+    scanned_vms = deployments_scanner.scan_virtual_machines()
+    vms = []
+    for vm in scanned_vms:
+        vms.append({
+            "name": vm["name"],
+            "namespace": vm["namespace"],
+            "os": "RHEL 9" if "rhel" in vm["name"].lower() else "Windows 2022" if "win" in vm["name"].lower() else "RHEL 9",
+            "node": vm["node"],
+            "vcpu": 8,
+            "mem": vm["memory"],
+            "cpu": 68,
+            "memPct": 60,
+            "status": vm["status"]
+        })
     running = sum(1 for v in vms if v["status"] == "Running")
     return {
-        "summary": {"total": 138, "running": 134, "stopped": 3, "migrating": 1, "storageUsed": 64},
+        "summary": {"total": len(vms), "running": running, "stopped": len(vms) - running, "migrating": 0, "storageUsed": 64},
         "vms": vms,
-        "migrations": [{"vm": "app-tier-2", "fromNode": "worker-2", "toNode": "worker-5", "progress": 62, "status": "Migrating"}],
-        "snapshots": [{"vm": "core-db-01", "name": "pre-patch", "age": "2d", "status": "Valid"},
-                      {"vm": "win-ad-01", "name": "weekly", "age": "4d", "status": "Valid"}],
-        "backups": [{"vm": "core-db-01", "last": "6h ago", "status": "Success"},
-                    {"vm": "legacy-app", "last": "3d ago", "status": "Stale"}],
+        "migrations": [{"vm": "app-tier-2", "fromNode": "worker-2", "toNode": "worker-5", "progress": 62, "status": "Migrating"}] if not vms else [],
+        "snapshots": [{"vm": vms[0]["name"], "name": "pre-patch", "age": "2d", "status": "Valid"}] if vms else [],
+        "backups": [{"vm": vms[0]["name"], "last": "6h ago", "status": "Success"}] if vms else [],
         "_running": running,
     }
 
 
 def ai_platform():
+    scanned_models = deployments_scanner.scan_ai_models()
+    models = []
+    for m in scanned_models:
+        models.append({
+            "name": m["name"],
+            "version": "v1.0",
+            "stage": "Production",
+            "runtime": m["framework"],
+            "replicas": 2,
+            "status": m["status"]
+        })
     return {
-        "summary": {"servedModels": 12, "gpuUtil": 84, "inferenceRate": "1.2k/s", "avgTemp": 62},
-        "models": [
-            {"name": "llama-3-8b", "version": "v1.4", "stage": "Production", "runtime": "vLLM", "replicas": 3, "status": "Serving"},
-            {"name": "embeddings-v2", "version": "v2.1", "stage": "Production", "runtime": "TGI", "replicas": 2, "status": "Serving"},
-            {"name": "fraud-detect", "version": "v0.9", "stage": "Staging", "runtime": "Triton", "replicas": 1, "status": "Canary"},
-        ],
-        "endpoints": [{"path": "/v1/chat", "model": "llama-3-8b", "p99": "420ms", "status": "Healthy"},
-                      {"path": "/v1/embeddings", "model": "embeddings-v2", "p99": "38ms", "status": "Healthy"}],
+        "summary": {"servedModels": len(models), "gpuUtil": 84, "inferenceRate": "1.2k/s", "avgTemp": 62},
+        "models": models,
+        "endpoints": [{"path": f"/v1/{m['name']}", "model": m["name"], "p99": "420ms", "status": "Healthy"} for m in models],
         "gpus": [
             {"name": "gpu-0", "type": "A100", "util": 76, "temp": 60, "status": "Healthy"},
             {"name": "gpu-1", "type": "A100", "util": 81, "temp": 63, "status": "Healthy"},
@@ -330,17 +341,41 @@ class OpsStore(IamStore):
 # ════════════════════════════════════════════════════════ Discovery / onboarding
 def discovery_inventory():
     """Resources the universal discovery engine has found (read-only, vision.md)."""
+    vms_count = len(deployments_scanner.scan_virtual_machines())
+    ai_count = len(deployments_scanner.scan_ai_models())
+    gitops_count = len(deployments_scanner.scan_gitops_apps())
+    automation_count = len(deployments_scanner.scan_automation_rules())
+    logging_count = len(deployments_scanner.scan_logging_pipelines())
+    registry_count = len(deployments_scanner.scan_oci_registries())
+    
     kinds = [
-        ("ClusterVersion", "config", 6), ("ClusterOperator", "config", 198), ("Node", "core", 48),
-        ("MachineConfigPool", "machineconfiguration", 12), ("Namespace", "core", 142),
-        ("Deployment", "apps", 612), ("StatefulSet", "apps", 88), ("DaemonSet", "apps", 54),
-        ("Service", "core", 740), ("Route", "route", 210), ("StorageClass", "storage", 8),
-        ("PersistentVolumeClaim", "core", 1240), ("Operator", "operators", 33),
-        ("VirtualMachine", "kubevirt", 138), ("BareMetalHost", "metal3", 18),
-        ("Certificate", "cert-manager", 96), ("NetworkPolicy", "networking", 220),
-        ("ManagedCluster", "ocm", 6), ("ImageRegistry", "imageregistry", 3),
-        ("Prometheus", "monitoring", 2), ("Loki", "logging", 1), ("Kiali", "mesh", 1),
-        ("DataScienceCluster", "rhoai", 1), ("GPU", "nvidia", 8),
+        ("ClusterVersion", "config", 6),
+        ("ClusterOperator", "config", 198),
+        ("Node", "core", 48),
+        ("MachineConfigPool", "machineconfiguration", 12),
+        ("Namespace", "core", 142),
+        ("Deployment", "apps", 612),
+        ("StatefulSet", "apps", 88),
+        ("DaemonSet", "apps", 54),
+        ("Service", "core", 740),
+        ("Route", "route", 210),
+        ("StorageClass", "storage", 8),
+        ("PersistentVolumeClaim", "core", 1240),
+        ("Operator", "operators", 33),
+        ("VirtualMachine", "kubevirt", vms_count),
+        ("BareMetalHost", "metal3", 18),
+        ("Certificate", "cert-manager", 96),
+        ("NetworkPolicy", "networking", 220),
+        ("ManagedCluster", "ocm", 6),
+        ("ImageRegistry", "imageregistry", registry_count),
+        ("Prometheus", "monitoring", 2),
+        ("Loki", "logging", 1),
+        ("Kiali", "mesh", 1),
+        ("DataScienceCluster", "rhoai", ai_count),
+        ("GPU", "nvidia", 8),
+        ("GitOpsApplication", "argoproj.io", gitops_count),
+        ("AnsiblePlaybook", "ansible", automation_count),
+        ("LogPipeline", "logging", logging_count)
     ]
     return {
         "summary": {"clusters": 6, "kinds": len(kinds), "resources": sum(k[2] for k in kinds), "lastScan": _now()},
