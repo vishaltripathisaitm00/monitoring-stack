@@ -198,7 +198,7 @@ export const CRUD_SPECS = {
   devops: {
     title: 'DevOps', subtitle: 'Pipelines, manifests and day-2 cluster operations',
     meta: [{ k: 'Pipelines', v: 'operable' }],
-    kpis: () => ([{ label: 'Pipelines', value: String(cnt('pipelines')), state: 'info' }, { label: 'Succeeded', value: String(store.list('pipelines').filter(p => p.status === 'Succeeded').length), state: 'ok' }, { label: 'Runbooks', value: String(cnt('runbooks')), state: 'info' }, { label: 'Connections', value: String(cnt('connections')), state: 'info' }]),
+    backend: true, kpisLoad: async () => { const pl = await iget('ops/pipelines'); const [rb, cn] = await ocounts('ops/runbooks', 'ops/connections'); const ok = pl.filter(p => p.status === 'Succeeded').length; return [{ label: 'Pipelines', value: String(pl.length), state: 'info' }, { label: 'Succeeded', value: String(ok), state: 'ok' }, { label: 'Runbooks', value: String(rb), state: 'info' }, { label: 'Connections', value: String(cn), state: 'info' }] },
     insights: [{ level: 'info', text: 'CI/CD and day-2 tasks run through audited, read-scoped automation — no direct cluster write credentials are exposed.' }],
     tabs: [
       { name: 'Pipelines', api: 'ops/pipelines', singular: 'Pipeline',
@@ -219,7 +219,7 @@ export const CRUD_SPECS = {
   administration: {
     title: 'Administration', subtitle: 'Connections, integrations, tokens and platform configuration',
     meta: [{ k: 'Connections', v: 'operable' }],
-    kpis: () => ([{ label: 'Connections', value: String(cnt('connections')), state: 'ok' }, { label: 'Integrations', value: String(store.list('integrations').filter(i => i.status === 'Enabled').length), state: 'ok' }, { label: 'API Tokens', value: String(cnt('apiTokens')), state: 'info' }, { label: 'Identity Providers', value: String(cnt('idps')), state: 'info' }]),
+    backend: true, kpisLoad: async () => { const intg = await iget('ops/integrations'); const [cn, tok, idp] = await ocounts('ops/connections', 'iam/apiTokens', 'iam/idps'); return [{ label: 'Connections', value: String(cn), state: 'ok' }, { label: 'Integrations', value: String(intg.filter(i => i.status === 'Enabled').length), state: 'ok' }, { label: 'API Tokens', value: String(tok), state: 'info' }, { label: 'Identity Providers', value: String(idp), state: 'info' }] },
     insights: [{ level: 'info', text: 'Secrets are redacted on read and all changes are written to the audited store. One API token is 89 days old — rotation due at 90.' }],
     tabs: [
       { name: 'Connections', api: 'ops/connections', singular: 'Connection',
@@ -253,7 +253,7 @@ export const CRUD_SPECS = {
   marketplace: {
     title: 'Marketplace', subtitle: 'Operators, plugins and integrations — install, configure, remove',
     meta: [{ k: 'Catalog', v: 'operable' }],
-    kpis: () => ([{ label: 'Integrations', value: String(cnt('integrations')), state: 'info' }, { label: 'Connections', value: String(cnt('connections')), state: 'info' }, { label: 'AI Providers', value: '2', state: 'ok' }, { label: 'Identity Providers', value: String(cnt('idps')), state: 'info' }]),
+    backend: true, kpisLoad: async () => { const [intg, cn, ai, idp] = await ocounts('ops/integrations', 'ops/connections', 'ops/aiProviders', 'iam/idps'); return [{ label: 'Integrations', value: String(intg), state: 'info' }, { label: 'Connections', value: String(cn), state: 'info' }, { label: 'AI Providers', value: String(ai), state: 'ok' }, { label: 'Identity Providers', value: String(idp), state: 'info' }] },
     insights: [{ level: 'info', text: 'Add operators, AI providers and enterprise integrations from the catalog. Installations are scoped and audited.' }],
     tabs: [
       { name: 'Integrations', api: 'ops/integrations', singular: 'Integration',
