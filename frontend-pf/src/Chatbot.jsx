@@ -55,9 +55,9 @@ export default function Chatbot({ open, onClose }) {
     if (!query || busy) return
     setMsgs((m) => [...m, { from: 'user', r: { type: 'text', message: query } }])
     setQ(''); setBusy(true)
-    post('/chatbot/query', { query })
-      .then((r) => setMsgs((m) => [...m, { from: 'bot', r }]))
-      .catch(() => setMsgs((m) => [...m, { from: 'bot', r: { type: 'text', message: 'Co-Pilot unavailable.' } }]))
+    post('/ai/chat', { prompt: query })
+      .then((r) => setMsgs((m) => [...m, { from: 'bot', r: { type: 'text', message: r.reply, provider: r.provider } }]))
+      .catch(() => setMsgs((m) => [...m, { from: 'bot', r: { type: 'text', message: 'Meghadoot AI is unavailable.' } }]))
       .finally(() => setBusy(false))
   }
 
@@ -65,7 +65,7 @@ export default function Chatbot({ open, onClose }) {
   return (
     <div className="moh-chat" role="dialog" aria-label="MOH Co-Pilot">
       <div className="moh-chat-head">
-        <span><RobotIcon /> &nbsp;MOH Co-Pilot</span>
+        <span><RobotIcon /> &nbsp;Ask Meghadoot</span>
         <Button variant="plain" aria-label="close chat" onClick={onClose}><TimesIcon /></Button>
       </div>
       <div className="moh-chat-body">
