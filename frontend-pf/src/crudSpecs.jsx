@@ -265,6 +265,102 @@ export const CRUD_SPECS = {
           { name: 'target', label: 'Target' },
           { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Disabled'] },
         ] },
+      { name: 'AI Providers', api: 'ops/aiProviders', singular: 'Provider',
+        columns: [{ key: 'name', label: 'Provider' }, { key: 'type', label: 'Type' }, { key: 'model', label: 'Model' }, { key: 'status', label: 'Status', badge: true }, { key: 'default', label: 'Default' }],
+        defaults: { type: 'Hosted', status: 'Connected', default: 'No' },
+        fields: [
+          { name: 'name', label: 'Provider', required: true, placeholder: 'Groq / Anthropic / OpenAI / Ollama / vLLM' },
+          { name: 'type', label: 'Type', type: 'select', options: ['Hosted (OpenAI-compatible)', 'Hosted', 'Self-hosted', 'Local'] },
+          { name: 'model', label: 'Model', placeholder: 'llama-3.3-70b' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Primary', 'Connected', 'Disabled'] },
+          { name: 'default', label: 'Default', type: 'select', options: ['Yes', 'No'] },
+        ] },
+    ],
+  },
+
+  /* ───────────────────────────── CMDB / ASSET INVENTORY */
+  cmdb: {
+    title: 'CMDB & Asset Inventory', subtitle: 'Configuration items and assets across the estate',
+    meta: [{ k: 'Assets', v: 'operable' }], backend: true,
+    kpisLoad: async () => {
+      const assets = await iget('ops/assets')
+      return [
+        { label: 'Assets', value: String(assets.length), state: 'info' },
+        { label: 'Critical', value: String(assets.filter(a => a.criticality === 'Critical').length), state: 'crit' },
+        { label: 'Production', value: String(assets.filter(a => a.env === 'Production').length), state: 'ok' },
+        { label: 'Kinds', value: String(new Set(assets.map(a => a.kind)).size), state: 'info' },
+      ]
+    },
+    insights: [{ level: 'info', text: 'The CMDB is auto-populated from discovery and kept in sync; criticality drives incident routing and change approvals.' }],
+    tabs: [
+      { name: 'Assets', api: 'ops/assets', singular: 'Asset',
+        columns: [{ key: 'name', label: 'Asset' }, { key: 'kind', label: 'Kind' }, { key: 'owner', label: 'Owner' }, { key: 'env', label: 'Environment' }, { key: 'criticality', label: 'Criticality', badge: true }],
+        defaults: { env: 'Production', criticality: 'Medium' },
+        fields: [
+          { name: 'name', label: 'Asset Name', required: true },
+          { name: 'kind', label: 'Kind', type: 'select', options: ['Cluster', 'Node', 'VirtualMachine', 'Registry', 'GPU Pool', 'Database', 'Application', 'Network'] },
+          { name: 'owner', label: 'Owner Team' },
+          { name: 'env', label: 'Environment', type: 'select', options: ['Production', 'DR', 'Staging', 'Development'] },
+          { name: 'criticality', label: 'Criticality', type: 'select', options: ['Critical', 'High', 'Medium', 'Low'] },
+        ] },
+      { name: 'Audit', api: 'ops/audit', readOnly: true,
+        columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+    ],
+  },
+
+  /* ───────────────────────────── KNOWLEDGE BASE */
+  knowledge: {
+    title: 'Knowledge Base', subtitle: 'Runbooks, articles and operational knowledge',
+    meta: [{ k: 'Articles', v: 'operable' }], backend: true,
+    kpisLoad: async () => {
+      const kb = await iget('ops/knowledge')
+      return [
+        { label: 'Articles', value: String(kb.length), state: 'info' },
+        { label: 'Categories', value: String(new Set(kb.map(k => k.category)).size), state: 'info' },
+        { label: 'Runbooks', value: String((await iget('ops/runbooks')).length), state: 'ok' },
+        { label: 'Updated', value: kb[0]?.updated ? String(kb[0].updated).slice(0, 10) : '—', state: 'info' },
+      ]
+    },
+    insights: [{ level: 'info', text: 'Knowledge articles are linked to alerts and runbooks so the right fix surfaces during an incident.' }],
+    tabs: [
+      { name: 'Articles', api: 'ops/knowledge', singular: 'Article',
+        columns: [{ key: 'title', label: 'Title' }, { key: 'category', label: 'Category' }, { key: 'author', label: 'Author' }, { key: 'updated', label: 'Updated' }],
+        defaults: { category: 'Operations', author: 'admin@sbi.in' },
+        fields: [
+          { name: 'title', label: 'Title', required: true },
+          { name: 'category', label: 'Category', type: 'select', options: ['Operations', 'Security', 'Registry', 'Compliance', 'Networking', 'AI'] },
+          { name: 'author', label: 'Author' },
+          { name: 'body', label: 'Content', type: 'textarea', rows: 6, placeholder: 'Steps, context, references…' },
+        ] },
+    ],
+  },
+
+  /* ───────────────────────────── NOTIFICATION CENTER */
+  'notification-center': {
+    title: 'Notification Center', subtitle: 'Severity-based routing rules and channels',
+    meta: [{ k: 'Rules', v: 'operable' }], backend: true,
+    kpisLoad: async () => {
+      const [rules, intg] = await Promise.all([iget('ops/notifRules'), iget('ops/integrations')])
+      return [
+        { label: 'Routing Rules', value: String(rules.length), state: 'info' },
+        { label: 'Enabled', value: String(rules.filter(r => r.status === 'Enabled').length), state: 'ok' },
+        { label: 'Channels', value: String(intg.length), state: 'info' },
+        { label: 'Active Channels', value: String(intg.filter(i => i.status === 'Enabled').length), state: 'ok' },
+      ]
+    },
+    insights: [{ level: 'info', text: 'Critical alerts fan out to WhatsApp, SMS and ServiceNow; warnings go to email and chat. Routing is fully editable.' }],
+    tabs: [
+      { name: 'Routing Rules', api: 'ops/notifRules', singular: 'Rule',
+        columns: [{ key: 'name', label: 'Rule' }, { key: 'severity', label: 'Severity', badge: true }, { key: 'channels', label: 'Channels' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { severity: 'Warning', status: 'Enabled' },
+        fields: [
+          { name: 'name', label: 'Rule Name', required: true },
+          { name: 'severity', label: 'Severity', type: 'select', options: ['Critical', 'Warning', 'Info'] },
+          { name: 'channels', label: 'Channels', placeholder: 'WhatsApp, SMS, ServiceNow' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Enabled', 'Disabled'] },
+        ] },
+      { name: 'Channels', api: 'ops/integrations', readOnly: true,
+        columns: [{ key: 'name', label: 'Channel' }, { key: 'category', label: 'Category' }, { key: 'target', label: 'Target' }, { key: 'status', label: 'Status', badge: true }] },
     ],
   },
 }
