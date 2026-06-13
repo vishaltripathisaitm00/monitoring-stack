@@ -150,6 +150,42 @@ export function DataTable({ cols, rows, search }) {
   )
 }
 
+/* ── Service-mesh topology graph (SVG) ────────────────────────────────────── */
+export function MeshTopology({ nodes = [], edges = [], namespace }) {
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]))
+  const col = (n) => (n.err > 1 ? 'var(--state-crit)' : n.lat > 50 ? 'var(--state-warn)' : 'var(--state-ok)')
+  return (
+    <div style={{ border: '1px solid var(--moh-border)', borderRadius: 8, background: 'var(--moh-surface)', padding: 16 }}>
+      <div style={{ fontSize: 12, color: 'var(--moh-text-muted)', marginBottom: 8 }}>Namespace <b style={{ color: 'var(--moh-text)' }}>{namespace || '—'}</b> · 🔒 = mTLS</div>
+      <svg viewBox="0 0 540 320" style={{ width: '100%', maxHeight: 380 }}>
+        {edges.map((e, i) => {
+          const a = byId[e.from], b = byId[e.to]
+          if (!a || !b) return null
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
+          return (
+            <g key={i}>
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--moh-border-accent)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+              {e.mtls && <text x={mx} y={my - 4} fontSize="11" textAnchor="middle">🔒</text>}
+            </g>
+          )
+        })}
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="20" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="var(--moh-text-muted)" />
+          </marker>
+        </defs>
+        {nodes.map((n) => (
+          <g key={n.id}>
+            <circle cx={n.x} cy={n.y} r="22" fill="var(--moh-surface-2)" stroke={col(n)} strokeWidth="2" />
+            <text x={n.x} y={n.y + 4} fontSize="10" textAnchor="middle" fill="var(--moh-text)" fontWeight="600">{n.label?.slice(0, 8)}</text>
+            <text x={n.x} y={n.y + 38} fontSize="9" textAnchor="middle" fill="var(--moh-text-muted)">{n.rps != null ? `${n.rps} rps` : ''}{n.lat != null ? ` · ${n.lat}ms` : ''}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
 /* ── Action bar ───────────────────────────────────────────────────────────── */
 export function ActionBar({ actions = [], onAction }) {
   if (!actions.length) return null

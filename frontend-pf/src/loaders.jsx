@@ -5,7 +5,7 @@
    Each loader returns { kpis, insights, views } merged over the static spec.
    =========================================================================== */
 import { api } from './api.js'
-import { StatusPill } from './coi.jsx'
+import { StatusPill, MeshTopology } from './coi.jsx'
 
 const P = (s, label) => <StatusPill state={s}>{label}</StatusPill>
 const SEV = (s) => {
@@ -375,7 +375,7 @@ export const LOADERS = {
 
   /* ── SERVICE MESH CENTER */
   servicemesh: async () => {
-    const [svcs, wls] = await Promise.all([g('/mesh/services'), g('/mesh/workloads')])
+    const [svcs, wls, graph] = await Promise.all([g('/mesh/services'), g('/mesh/workloads'), g('/mesh/graph')])
     return {
       kpis: [
         { label: 'Services', value: String((svcs || []).length), state: 'info' },
@@ -385,7 +385,10 @@ export const LOADERS = {
       ],
       views: {
         Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService', 'DestinationRule'],
-          rows: (svcs || []).map(s => [s.name, s.port, s.endpoints, s.virtualService ? P('ok', 'Yes') : P('idle', 'No'), s.destinationRule ? P('ok', 'Yes') : P('idle', 'No')]) } },
+          rows: (svcs || []).map(s => [s.name, s.port, s.endpoints, s.virtualService ? P('ok', 'Yes') : P('idle', 'No'), s.destinationRule ? P('ok', 'Yes') : P('idle', 'No')]) }, actions: ['Open Mesh Console'] },
+        Topology: { title: 'Service Topology', hint: 'Live request flow, latency and mTLS edges',
+          custom: graph ? <MeshTopology nodes={graph.nodes} edges={graph.edges} namespace={graph.namespace} /> : null,
+          actions: ['Open Mesh Console'] },
         Workloads: { title: 'Mesh Workloads', table: { cols: ['Workload', 'Type', 'Namespace'],
           rows: (wls || []).map(w => [w.name, w.type || w.kind || '—', w.namespace || '—']) } },
       },
