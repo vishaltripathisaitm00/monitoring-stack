@@ -114,13 +114,16 @@ export const CRUD_SPECS = {
   /* ───────────────────────────── GOVERNANCE CENTER */
   governance: {
     title: 'Governance Center', subtitle: 'Tenants, access policies, regulatory controls & audit',
-    meta: [{ k: 'Tenants', v: 'operable' }],
-    kpis: () => ([
-      { label: 'Tenants', value: String(cnt('tenants')), state: 'info' },
-      { label: 'Access Policies', value: String(cnt('policies')), state: 'ok' },
-      { label: 'Roles', value: String(cnt('roles')), state: 'info' },
-      { label: 'Audit Events', value: String(cnt('audit')), state: 'info' },
-    ]),
+    meta: [{ k: 'Tenants', v: 'operable' }], backend: true,
+    kpisLoad: async () => {
+      const [t, p, r, a] = await ocounts('ops/tenants', 'ops/policies', 'iam/roles', 'ops/audit')
+      return [
+        { label: 'Tenants', value: String(t), state: 'info' },
+        { label: 'Access Policies', value: String(p), state: 'ok' },
+        { label: 'Roles', value: String(r), state: 'info' },
+        { label: 'Audit Events', value: String(a), state: 'info' },
+      ]
+    },
     insights: [{ level: 'warn', text: 'Tenant "stage" reported an audit-log gap of 4h — verify the log forwarder before the next review.' }],
     tabs: [
       { name: 'Tenants', api: 'ops/tenants', singular: 'Tenant',
@@ -152,7 +155,7 @@ export const CRUD_SPECS = {
   automation: {
     title: 'Automation Center', subtitle: 'Runbooks, approvals and self-healing — Observe → Approve → Execute → Validate',
     meta: [{ k: 'Runbooks', v: 'operable' }],
-    kpis: () => ([{ label: 'Runbooks', value: String(cnt('runbooks')), state: 'info' }, { label: 'Pipelines', value: String(cnt('pipelines')), state: 'info' }, { label: 'Tenants Scoped', value: String(cnt('tenants')), state: 'info' }, { label: 'Audit Events', value: String(cnt('audit')), state: 'info' }]),
+    backend: true, kpisLoad: async () => { const [r, p, t, a] = await ocounts('ops/runbooks', 'ops/pipelines', 'ops/tenants', 'ops/audit'); return [{ label: 'Runbooks', value: String(r), state: 'info' }, { label: 'Pipelines', value: String(p), state: 'info' }, { label: 'Tenants Scoped', value: String(t), state: 'info' }, { label: 'Audit Events', value: String(a), state: 'info' }] },
     insights: [{ level: 'info', text: 'Auto-remediation resolved 12 pod-restart events in the last 24h with no human action; 2 actions await CAB approval.' }],
     tabs: [
       { name: 'Runbooks', api: 'ops/runbooks', singular: 'Runbook',
@@ -173,7 +176,7 @@ export const CRUD_SPECS = {
   gitops: {
     title: 'GitOps', subtitle: 'Declarative delivery — applications, sync state and drift control',
     meta: [{ k: 'Apps', v: 'operable' }],
-    kpis: () => ([{ label: 'Applications', value: String(cnt('gitopsApps')), state: 'info' }, { label: 'Synced', value: String(store.list('gitopsApps').filter(a => a.sync === 'Synced').length), state: 'ok' }, { label: 'Out of Sync', value: String(store.list('gitopsApps').filter(a => a.sync !== 'Synced').length), state: 'warn' }, { label: 'Audit Events', value: String(cnt('audit')), state: 'info' }]),
+    backend: true, kpisLoad: async () => { const apps = await iget('ops/gitopsApps'); const a = await iget('ops/audit'); const synced = apps.filter(x => x.sync === 'Synced').length; return [{ label: 'Applications', value: String(apps.length), state: 'info' }, { label: 'Synced', value: String(synced), state: 'ok' }, { label: 'Out of Sync', value: String(apps.length - synced), state: apps.length - synced ? 'warn' : 'ok' }, { label: 'Audit Events', value: String(a.length), state: 'info' }] },
     insights: [{ level: 'warn', text: 'retail-web is OutOfSync — review the desired-state diff in Git and re-sync.' }],
     tabs: [
       { name: 'Applications', api: 'ops/gitopsApps', singular: 'Application',
