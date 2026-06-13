@@ -4,6 +4,7 @@
    =========================================================================== */
 import { store } from './store.js'
 import { api } from './api.js'
+import DigitalTwin from './DigitalTwin.jsx'
 
 const ROLES = ['super-admin', 'platform-admin', 'cluster-admin', 'security-admin', 'sre', 'developer', 'auditor', 'executive', 'viewer']
 const GROUPS_OPT = ['Platform Admins', 'SRE', 'Security', 'Auditors', 'Developers']
@@ -315,6 +316,7 @@ export const CRUD_SPECS = {
           { name: 'env', label: 'Environment', type: 'select', options: ['Production', 'DR', 'Staging', 'Development'] },
           { name: 'criticality', label: 'Criticality', type: 'select', options: ['Critical', 'High', 'Medium', 'Low'] },
         ] },
+      { name: 'Digital Twin', readOnly: true, render: () => <DigitalTwin /> },
       { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
     ],

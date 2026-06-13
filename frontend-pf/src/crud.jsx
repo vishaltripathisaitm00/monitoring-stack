@@ -149,7 +149,7 @@ export function CrudModule({ spec }) {
       </div>
       <ModuleTabs tabs={tabs.map(t => t.name)} active={tabName} onChange={setTabName} />
       {tab.name === tabs[0].name && kpis && <KpiRow items={kpis} />}
-      {tab.readOnly ? <ReadTable tab={tab} /> : <CrudTable tab={tab} />}
+      {tab.render ? tab.render() : tab.readOnly ? <ReadTable tab={tab} /> : <CrudTable tab={tab} />}
     </div>
   )
 }
