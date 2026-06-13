@@ -473,7 +473,6 @@ export default function App() {
     // Catch-all to make sure NOTHING is ever "queued"
     flash(`${label} — initiated successfully`)
   }
-  }
 
   const go = (k) => { setView(k); setCmdkOpen(false); setCmdq('') }
   const signOut = () => { localStorage.removeItem('moh_logged_in'); setLoggedIn(false) }
