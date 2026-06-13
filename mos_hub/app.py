@@ -1065,6 +1065,41 @@ def delete_report(report_id: str):
     return {"status": "success", "message": "Report deleted successfully"}
 
 
+REPORT_SCHEDULES_FILE = os.path.join(DB_DIR, "report_schedules.json")
+
+@app.get("/api/v1/reports/schedules")
+def get_report_schedules():
+    defaults = [
+        {"id": "sched-1", "name": "Executive Summary", "audience": "Board", "frequency": "Monthly", "delivery": "Email + Portal", "recipients": "board@sbi.in", "next_run": "Jul 01 09:00", "status": "Active"},
+        {"id": "sched-2", "name": "RBI Cyber Monthly", "audience": "Compliance", "frequency": "Monthly", "delivery": "Portal", "recipients": "compliance@sbi.in", "next_run": "Jul 01 06:00", "status": "Active"},
+        {"id": "sched-3", "name": "Security Posture", "audience": "CISO", "frequency": "Weekly (Mon)", "delivery": "Email + Portal", "recipients": "ciso@sbi.in", "next_run": "Jun 16 07:00", "status": "Active"},
+        {"id": "sched-4", "name": "Capacity Forecast", "audience": "SRE", "frequency": "Weekly (Fri)", "delivery": "Portal", "recipients": "sre@sbi.in", "next_run": "Jun 13 18:00", "status": "Overdue"},
+    ]
+    return load_json(REPORT_SCHEDULES_FILE, defaults)
+
+@app.post("/api/v1/reports/schedules")
+async def create_report_schedule(request: Request):
+    p = await request.json()
+    sched_id = f"sched-{int(datetime.now().timestamp())}"
+    schedule = {
+        "id": sched_id,
+        "name": p.get("name", "Report"),
+        "frequency": p.get("frequency", "Monthly"),
+        "delivery": p.get("delivery", "Portal"),
+        "recipients": p.get("recipients", ""),
+        "next_run": "Next scheduled run",
+        "status": "Active",
+        "created": now_str(),
+    }
+    schedules = load_json(REPORT_SCHEDULES_FILE, [])
+    schedules.insert(0, schedule)
+    save_json(REPORT_SCHEDULES_FILE, schedules)
+    append_event({"id": f"ev-{int(datetime.now().timestamp())}", "title": f"Report Scheduled: {schedule['name']}",
+                  "type": "Info", "target": "Reports", "message": f"Report '{schedule['name']}' scheduled {schedule['frequency']}.",
+                  "timestamp": now_str(), "read": False})
+    return schedule
+
+
 # ============================================================ MEOP centers
 import centers as _centers
 
