@@ -6,9 +6,15 @@
 #   ./run.sh backend    # MOH backend only
 #   ./run.sh acs        # ACS dashboard only on :8081
 #   ./run.sh pf-dev     # PatternFly GUI dev server on :5174 (proxies /api -> :8080)
+#   ./run.sh stop       # Stop all running Meghadoot processes
+#   ./run.sh status     # Check status of all running components
+
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
+
+# Ports used by MOH and its mock/federated services
+PORTS=(8080 8081 8082 3000 3001 3002 3003 3004 5174)
 
 # ── release a port: kill whatever is listening, then wait until free ─────────
 free_port() {
@@ -20,11 +26,33 @@ free_port() {
     kill -9 $pids 2>/dev/null || true
     local i=0
     while lsof -ti :"$port" &>/dev/null; do
-      sleep 0.3
+      sleep 0.2
       i=$((i+1))
-      [ $i -ge 15 ] && { echo "  WARNING: port $port still busy after 4.5s"; break; }
+      [ $i -ge 15 ] && { echo "  WARNING: port $port still busy after 3s"; break; }
     done
     echo "  port $port free"
+  fi
+}
+
+# Ensure virtual environment is set up and activated
+setup_venv() {
+  if [ ! -d ".venv" ]; then
+    echo "Creating python virtual environment in .venv..."
+    python3 -m venv .venv
+  fi
+  . .venv/bin/activate
+  echo "Installing/verifying backend dependencies..."
+  pip install -q -r mos_hub/requirements.txt
+}
+
+# Ensure frontend is built
+build_frontend() {
+  if [ ! -d "frontend-pf/dist" ] || [ ! -f "frontend-pf/dist/index.html" ]; then
+    echo "frontend-pf/dist not found. Installing npm dependencies and building frontend..."
+    cd frontend-pf
+    [ -d node_modules ] || npm install
+    npm run build
+    cd "$ROOT"
   fi
 }
 
@@ -77,11 +105,49 @@ start_moh() {
   echo "MOH hub (MOH_MODE=${MOH_MODE:-mock}) -> http://localhost:8080"
 }
 
+stop_all() {
+  echo "Stopping all Meghadoot processes..."
+  for port in "${PORTS[@]}"; do
+    local pids
+    pids=$(lsof -ti :"$port" 2>/dev/null || true)
+    if [ -n "$pids" ]; then
+      echo "  Stopping process on port $port (PID $pids)..."
+      kill -9 $pids 2>/dev/null || true
+    fi
+  done
+  echo "All processes stopped."
+}
+
+show_status() {
+  echo "Meghadoot Component Status:"
+  echo "---------------------------"
+  printf "%-25s %-10s %-10s %-30s\n" "Component" "Port" "Status" "URL"
+  
+  local names=(
+    "MOH backend/app" "Meghadoot Shield" "Meghadoot Fleet" "Meghadoot Grafana" 
+    "Meghadoot Quay" "Meghadoot Kiali" "Meghadoot Perses" "Meghadoot Loki/Tempo" "PatternFly Dev Server"
+  )
+  
+  for i in "${!PORTS[@]}"; do
+    local port="${PORTS[$i]}"
+    local name="${names[$i]}"
+    local pids
+    pids=$(lsof -ti :"$port" 2>/dev/null || true)
+    if [ -n "$pids" ]; then
+      local url="http://localhost:$port"
+      if [ "$port" -eq 8081 ]; then url="$url/main/dashboard"; fi
+      if [ "$port" -eq 8082 ]; then url="$url/overview"; fi
+      printf "%-25s %-10s \e[32m%-10s\e[0m %-30s\n" "$name" "$port" "RUNNING" "$url"
+    else
+      printf "%-25s %-10s \e[31m%-10s\e[0m %-30s\n" "$name" "$port" "DOWN" "-"
+    fi
+  done
+}
+
 case "${1:-all}" in
   all)
-    [ -d .venv ] || python3 -m venv .venv
-    . .venv/bin/activate
-    pip install -q -r mos_hub/requirements.txt
+    setup_venv
+    build_frontend
     start_acs
     start_fleet
     start_grafana
@@ -93,25 +159,33 @@ case "${1:-all}" in
     cd mos_hub && exec python app.py
     ;;
   backend)
-    [ -d .venv ] || python3 -m venv .venv
-    . .venv/bin/activate
-    pip install -q -r mos_hub/requirements.txt
+    setup_venv
+    build_frontend
     start_moh
     cd mos_hub && exec python app.py
     ;;
   acs|shield)
+    setup_venv
     start_acs
     wait
     ;;
   fleet|acm)
+    setup_venv
     start_fleet
     wait
     ;;
   pf-dev)
+    free_port 5174
     cd frontend-pf
     [ -d node_modules ] || npm install
     exec npm run dev
     ;;
+  stop)
+    stop_all
+    ;;
+  status)
+    show_status
+    ;;
   *)
-    echo "unknown command: $1  (use: all | backend | shield | fleet | pf-dev)"; exit 1;;
+    echo "unknown command: $1  (use: all | backend | shield | fleet | pf-dev | stop | status)"; exit 1;;
 esac
