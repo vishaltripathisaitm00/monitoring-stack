@@ -32,6 +32,7 @@ const NAV = [
   ]},
   { group: 'Observability', items: [
     ['observability', '📊', 'Observability Center'],
+    ['incidents', '🚨', 'Incident Correlation'],
     ['logging', '📜', 'Logging Center'],
     ['tracing', '🧭', 'Tracing Center'],
   ]},
@@ -365,9 +366,11 @@ export default function App() {
         </nav>
 
         <main className="coi-main">
-          {CRUD_SPECS[view]
-            ? <CrudModule key={view} spec={CRUD_SPECS[view]} />
-            : <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />}
+          {view === 'incidents'
+            ? <IncidentCenter key="incidents" onAction={handleAction} flash={flash} />
+            : CRUD_SPECS[view]
+              ? <CrudModule key={view} spec={CRUD_SPECS[view]} />
+              : <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />}
         </main>
 
         {aiOpen && <AiPane spec={CRUD_SPECS[view] || spec} onAction={handleAction} onClose={() => setAiOpen(false)} />}
