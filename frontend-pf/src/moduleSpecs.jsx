@@ -512,36 +512,70 @@ export function getSpecs() {
     /* 14 ────────────────────────────── REPORTS */
     reports: {
       title: 'Reports', subtitle: 'Executive, security, operations and compliance exports',
-      meta: [{ k: 'Saved', v: '5' }],
-      tabs: ['Overview', 'Executive', 'Security', 'Operations', 'Compliance', 'Capacity'],
+      meta: [{ k: 'Saved', v: '14' }],
+      tabs: ['Overview', 'Executive', 'Security', 'Operations', 'Compliance', 'Capacity', 'Scheduled'],
       kpis: [
         { label: 'Report Templates', value: '14', state: 'info' },
         { label: 'Scheduled', value: '6', state: 'ok' },
         { label: 'Generated (30d)', value: '38', state: 'info' },
-        { label: 'Evidence Items', value: '5', state: 'info' },
+        { label: 'Evidence Items', value: '12', state: 'info' },
       ],
       insights: [
         { level: 'info', text: 'Monthly RBI compliance report is ready for review and board sign-off.' },
+        { level: 'warn', text: 'Capacity Forecast report is 5 days stale — recommend regenerating before the weekly SRE review.' },
       ],
       views: {
-        Overview: { title: 'Report Library', table: { cols: ['Report', 'Audience', 'Last Run', 'Status'], rows: [
-          ['Executive Summary', 'Board', '2d ago', P('ok', 'Ready')], ['Security Posture', 'CISO', '1d ago', P('ok', 'Ready')], ['Capacity Forecast', 'SRE', '5d ago', P('warn', 'Stale')],
-        ] }, actions: ['Generate Report', 'Export PDF', 'Export Excel'] },
-        Executive: { title: 'Executive Reports', table: { cols: ['Name', 'Format', 'Status'], rows: [
-          ['Q2 Board Pack', 'PDF', P('ok', 'Ready')],
-        ] } },
-        Security: { title: 'Security Reports', table: { cols: ['Name', 'Format', 'Status'], rows: [
-          ['CVE Remediation Plan', 'PDF', P('ok', 'Ready')],
-        ] } },
-        Operations: { title: 'Operations Reports', table: { cols: ['Name', 'Format', 'Status'], rows: [
-          ['Incident Review INC-204', 'PDF', P('info', 'Draft')],
-        ] } },
-        Compliance: { title: 'Compliance Reports', table: { cols: ['Name', 'Framework', 'Status'], rows: [
-          ['RBI Cyber Monthly', 'RBI', P('ok', 'Ready')],
-        ] } },
-        Capacity: { title: 'Capacity Reports', table: { cols: ['Name', 'Horizon', 'Status'], rows: [
-          ['90-day Forecast', '90d', P('ok', 'Ready')],
-        ] } },
+        Overview: { title: 'Report Library', table: { cols: ['Report Name', 'Audience', 'Format', 'Size', 'Last Generated', 'Status'], rows: [
+          ['Executive Summary', 'Board', 'PDF', '1.4 MB', '2d ago', P('ok', 'Ready')],
+          ['Security Posture', 'CISO', 'PDF', '3.1 MB', '1d ago', P('ok', 'Ready')],
+          ['CVE Remediation Plan', 'Security Team', 'PDF', '2.8 MB', '1d ago', P('ok', 'Ready')],
+          ['Capacity Forecast', 'SRE', 'Excel', '890 KB', '5d ago', P('warn', 'Stale')],
+          ['RBI Cyber Monthly', 'Compliance', 'PDF', '5.2 MB', '3d ago', P('ok', 'Ready')],
+          ['Incident Review INC-204', 'Operations', 'PDF', '1.1 MB', '4h ago', P('ok', 'Ready')],
+          ['Q2 Board Pack', 'Board', 'PDF', '6.4 MB', '7d ago', P('ok', 'Ready')],
+        ] }, actions: ['Generate Report', 'Download PDF', 'Export Excel', 'Export Compliance Report', 'Schedule Report'] },
+        Executive: { title: 'Executive Reports', table: { cols: ['Report Name', 'Audience', 'Format', 'Size', 'Last Generated', 'Status'], rows: [
+          ['Q2 Board Pack', 'Board', 'PDF', '6.4 MB', '7d ago', P('ok', 'Ready')],
+          ['Q1 Executive Summary', 'Board', 'PDF', '5.1 MB', '37d ago', P('ok', 'Ready')],
+          ['Annual Operations Digest', 'C-Suite', 'PDF', '12.8 MB', '95d ago', P('ok', 'Ready')],
+          ['Monthly KPI Dashboard Export', 'COO Office', 'Excel', '2.1 MB', '2d ago', P('ok', 'Ready')],
+        ] }, actions: ['Download PDF', 'Export Excel', 'Generate Report', 'Schedule Report'] },
+        Security: { title: 'Security Reports', table: { cols: ['Report Name', 'Scope', 'Format', 'Size', 'Last Generated', 'Status'], rows: [
+          ['CVE Remediation Plan', 'All Clusters', 'PDF', '2.8 MB', '1d ago', P('ok', 'Ready')],
+          ['ACS Policy Violations', 'Production', 'PDF', '1.9 MB', '6h ago', P('ok', 'Ready')],
+          ['Container Vulnerability Summary', 'Registry', 'PDF', '3.4 MB', '1d ago', P('ok', 'Ready')],
+          ['RBAC Access Matrix', 'IAM', 'Excel', '780 KB', '3d ago', P('ok', 'Ready')],
+          ['Secrets Rotation Audit', 'Platform', 'PDF', '440 KB', '5d ago', P('warn', 'Stale')],
+        ] }, actions: ['Download PDF', 'Export Excel', 'Generate Report', 'Schedule Report'] },
+        Operations: { title: 'Operations Reports', table: { cols: ['Report Name', 'Incident', 'Format', 'Size', 'Last Generated', 'Status'], rows: [
+          ['Incident Review INC-204', 'INC-204', 'PDF', '1.1 MB', '4h ago', P('ok', 'Ready')],
+          ['Runbook Execution Log', 'All', 'PDF', '640 KB', '1d ago', P('ok', 'Ready')],
+          ['Change Management Report', 'All', 'PDF', '1.4 MB', '3d ago', P('ok', 'Ready')],
+          ['SLA Adherence Monthly', 'SLO Tracker', 'Excel', '1.2 MB', '2d ago', P('ok', 'Ready')],
+          ['Node Failure Post-Mortem', 'PROD-01', 'PDF', '880 KB', '8d ago', P('ok', 'Ready')],
+        ] }, actions: ['Download PDF', 'Export Excel', 'Generate Report', 'Schedule Report'] },
+        Compliance: { title: 'Compliance Reports', table: { cols: ['Report Name', 'Framework', 'Format', 'Size', 'Last Generated', 'Status'], rows: [
+          ['RBI Cyber Monthly', 'RBI', 'PDF', '5.2 MB', '3d ago', P('ok', 'Ready')],
+          ['CIS Kubernetes Benchmark', 'CIS', 'PDF', '4.1 MB', '7d ago', P('ok', 'Ready')],
+          ['ISO 27001 Evidence Pack', 'ISO', 'PDF', '8.6 MB', '30d ago', P('ok', 'Ready')],
+          ['PCI-DSS Controls Attestation', 'PCI-DSS 3.2', 'PDF', '6.8 MB', '14d ago', P('ok', 'Ready')],
+          ['SEBI CSCRF Quarterly', 'SEBI', 'PDF', '3.9 MB', '15d ago', P('ok', 'Ready')],
+        ] }, actions: ['Download PDF', 'Export Compliance Report', 'Generate Report', 'Export Excel', 'Schedule Report'] },
+        Capacity: { title: 'Capacity & FinOps Reports', table: { cols: ['Report Name', 'Horizon', 'Format', 'Size', 'Last Generated', 'Status'], rows: [
+          ['90-day Capacity Forecast', '90d', 'Excel', '890 KB', '5d ago', P('warn', 'Stale')],
+          ['Storage Exhaustion Analysis', '30d', 'PDF', '1.1 MB', '2d ago', P('ok', 'Ready')],
+          ['GPU Utilisation Report', '60d', 'Excel', '740 KB', '1d ago', P('ok', 'Ready')],
+          ['Cost Savings Opportunities', '—', 'PDF', '1.8 MB', '4d ago', P('ok', 'Ready')],
+          ['Node Right-Sizing Summary', '—', 'Excel', '620 KB', '3d ago', P('ok', 'Ready')],
+        ] }, actions: ['Download PDF', 'Export Excel', 'Generate Report', 'Schedule Report'] },
+        Scheduled: { title: 'Scheduled Report Jobs', table: { cols: ['Report Name', 'Audience', 'Frequency', 'Next Run', 'Delivery', 'Status'], rows: [
+          ['Executive Summary', 'Board', 'Monthly', 'Jul 01 09:00', 'Email + Portal', P('ok', 'Active')],
+          ['RBI Cyber Monthly', 'Compliance', 'Monthly', 'Jul 01 06:00', 'Portal', P('ok', 'Active')],
+          ['Security Posture', 'CISO', 'Weekly (Mon)', 'Jun 16 07:00', 'Email + Portal', P('ok', 'Active')],
+          ['Capacity Forecast', 'SRE', 'Weekly (Fri)', 'Jun 13 18:00', 'Portal', P('warn', 'Overdue')],
+          ['RBAC Access Matrix', 'IAM Admins', 'Monthly', 'Jul 01 08:00', 'Email', P('ok', 'Active')],
+          ['SLA Adherence Monthly', 'Ops', 'Monthly', 'Jul 01 10:00', 'Portal', P('ok', 'Active')],
+        ] }, actions: ['Schedule Report', 'Download PDF', 'Export Excel'] },
       },
     },
 
