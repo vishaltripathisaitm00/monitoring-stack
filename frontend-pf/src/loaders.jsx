@@ -555,4 +555,50 @@ export const LOADERS = {
       },
     }
   },
+
+  /* ── LIFECYCLE MANAGER */
+  lifecycle: async () => {
+    const d = await g('/lifecycle'); if (!d) return null; const s = d.summary || {}
+    return {
+      kpis: [
+        { label: 'Components', value: String(s.components), state: 'info' },
+        { label: 'Updates Available', value: String(s.updates), state: s.updates ? 'warn' : 'ok' },
+        { label: 'Open CVEs', value: String(s.cves), state: s.cves ? 'warn' : 'ok' },
+        { label: 'EOL < 6 months', value: String(s.eolSoon), state: s.eolSoon ? 'warn' : 'ok' },
+      ],
+      insights: [{ level: 'warn', text: 'Quay 3.11.3 carries 2 CVEs with an update to 3.12.0 available — patch before the next audit.' }],
+      views: { Overview: { title: 'Component Lifecycle', table: { cols: ['Component', 'Current', 'Available', 'Support', 'CVEs', 'EOL', 'Status'], rows: (d.components || []).map(c => [c.component, c.current, c.available, c.support, c.cves, c.eol, P(SEV(c.status), c.status)]) }, actions: ['Generate Upgrade Plan'] } },
+    }
+  },
+
+  /* ── CERTIFICATE CENTER */
+  certificates: async () => {
+    const certs = await g('/certificates') || []
+    const lt30 = certs.filter(c => c.days_to_expiry < 30).length
+    return {
+      kpis: [
+        { label: 'Certificates', value: String(certs.length), state: 'info' },
+        { label: 'Expiring < 30d', value: String(lt30), state: lt30 ? 'crit' : 'ok' },
+        { label: 'Expiring < 60d', value: String(certs.filter(c => c.days_to_expiry < 60).length), state: 'warn' },
+        { label: 'Auto-Rotation', value: String(certs.filter(c => c.auto_rotation && c.auto_rotation !== 'manual').length), state: 'ok' },
+      ],
+      insights: certs.filter(c => c.days_to_expiry < 30).slice(0, 3).map(c => ({ level: 'crit', text: `${c.name} expires in ${c.days_to_expiry} days (${c.expires}).` })),
+      views: { Overview: { title: 'Certificate Lifecycle', table: { cols: ['Certificate', 'Source', 'Expires', 'Days', 'Rotation', 'Status'], rows: certs.map(c => [c.name, c.source, c.expires, c.days_to_expiry, c.auto_rotation, P(c.light === 'green' ? 'ok' : c.light === 'amber' ? 'warn' : 'crit', c.light === 'green' ? 'Healthy' : c.light === 'amber' ? 'Renew soon' : 'Critical')]) }, actions: ['Rotate Certificate', 'Enable Auto-Rotation'] } },
+    }
+  },
+
+  /* ── DISCOVERY & ONBOARDING */
+  discovery: async () => {
+    const d = await g('/discovery/inventory'); if (!d) return null; const s = d.summary || {}
+    return {
+      kpis: [
+        { label: 'Clusters', value: String(s.clusters), state: 'info' },
+        { label: 'Resource Kinds', value: String(s.kinds), state: 'info' },
+        { label: 'Resources', value: String(s.resources), state: 'ok' },
+        { label: 'Last Scan', value: s.lastScan ? String(s.lastScan).slice(11) : '—', state: 'ok' },
+      ],
+      insights: [{ level: 'info', text: 'Onboard any cluster with only its API URL, token or kubeconfig — discovery is read-only and non-intrusive.' }],
+      views: { Overview: { title: 'Discovered Inventory', table: { cols: ['Kind', 'API Group', 'Count', 'Discovered'], rows: (d.inventory || []).map(x => [x.kind, x.group, x.count, P('ok', '✓')]) }, actions: ['Onboard Cluster'] } },
+    }
+  },
 }
