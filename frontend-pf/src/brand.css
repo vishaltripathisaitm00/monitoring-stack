@@ -7,23 +7,23 @@
 
 /* ─── Design tokens (COI) ───────────────────────────────────────────────── */
 :root {
-  /* Semantic colour — every colour communicates meaning, never decoration */
-  --state-ok:          #00C853;   /* Healthy  */
-  --state-warn:        #FFB300;   /* Warning  */
-  --state-crit:        #FF5252;   /* Critical */
-  --state-info:        #3B82F6;   /* Info     */
-  --moh-ai:            #8B5CF6;   /* AI       */
-  --sbi-teal:          #3B82F6;   /* brand accent == info blue (COI) */
-  --sbi-teal-light:    #60A5FA;
-  --rh-red:            #FF5252;
+  /* Google / Material You Palette & Notion / Linear Styling Tokens */
+  --state-ok:          #81c995;   /* Google Green */
+  --state-warn:        #fdd663;   /* Google Amber */
+  --state-crit:        #f28b82;   /* Google Red */
+  --state-info:        #8ab4f8;   /* Google Blue */
+  --moh-ai:            #c58af9;   /* Google Purple */
+  --sbi-teal:          #8ab4f8;
+  --sbi-teal-light:    #aecbfa;
+  --rh-red:            #f28b82;
 
   /* 8px spacing scale — nothing else */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
   --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
 
-  /* Radius — flat & confident, 8px max for cards, 6px controls */
-  --radius:        8px;
-  --radius-sm:     6px;
+  /* Radius — Notion/Linear style flat & minimal */
+  --radius:        6px;
+  --radius-sm:     4px;
   --radius-pill:   999px;
 
   /* Motion — micro-interactions only */
@@ -37,78 +37,82 @@
   --header-h:          58px;
 
   /* Glass surface tokens — dark */
-  --glass-bg:          #111827;
-  --glass-bg-heavy:    #0B0F14;
-  --glass-bg-light:    #151A21;
-  --glass-border:      #1F2937;
-  --glass-border-top:  #1F2937;
+  --glass-bg:          #2c2c2f;
+  --glass-bg-heavy:    #202124;
+  --glass-bg-light:    #303134;
+  --glass-border:      #3c4043;
+  --glass-border-top:  #3c4043;
   --glass-blur:        none;
   --glass-shadow:      none;
 
-  /* Blob palette */
-  --blob-violet:       rgba(124, 58, 237,  0.38);
-  --blob-blue:         rgba(37,  99, 235,  0.30);
-  --blob-cyan:         rgba(6,  182, 212,  0.25);
-  --blob-pink:         rgba(219, 39, 119,  0.22);
-  --blob-amber:        rgba(217,119,  6,   0.16);
-  --blob-emerald:      rgba(5,  150, 105,  0.18);
-
   /* ── Theme-aware semantic tokens ── */
-  --moh-bg:            #0B0F14;
-  --moh-surface:       #111827;
-  --moh-surface-2:     #151A21;
-  --moh-surface-3:     #1C2430;
-  --moh-border:        #1F2937;
-  --moh-border-accent: #374151;
-  --moh-text:          #F3F4F6;
-  --moh-text-muted:    #9CA3AF;
-  --moh-text-heading:  #FFFFFF;
-  --moh-text-code:     #60A5FA;
-  --moh-tab-active:    #ffffff;
-  --moh-tab-inactive:  #9CA3AF;
-  --moh-input-bg:      #111827;
-  --moh-input-border:  #374151;
+  --moh-bg:            #202124;
+  --moh-surface:       #2c2c2f;
+  --moh-surface-2:     #303134;
+  --moh-surface-3:     #1e1e1f;
+  --moh-border:        #3c4043;
+  --moh-border-accent: #5f6368;
+  --moh-text:          #e8eaed;
+  --moh-text-muted:    #9aa0a6;
+  --moh-text-heading:  #ffffff;
+  --moh-text-code:     #8ab4f8;
+  --moh-tab-active:    #8ab4f8;
+  --moh-tab-inactive:  #9aa0a6;
+  --moh-input-bg:      #202124;
+  --moh-input-border:  #5f6368;
 }
 
 html.pf-v6-theme-dark {
-  --moh-bg:            #0B0F14;
-  --moh-surface:       #111827;
-  --moh-surface-2:     #151A21;
-  --moh-surface-3:     #1C2430;
-  --moh-border:        #1F2937;
-  --moh-border-accent: #374151;
-  --moh-text:          #F3F4F6;
-  --moh-text-muted:    #9CA3AF;
-  --moh-text-heading:  #FFFFFF;
-  --moh-text-code:     #60A5FA;
-  --moh-tab-active:    #ffffff;
-  --moh-tab-inactive:  #9CA3AF;
-  --moh-input-bg:      #111827;
-  --moh-input-border:  #374151;
+  --moh-bg:            #202124;
+  --moh-surface:       #2c2c2f;
+  --moh-surface-2:     #303134;
+  --moh-surface-3:     #1e1e1f;
+  --moh-border:        #3c4043;
+  --moh-border-accent: #5f6368;
+  --moh-text:          #e8eaed;
+  --moh-text-muted:    #9aa0a6;
+  --moh-text-heading:  #ffffff;
+  --moh-text-code:     #8ab4f8;
+  --moh-tab-active:    #8ab4f8;
+  --moh-tab-inactive:  #9aa0a6;
+  --moh-input-bg:      #202124;
+  --moh-input-border:  #5f6368;
+  --state-ok:          #81c995;
+  --state-warn:        #fdd663;
+  --state-crit:        #f28b82;
+  --state-info:        #8ab4f8;
+  --moh-ai:            #c58af9;
 }
 
-/* Light mode — flat, solid, neutral. No translucency, no blur, no purple wash. */
+/* Light mode — flat, solid, neutral. Google Light Palette */
 html:not(.pf-v6-theme-dark) {
-  --glass-bg:          #FFFFFF;
-  --glass-bg-heavy:    #FFFFFF;
-  --glass-bg-light:    #F9FAFB;
-  --glass-border:      #E5E7EB;
-  --glass-border-top:  #E5E7EB;
+  --glass-bg:          #ffffff;
+  --glass-bg-heavy:    #ffffff;
+  --glass-bg-light:    #f1f3f4;
+  --glass-border:      #dadce0;
+  --glass-border-top:  #dadce0;
   --glass-shadow:      none;
-  --moh-bg:            #F3F4F6;
-  --moh-surface:       #FFFFFF;
-  --moh-surface-2:     #F9FAFB;
-  --moh-surface-3:     #F3F4F6;
-  --moh-border:        #E5E7EB;
-  --moh-border-accent: #D1D5DB;
-  --moh-text:          #111827;
-  --moh-text-muted:    #6B7280;
-  --moh-text-heading:  #0B0F14;
-  --moh-text-code:     #2563EB;
-  --moh-tab-active:    #0B0F14;
-  --moh-tab-inactive:  #6B7280;
-  --moh-input-bg:      #FFFFFF;
-  --moh-input-border:  #D1D5DB;
+  --moh-bg:            #f8f9fa;
+  --moh-surface:       #ffffff;
+  --moh-surface-2:     #f1f3f4;
+  --moh-surface-3:     #e8eaed;
+  --moh-border:        #dadce0;
+  --moh-border-accent: #bdc1c6;
+  --moh-text:          #3c4043;
+  --moh-text-muted:    #5f6368;
+  --moh-text-heading:  #202124;
+  --moh-text-code:     #1a73e8;
+  --moh-tab-active:    #1a73e8;
+  --moh-tab-inactive:  #5f6368;
+  --moh-input-bg:      #ffffff;
+  --moh-input-border:  #dadce0;
+  --state-ok:          #1e8e3e;
+  --state-warn:        #f9ab00;
+  --state-crit:        #d93025;
+  --state-info:        #1a73e8;
+  --moh-ai:            #9333ea;
+  --sbi-teal:          #1a73e8;
+  --sbi-teal-light:    #185abc;
 }
 
 /* ─── Typography ─────────────────────────────────────────────────────────── */
