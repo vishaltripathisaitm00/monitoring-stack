@@ -98,9 +98,29 @@ export function Insight({ level = 'info', text }) {
   )
 }
 
-/* ── Data table — clean, dense, semantic cells ────────────────────────────── */
-export function DataTable({ cols, rows }) {
+/* extract searchable text from a cell (string/number/React element) */
+function cellText(c) {
+  if (c == null || c === false) return ''
+  if (typeof c === 'string' || typeof c === 'number') return String(c)
+  if (Array.isArray(c)) return c.map(cellText).join(' ')
+  if (c.props) return cellText(c.props.children)
+  return ''
+}
+
+/* ── Data table — clean, dense, semantic cells + filter ───────────────────── */
+export function DataTable({ cols, rows, search }) {
+  const showSearch = search ?? rows.length > 8
+  const [q, setQ] = useState('')
+  const filtered = q ? rows.filter(r => r.some(c => cellText(c).toLowerCase().includes(q.toLowerCase()))) : rows
   return (
+    <div>
+      {showSearch && (
+        <div style={{ position: 'relative', marginBottom: 10, maxWidth: 300 }}>
+          <span style={{ position: 'absolute', left: 10, top: 7, color: 'var(--moh-text-muted)', fontSize: 12 }}>🔍</span>
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder={`Filter ${rows.length} rows…`}
+            style={{ width: '100%', height: 30, padding: '0 10px 0 30px', borderRadius: 6, background: 'var(--moh-surface-2)', border: '1px solid var(--moh-border)', color: 'var(--moh-text)', fontSize: 12.5, outline: 'none' }} />
+        </div>
+      )}
     <div style={{ border: '1px solid var(--moh-border)', borderRadius: 8, overflow: 'hidden', background: 'var(--moh-surface)' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
         <thead>
@@ -111,18 +131,19 @@ export function DataTable({ cols, rows }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r, ri) => (
-            <tr key={ri} className="coi-row" style={{ borderBottom: ri < rows.length - 1 ? '1px solid var(--moh-border)' : 'none' }}>
+          {filtered.map((r, ri) => (
+            <tr key={ri} className="coi-row" style={{ borderBottom: ri < filtered.length - 1 ? '1px solid var(--moh-border)' : 'none' }}>
               {r.map((cell, ci) => (
                 <td key={ci} style={{ padding: '10px 14px', color: 'var(--moh-text)', verticalAlign: 'middle' }}>{cell}</td>
               ))}
             </tr>
           ))}
-          {rows.length === 0 && (
-            <tr><td colSpan={cols.length} style={{ padding: 24, textAlign: 'center', color: 'var(--moh-text-muted)', fontSize: 13 }}>No records.</td></tr>
+          {filtered.length === 0 && (
+            <tr><td colSpan={cols.length} style={{ padding: 24, textAlign: 'center', color: 'var(--moh-text-muted)', fontSize: 13 }}>{q ? 'No rows match your filter.' : 'No records.'}</td></tr>
           )}
         </tbody>
       </table>
+    </div>
     </div>
   )
 }
