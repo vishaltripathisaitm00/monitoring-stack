@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react()],
   // relative base so the built app works when mounted under /pf by the backend
   base: './',
+  build: {
+    sourcemap: true,
+  },
   server: {
     port: 5174,
     proxy: { '/api': 'http://localhost:8080' },
