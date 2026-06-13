@@ -187,7 +187,8 @@ export function MeshTopology({ nodes = [], edges = [], namespace }) {
 }
 
 /* ── Action bar ───────────────────────────────────────────────────────────── */
-export function ActionBar({ actions = [], onAction }) {
+export function ActionBar({ actions, onAction }) {
+  actions = Array.isArray(actions) ? actions : []
   if (!actions.length) return null
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }}>
