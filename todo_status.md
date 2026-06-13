@@ -39,10 +39,26 @@ Meghadoot is a production-grade, single-pane enterprise SaaS control plane optim
 * **SSO Integrations**: Entra ID, Keycloak, LDAP, and Okta providers support.
 * **Audit Trails**: Security actions and platform configurations are pushed to `/api/v1/ops/audit` for non-repudiation.
 
-### 5. **Core Operations Modules**
-* **Observability Center**: Unified Signal Summary panel with direct links to live Prometheus/Loki/Grafana consoles.
-* **Service Mesh Center**: Mesh topology viewer with live error rate alerts and Kiali console integration.
-* **Registry Center**: Image inventory monitoring with repository details, tags, and Quay console links.
+### 4. **GUI Blank Panel Fixes & Sub-Tab View Populations**
+* **Fully Populated Sub-Tabs**: Resolved all blank pages by providing rich, interactive views for:
+  - **Infrastructure Center**: Nodes inventory, storage classes, and network interfaces.
+  - **Cluster Center**: Cluster inventory, cluster sets, and placements.
+  - **Upgrade Center**: MCP readiness, operator upgrade readiness, and risk scoring.
+  - **Service Mesh Center**: Services inventory, workloads list, and request traffic metrics.
+  - **Logging Center**: Log stream stats, query searches, and AI anomalies.
+  - **Compliance Center**: Regulatory controls and auditable evidence logs.
+  - **DevOps**: Toolchains, declarative manifests, and action audits.
+  - **Backup Center**: Complete Velero/OADP backups inventory.
+
+### 5. **Federated Repositories & High-Fidelity Consoles**
+* **Upstream Integration**: Integrated the repository dependencies in `deployments/` (Grafana, Quay, Kiali, Perses, Loki, Tempo) as high-fidelity white-labeled consoles.
+* **Background Launchers**: Updated `run.sh` to automatically host mock consoles in the background:
+  - Grafana Visualizer on port 3000
+  - Quay Image Registry on port 3001
+  - Kiali Service Mesh on port 3002
+  - Perses Dashboards on port 3003
+  - Loki/Tempo Log & Trace Browser on port 3004
+* **Out-of-the-Box Settings Mapping**: Updated `data_store/settings.json` to pre-configure these endpoints, making them instantly clickable and accessible within the console iframe.
 
 ---
 

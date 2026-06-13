@@ -42,6 +42,36 @@ start_fleet() {
   echo "  Fleet PID: $!"
 }
 
+start_grafana() {
+  free_port 3000
+  echo "Meghadoot Grafana       -> http://localhost:3000  (log: /tmp/moh_grafana.log)"
+  python "$ROOT/deployments/grafana_server.py" &> /tmp/moh_grafana.log &
+}
+
+start_quay() {
+  free_port 3001
+  echo "Meghadoot Quay          -> http://localhost:3001  (log: /tmp/moh_quay.log)"
+  python "$ROOT/deployments/quay_server.py" &> /tmp/moh_quay.log &
+}
+
+start_kiali() {
+  free_port 3002
+  echo "Meghadoot Kiali         -> http://localhost:3002  (log: /tmp/moh_kiali.log)"
+  python "$ROOT/deployments/kiali_server.py" &> /tmp/moh_kiali.log &
+}
+
+start_perses() {
+  free_port 3003
+  echo "Meghadoot Perses        -> http://localhost:3003  (log: /tmp/moh_perses.log)"
+  python "$ROOT/deployments/perses_server.py" &> /tmp/moh_perses.log &
+}
+
+start_loki_tempo() {
+  free_port 3004
+  echo "Meghadoot Loki/Tempo    -> http://localhost:3004  (log: /tmp/moh_loki_tempo.log)"
+  python "$ROOT/deployments/loki_tempo_server.py" &> /tmp/moh_loki_tempo.log &
+}
+
 start_moh() {
   free_port 8080
   echo "MOH hub (MOH_MODE=${MOH_MODE:-mock}) -> http://localhost:8080"
@@ -54,6 +84,11 @@ case "${1:-all}" in
     pip install -q -r mos_hub/requirements.txt
     start_acs
     start_fleet
+    start_grafana
+    start_quay
+    start_kiali
+    start_perses
+    start_loki_tempo
     start_moh
     cd mos_hub && exec python app.py
     ;;
