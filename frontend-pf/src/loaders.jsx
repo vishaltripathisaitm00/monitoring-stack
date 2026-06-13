@@ -326,34 +326,65 @@ export const LOADERS = {
 
   /* ── INFRASTRUCTURE CENTER */
   infrastructure: async () => {
-    const nodes = await g('/platform/nodes') || []
-    const ready = nodes.filter(n => n.status === 'Ready').length
-    const avgDisk = nodes.length ? Math.round(nodes.reduce((s, n) => s + (n.disk || 0), 0) / nodes.length) : 0
+    const [nodes, storage, network] = await Promise.all([
+      g('/platform/nodes'),
+      g('/platform/storage'),
+      g('/platform/network')
+    ])
+    const nodesList = nodes || []
+    const ready = nodesList.filter(n => n.status === 'Ready').length
+    const avgDisk = nodesList.length ? Math.round(nodesList.reduce((s, n) => s + (n.disk || 0), 0) / nodesList.length) : 0
+    const classes = storage?.storageClasses || []
+    const interfaces = network?.interfaces || []
     return {
       kpis: [
-        { label: 'Nodes', value: String(nodes.length), state: 'info' },
-        { label: 'Ready', value: `${ready}/${nodes.length}`, state: ready === nodes.length ? 'ok' : 'warn' },
+        { label: 'Nodes', value: String(nodesList.length), state: 'info' },
+        { label: 'Ready', value: `${ready}/${nodesList.length}`, state: ready === nodesList.length ? 'ok' : 'warn' },
         { label: 'Avg Disk', value: `${avgDisk}%`, state: avgDisk > 80 ? 'warn' : 'ok' },
         { label: 'Network', value: 'OK', state: 'ok' },
       ],
-      views: { Overview: { title: 'Nodes', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Disk', 'Pods', 'Status'],
-        rows: nodes.map(n => [n.name, n.role, `${n.cpu}%`, `${n.mem}%`, `${n.disk}%`, n.pods, P(SEV(n.status), n.status)]) } } },
+      views: {
+        Overview: { title: 'Nodes Summary', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Disk', 'Pods', 'Status'],
+          rows: nodesList.map(n => [n.name, n.role, `${n.cpu}%`, `${n.mem}%`, `${n.disk}%`, n.pods, P(SEV(n.status), n.status)]) } },
+        Nodes: { title: 'Node Inventory', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Disk', 'Pods', 'Status'],
+          rows: nodesList.map(n => [n.name, n.role, `${n.cpu}%`, `${n.mem}%`, `${n.disk}%`, n.pods, P(SEV(n.status), n.status)]) } },
+        Storage: { title: 'Storage Classes', table: { cols: ['Class', 'Provisioner', 'PVCs', 'Used/Total', 'Reclaim Policy'],
+          rows: classes.map(c => [c.name, c.provisioner, c.pvcs, `${c.usedGb}/${c.totalGb} GB`, c.reclaimPolicy]) } },
+        Network: { title: 'Network Interfaces', table: { cols: ['Node', 'Interface', 'Rx (Mbps)', 'Tx (Mbps)', 'Drops', 'Errors'],
+          rows: interfaces.map(i => [i.node, i.iface, i.rx_mbps, i.tx_mbps, i.drops, i.errors]) } },
+      },
     }
   },
 
   /* ── CLUSTER CENTER */
   cluster: async () => {
-    const [fleet, ocm, sets, places] = await Promise.all([g('/fleet'), g('/ocm/clusters'), g('/ocm/clustersets'), g('/ocm/placements')])
+    const [fleet, ocm, sets, places] = await Promise.all([
+      g('/fleet'),
+      g('/ocm/clusters'),
+      g('/ocm/clustersets'),
+      g('/ocm/placements')
+    ])
     const cl = fleet?.clusters || []
+    const ocmList = ocm || []
+    const setsList = sets || []
+    const placesList = places || []
     return {
       kpis: [
-        { label: 'Clusters', value: String(cl.length || (ocm || []).length), state: 'info' },
+        { label: 'Clusters', value: String(cl.length || ocmList.length), state: 'info' },
         { label: 'Healthy', value: String(cl.filter(c => c.verdict === 'HEALTHY').length), state: 'ok' },
-        { label: 'Cluster Sets', value: String((sets || []).length), state: 'info' },
-        { label: 'Placements', value: String((places || []).length), state: 'info' },
+        { label: 'Cluster Sets', value: String(setsList.length), state: 'info' },
+        { label: 'Placements', value: String(placesList.length), state: 'info' },
       ],
-      views: { Overview: { title: 'Fleet', table: { cols: ['Cluster', 'Version', 'Nodes', 'CPU', 'Health'],
-        rows: cl.map(c => [c.cluster, c.version, `${c.nodes_ready}/${c.nodes_total}`, `${c.cpu_load}%`, P(SEV(c.verdict), c.verdict)]) }, actions: ['Open Fleet Console', 'Onboard Cluster'] } },
+      views: {
+        Overview: { title: 'Fleet Overview', table: { cols: ['Cluster', 'Version', 'Nodes', 'CPU', 'Health'],
+          rows: cl.map(c => [c.cluster, c.version, `${c.nodes_ready}/${c.nodes_total}`, `${c.cpu_load}%`, P(SEV(c.verdict), c.verdict)]) }, actions: ['Open Fleet Console', 'Onboard Cluster'] },
+        Clusters: { title: 'Cluster Inventory', table: { cols: ['Name', 'Role', 'Version', 'Nodes', 'CPU', 'Memory', 'Status'],
+          rows: ocmList.map(c => [c.name, c.role, c.version, c.nodes, c.cpu, c.mem, P(SEV(c.status), c.status)]) } },
+        'Cluster Sets': { title: 'Managed Cluster Sets', table: { cols: ['Name', 'Selector Type', 'Details', 'Status'],
+          rows: setsList.map(s => [s.name, s.spec?.clusterSelector?.selectorType || '—', s.status?.conditions?.[0]?.message || '—', P('ok', 'Active')]) } },
+        Placements: { title: 'Placement Rules', table: { cols: ['Placement', 'Namespace', 'Cluster Sets', 'Selected Clusters', 'Status'],
+          rows: placesList.map(p => [p.name, p.namespace, (p.clusterSets || []).join(', '), p.numberOfSelectedClusters, P('ok', p.conditions?.[0]?.reason || 'Satisfied')]) } },
+      },
     }
   },
 
@@ -368,29 +399,51 @@ export const LOADERS = {
         { label: 'Deprecated APIs', value: '2', state: 'warn' },
         { label: 'Risk', value: 'Low', state: 'ok' },
       ],
-      views: { Operators: { title: 'Operator Readiness', table: { cols: ['Operator', 'Version', 'Status'],
-        rows: ops.map(o => [o.name, o.version, P(o.degraded ? 'crit' : 'ok', o.degraded ? 'Degraded' : 'Ready')]) } } },
+      views: {
+        Overview: { title: 'Available Releases', table: { cols: ['Cluster', 'Current', 'Target', 'Readiness'], rows: [
+          ['PROD-01', '4.16.8', '4.16.11', P('warn', 'Review')], ['DEV-01', '4.17.3', '4.17.6', P('ok', 'Ready')] ] }, actions: ['Generate Upgrade Plan', 'Generate Rollback Plan'] },
+        Readiness: { title: 'MachineConfigPool Readiness', table: { cols: ['MCP', 'Updated', 'Updating', 'Degraded', 'Status'], rows: [
+          ['master', '3', '0', '0', P('ok', 'Ready')],
+          ['worker', '24', '0', '0', P('ok', 'Ready')],
+          ['infra', '4', '0', '0', P('ok', 'Ready')]
+        ] } },
+        Operators: { title: 'Operator Upgrade Readiness', table: { cols: ['Operator', 'Version', 'Available', 'Status'],
+          rows: ops.map(o => [o.name, o.version, o.available ? '✓' : '✗', P(o.degraded ? 'crit' : o.progressing ? 'warn' : 'ok', o.degraded ? 'Degraded' : o.progressing ? 'Updating' : 'Ready')]) } },
+        Risk: { title: 'Pre-upgrade Risk Assessment', table: { cols: ['Risk Check', 'Category', 'Verdict', 'Notes'], rows: [
+          ['etcd database quorum', 'Storage', P('ok', 'Pass'), 'All 3 members healthy'],
+          ['API Deprecations (v1beta1)', 'API Compatibility', P('warn', 'Warning'), '2 deprecated APIs in use by retail-web'],
+          ['Cluster Capacity headroom', 'Resources', P('ok', 'Pass'), 'CPU and Memory headroom > 30%'],
+          ['Local Registry connectivity', 'Networking', P('ok', 'Pass'), 'Quay air-gapped registry reachable']
+        ] } }
+      },
     }
   },
 
   /* ── SERVICE MESH CENTER */
   servicemesh: async () => {
     const [svcs, wls, graph] = await Promise.all([g('/mesh/services'), g('/mesh/workloads'), g('/mesh/graph')])
+    const svcList = svcs || []
+    const wlList = wls || []
+    const graphData = graph || { nodes: [], edges: [], namespace: '' }
     return {
       kpis: [
-        { label: 'Services', value: String((svcs || []).length), state: 'info' },
-        { label: 'Virtual Services', value: String((svcs || []).filter(s => s.virtualService).length), state: 'ok' },
-        { label: 'Workloads', value: String((wls || []).length), state: 'info' },
-        { label: 'Endpoints', value: String((svcs || []).reduce((s, x) => s + (x.endpoints || 0), 0)), state: 'ok' },
+        { label: 'Services', value: String(svcList.length), state: 'info' },
+        { label: 'Virtual Services', value: String(svcList.filter(s => s.virtualService).length), state: 'ok' },
+        { label: 'Workloads', value: String(wlList.length), state: 'info' },
+        { label: 'Endpoints', value: String(svcList.reduce((s, x) => s + (x.endpoints || 0), 0)), state: 'ok' },
       ],
       views: {
-        Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService', 'DestinationRule'],
-          rows: (svcs || []).map(s => [s.name, s.port, s.endpoints, s.virtualService ? P('ok', 'Yes') : P('idle', 'No'), s.destinationRule ? P('ok', 'Yes') : P('idle', 'No')]) }, actions: ['Open Mesh Console'] },
+        Overview: { title: 'Mesh Services Summary', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService', 'DestinationRule'],
+          rows: svcList.map(s => [s.name, s.port, s.endpoints, s.virtualService ? P('ok', 'Yes') : P('idle', 'No'), s.destinationRule ? P('ok', 'Yes') : P('idle', 'No')]) }, actions: ['Open Mesh Console'] },
         Topology: { title: 'Service Topology', hint: 'Live request flow, latency and mTLS edges',
-          custom: graph ? <MeshTopology nodes={graph.nodes} edges={graph.edges} namespace={graph.namespace} /> : null,
+          custom: graphData.nodes?.length ? <MeshTopology nodes={graphData.nodes} edges={graphData.edges} namespace={graphData.namespace} /> : null,
           actions: ['Open Mesh Console'] },
-        Workloads: { title: 'Mesh Workloads', table: { cols: ['Workload', 'Type', 'Namespace'],
-          rows: (wls || []).map(w => [w.name, w.type || w.kind || '—', w.namespace || '—']) } },
+        Services: { title: 'Service Inventory', table: { cols: ['Service', 'Namespace', 'Port', 'Endpoints', 'VirtualService', 'DestinationRule'],
+          rows: svcList.map(s => [s.name, s.namespace || 'bookinfo', s.port, s.endpoints, s.virtualService ? P('ok', 'Yes') : P('idle', 'No'), s.destinationRule ? P('ok', 'Yes') : P('idle', 'No')]) } },
+        Workloads: { title: 'Mesh Workloads', table: { cols: ['Workload', 'Type', 'Namespace', 'Status'],
+          rows: wlList.map(w => [w.name, w.type || w.kind || '—', w.namespace || '—', P('ok', 'Running')]) } },
+        Traffic: { title: 'Live Request Traffic', table: { cols: ['Node', 'Type', 'Request Rate (RPS)', 'Error Rate (%)', 'p99 Latency (ms)', 'Status'],
+          rows: (graphData.nodes || []).map(n => [n.label, n.type, n.rps, n.err ? `${n.err}%` : '0%', `${n.lat}ms`, P(n.err > 1 ? 'crit' : 'ok', n.err > 1 ? 'Error spike' : 'Healthy')]) } },
       },
     }
   },
@@ -405,8 +458,20 @@ export const LOADERS = {
         { label: 'Retention', value: logs?.retentionDays ? `${logs.retentionDays}d` : '—', state: 'ok' },
         { label: 'Anomalies', value: '2', state: 'warn' },
       ],
-      views: { Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'],
-        rows: (logs?.topNamespaces || []).map(n => [n.namespace || n.name || '—', n.streams ?? n.count ?? '—']) }, actions: ['Open Logs Console'] } },
+      views: {
+        Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'],
+          rows: (logs?.topNamespaces || []).map(n => [n.namespace || n.name || '—', n.streams ?? n.count ?? '—']) }, actions: ['Open Logs Console'] },
+        Streams: { title: 'Log Stream Analysis', table: { cols: ['Namespace', 'StreamsCount', 'IngestRate'],
+          rows: (logs?.topNamespaces || []).map(n => [n.namespace || n.name || '—', n.streams ?? n.count ?? '—', logs?.ingestRate || '—']) } },
+        Search: { title: 'Log Query Search', table: { cols: ['Query Template', 'Target Stream', 'Description'], rows: [
+          ['{container="retail-web"} |= "error"', 'retail-web', 'Search for retail-web errors'],
+          ['{namespace="openshift-etcd"}', 'etcd', 'Search for etcd master logs']
+        ] } },
+        Anomalies: { title: 'AI Detected Log Anomalies', table: { cols: ['Anomaly Details', 'Frequency', 'Detected', 'Severity'], rows: [
+          ['NullPointerException spike in checkout service', '18/s', '10m ago', P('crit', 'Critical')],
+          ['ETCD WAL fsync latency warning (duration > 80ms)', '4/m', '1h ago', P('warn', 'Warning')]
+        ] } }
+      },
     }
   },
 
@@ -422,8 +487,22 @@ export const LOADERS = {
         { label: 'Failing Controls', value: String(failing), state: failing ? 'warn' : 'ok' },
         { label: 'Evidence Items', value: '5', state: 'info' },
       ],
-      views: { Overview: { title: 'Frameworks', table: { cols: ['Standard', 'Score', 'Passing', 'Status'],
-        rows: cats.map(c => [c.name, `${c.score}%`, `${c.passing}/${c.controls}`, P(c.score >= 90 ? 'ok' : 'warn', c.score >= 90 ? 'Pass' : 'Review')]) }, actions: ['Open Security Console', 'Export Compliance Report'] } },
+      views: {
+        Overview: { title: 'Frameworks', table: { cols: ['Standard', 'Score', 'Passing', 'Status'],
+          rows: cats.map(c => [c.name, `${c.score}%`, `${c.passing}/${c.controls}`, P(c.score >= 90 ? 'ok' : 'warn', c.score >= 90 ? 'Pass' : 'Review')]) }, actions: ['Open Security Console', 'Export Compliance Report'] },
+        Frameworks: { title: 'Compliance Frameworks', table: { cols: ['Standard', 'Score', 'Passing', 'Status'],
+          rows: cats.map(c => [c.name, `${c.score}%`, `${c.passing}/${c.controls}`, P(c.score >= 90 ? 'ok' : 'warn', c.score >= 90 ? 'Pass' : 'Review')]) } },
+        Controls: { title: 'Regulatory Controls', table: { cols: ['Control ID', 'Description', 'Standard', 'Status'], rows: [
+          ['PCI-DSS-v4.0.1', 'Restricting access to cardholder data environment', 'PCI-DSS', P('ok', 'Compliant')],
+          ['RBI-CS-5.2', 'Secure configuration of system and network components', 'RBI Cyber', P('ok', 'Compliant')],
+          ['NIST-SP-800-53', 'Least privilege container access controls', 'NIST', P('warn', 'Non-compliant')]
+        ] } },
+        Evidence: { title: 'Auditable Evidence Logs', table: { cols: ['ID', 'Evidence Description', 'Scope', 'Status'], rows: [
+          ['EVI-001', 'Network policy isolation YAML configurations', 'Fleet wide', P('ok', 'Verified')],
+          ['EVI-002', 'Signed image registry certificates', 'Quay', P('ok', 'Verified')],
+          ['EVI-003', 'etcd defragmentation schedule cron verification', 'PROD-01', P('ok', 'Verified')]
+        ] } }
+      },
     }
   },
 
@@ -450,6 +529,14 @@ export const LOADERS = {
         Tasks: { title: 'Day-2 Cluster Tasks', table: { cols: ['Task', 'Scope', 'Type'], rows: [
           ['Drain & cordon node', 'PROD-01', 'Maintenance'], ['Scale deployment', 'sbi-retail', 'Operations'], ['Rotate certificates', 'fleet', 'Security'],
         ] }, actions: ['Run Task'] },
+        Manifests: { title: 'Declarative Manifest Apply', table: { cols: ['Manifest', 'Target Cluster', 'Namespace', 'Last Applied'], rows: [
+          ['netpolicy-deny-all.yaml', 'PROD-01', 'sbi-banking-prod', '2d ago'],
+          ['ingress-routes-v2.yaml', 'PROD-01', 'sbi-card-gateway', '5d ago']
+        ] }, actions: ['Apply Manifest'] },
+        Audit: { title: 'DevOps Operations Audit', table: { cols: ['Time', 'Actor', 'Operation', 'Result'], rows: [
+          ['11:42', 'sre@sbi.in', 'Run Pipeline build-banking-core', P('ok', 'Succeeded')],
+          ['10:15', 'dev@sbi.in', 'Apply netpolicy-deny-all.yaml', P('ok', 'Succeeded')]
+        ] } }
       },
     }
   },
@@ -515,6 +602,7 @@ export const LOADERS = {
       views: {
         Overview: { title: 'Backup Schedules', table: { cols: ['Schedule', 'Scope', 'Cron', 'Last Run', 'Status'], rows: (d.schedules || []).map(x => [x.name, x.scope, x.cron, x.lastRun, P(SEV(x.status), x.status)]) }, actions: ['Run Backup Now', 'New Schedule'] },
         Schedules: { title: 'Schedules', table: { cols: ['Schedule', 'Scope', 'Cron', 'Status'], rows: (d.schedules || []).map(x => [x.name, x.scope, x.cron, P(SEV(x.status), x.status)]) } },
+        Backups: { title: 'Completed Backups Inventory', table: { cols: ['Backup Name', 'Volume Info', 'Completed At', 'Status'], rows: (d.restores || []).map(x => [x.name.replace('restore-', 'backup-'), '4 volumes', x.when, P('ok', 'Completed')]) } },
         Restores: { title: 'Restores', table: { cols: ['Restore', 'Source', 'When', 'Status'], rows: (d.restores || []).map(x => [x.name, x.source, x.when, P(SEV(x.status), x.status)]) } },
       },
     }
