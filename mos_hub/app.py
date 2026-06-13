@@ -542,39 +542,44 @@ async def chatbot(request: Request):
 
 # ============================================================ engine: Grafana
 @app.get("/api/v1/grafana/metrics")
-def grafana_metrics(node: str = "etcd-master-0", range: str = "15m"):
-    return PROVIDER.grafana_metrics(node, range)
+async def grafana_metrics(node: str = "etcd-master-0", range: str = "15m"):
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.grafana_metrics, node, range)
 
 
 @app.get("/api/v1/grafana/dashboards")
-def grafana_dashboards():
-    return PROVIDER.grafana_dashboards()
+async def grafana_dashboards():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.grafana_dashboards)
 
 
 # ============================================================ engine: Service Mesh
 @app.get("/api/v1/mesh/graph")
-def mesh_graph(namespace: str = "bookinfo"):
-    return PROVIDER.mesh_graph(namespace)
+async def mesh_graph(namespace: str = "bookinfo"):
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.mesh_graph, namespace)
 
 
 # ============================================================ engine: Alertmanager
 @app.get("/api/v1/alertmanager/alerts")
-def alertmanager_alerts():
-    # Reuse live alerts; fallback to file-backed alerts
-    live = PROVIDER.live_alerts()
+async def alertmanager_alerts():
+    import asyncio
+    live = await asyncio.to_thread(PROVIDER.live_alerts)
     if live is not None:
         return live
     return load_json(ALERTS_FILE, [])
 
 
 @app.get("/api/v1/alertmanager/groups")
-def alertmanager_groups():
-    return PROVIDER.alertmanager_groups()
+async def alertmanager_groups():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.alertmanager_groups)
 
 
 @app.get("/api/v1/alertmanager/silences")
-def get_silences():
-    return PROVIDER.alertmanager_silences()
+async def get_silences():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.alertmanager_silences)
 
 
 @app.post("/api/v1/alertmanager/silences")
@@ -597,56 +602,66 @@ def delete_silence(silence_id: str):
 
 
 @app.get("/api/v1/alertmanager/receivers")
-def alertmanager_receivers():
-    return PROVIDER.alertmanager_receivers()
+async def alertmanager_receivers():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.alertmanager_receivers)
 
 
 # ============================================================ engine: Prometheus
 @app.get("/api/v1/prometheus/query")
-def prometheus_query(q: str = "up"):
-    return PROVIDER.prometheus_query(q)
+async def prometheus_query(q: str = "up"):
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.prometheus_query, q)
 
 
 @app.get("/api/v1/prometheus/targets")
-def prometheus_targets():
-    return PROVIDER.prometheus_targets()
+async def prometheus_targets():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.prometheus_targets)
 
 
 @app.get("/api/v1/prometheus/rules")
-def prometheus_rules():
-    return PROVIDER.prometheus_rules()
+async def prometheus_rules():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.prometheus_rules)
 
 
 @app.get("/api/v1/prometheus/tsdb")
-def prometheus_tsdb():
-    return PROVIDER.prometheus_tsdb()
+async def prometheus_tsdb():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.prometheus_tsdb)
 
 
 # ============================================================ engine: Loki
 @app.get("/api/v1/loki/labels")
-def loki_labels():
-    return PROVIDER.loki_labels()
+async def loki_labels():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.loki_labels)
 
 
 @app.get("/api/v1/loki/query")
-def loki_query(q: str = '{namespace="openshift-etcd"}', limit: int = 50):
-    return PROVIDER.loki_query(q, limit)
+async def loki_query(q: str = '{namespace="openshift-etcd"}', limit: int = 50):
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.loki_query, q, limit)
 
 
 # ============================================================ engine: ACM
 @app.get("/api/v1/acm/clusters")
-def acm_clusters():
-    return PROVIDER.acm_clusters()
+async def acm_clusters():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.acm_clusters)
 
 
 @app.get("/api/v1/acm/placements")
-def acm_placements():
-    return PROVIDER.acm_placements()
+async def acm_placements():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.acm_placements)
 
 
 @app.get("/api/v1/acm/policies")
-def acm_policies():
-    return PROVIDER.acm_policies()
+async def acm_policies():
+    import asyncio
+    return await asyncio.to_thread(PROVIDER.acm_policies)
 
 
 @app.post("/api/v1/acm/sync")
