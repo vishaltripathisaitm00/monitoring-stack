@@ -134,7 +134,7 @@ export const LOADERS = {
           ['Metrics', `${up}/${(targets || []).length} targets`, P(up === (targets || []).length ? 'ok' : 'warn', 'Scraping')],
           ['Logs', `${logs?.activeStreams ?? '—'} streams`, P('ok', 'Ingesting')],
           ['Dashboards', `${(dashes || []).length} published`, P('ok', 'Available')],
-        ] } },
+        ] }, actions: ['Open Dashboards Console', 'Open Metrics Console'] },
         Metrics: { title: 'Scrape Targets', table: { cols: ['Job', 'Instance', 'Health', 'Last Scrape'],
           rows: (targets || []).map(t => [t.job, t.instance, P(SEV(t.health), t.health), t.lastScrape]) } },
         Logs: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'],
@@ -189,7 +189,7 @@ export const LOADERS = {
       insights: [{ level: 'info', text: `Air-gapped mirror inventory loaded — ${regs.length} registries, ${(d?.idms || []).length} image-digest mirror sets.` }],
       views: {
         Overview: { title: 'Sovereign Registries', table: { cols: ['Registry', 'Endpoint', 'Status'],
-          rows: regs.map(r => [r.name || r.registry || '—', r.endpoint || r.url || '—', P(SEV(r.status || r.health || 'ok'), r.status || r.health || 'Healthy')]) }, actions: ['Force Mirror Sync'] },
+          rows: regs.map(r => [r.name || r.registry || '—', r.endpoint || r.url || '—', P(SEV(r.status || r.health || 'ok'), r.status || r.health || 'Healthy')]) }, actions: ['Open Registry Console', 'Force Mirror Sync'] },
         Replication: { title: 'Image Digest Mirror Sets', table: { cols: ['Source', 'Mirror'],
           rows: (d?.idms || []).map(m => [m.source || '—', (m.mirrors || [m.mirror]).join(', ')]) } },
       },
@@ -406,7 +406,7 @@ export const LOADERS = {
         { label: 'Anomalies', value: '2', state: 'warn' },
       ],
       views: { Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'],
-        rows: (logs?.topNamespaces || []).map(n => [n.namespace || n.name || '—', n.streams ?? n.count ?? '—']) } } },
+        rows: (logs?.topNamespaces || []).map(n => [n.namespace || n.name || '—', n.streams ?? n.count ?? '—']) }, actions: ['Open Logs Console'] } },
     }
   },
 

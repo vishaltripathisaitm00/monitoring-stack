@@ -656,7 +656,7 @@ export function getSpecs() {
     /* ─── SERVICE MESH CENTER */
     servicemesh: {
       title: 'Service Mesh Center', subtitle: 'Traffic, request rates, latency and service dependencies',
-      meta: [{ k: 'Services', v: 'live' }], tabs: ['Overview', 'Services', 'Workloads', 'Traffic'],
+      meta: [{ k: 'Services', v: 'live' }], tabs: ['Overview', 'Topology', 'Services', 'Workloads', 'Traffic'],
       kpis: [{ label: 'Services', value: '—', state: 'info' }, { label: 'Virtual Services', value: '—', state: 'ok' }, { label: 'Workloads', value: '—', state: 'info' }, { label: 'Error Rate', value: '0.8%', state: 'warn' }],
       insights: [{ level: 'warn', text: 'Latency spike on routes matching /api/v1/checkout — 1.8× baseline; inspect the reviews→ratings hop.' }],
       views: { Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService'], rows: [] } } },
