@@ -5,6 +5,7 @@
 import { store } from './store.js'
 import { api } from './api.js'
 import DigitalTwin from './DigitalTwin.jsx'
+import SettingsForm from './SettingsForm.jsx'
 
 const ROLES = ['super-admin', 'platform-admin', 'cluster-admin', 'security-admin', 'sre', 'developer', 'auditor', 'executive', 'viewer']
 const GROUPS_OPT = ['Platform Admins', 'SRE', 'Security', 'Auditors', 'Developers']

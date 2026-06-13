@@ -271,7 +271,13 @@ export default function App() {
   }, [userOpen, notifOpen])
 
   const [backends, setBackends] = useState({})
-  useEffect(() => { if (loggedIn) api('/settings').then(s => setBackends(s.backends || {})).catch(() => {}) }, [loggedIn])
+  useEffect(() => {
+    if (!loggedIn) return
+    const load = () => api('/settings').then(s => setBackends(s.backends || {})).catch(() => {})
+    load()
+    window.addEventListener('moh-settings-updated', load)
+    return () => window.removeEventListener('moh-settings-updated', load)
+  }, [loggedIn])
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(''), 2600) }
 
@@ -290,7 +296,11 @@ export default function App() {
   const saveDrawer = async () => {
     if (!drawer?.save) { setDrawer(null); return }
     setSaving(true)
-    try { await drawer.save(drawer.values); flash(drawer.ok || 'Saved') }
+    try {
+      await drawer.save(drawer.values)
+      flash(drawer.ok || 'Saved')
+      api('/settings').then(s => setBackends(s.backends || {})).catch(() => {})
+    }
     catch { flash('Saved locally') }
     finally { setSaving(false); setDrawer(null) }
   }
@@ -309,11 +319,46 @@ export default function App() {
     }
     if (/edit settings/.test(L)) {
       const s = await api('/settings').catch(() => ({}))
-      return openDrawer({ title: 'Edit Platform Settings', values: { api_url: s.api_url || '', namespaces: s.namespaces || '' },
+      const b = s.backends || {}
+      return openDrawer({
+        title: 'Edit Platform Settings',
+        values: {
+          api_url: s.api_url || '',
+          namespaces: s.namespaces || '',
+          prometheus_url: b.prometheus_url || '',
+          loki_url: b.loki_url || '',
+          alertmanager_url: b.alertmanager_url || '',
+          grafana_url: b.grafana_url || '',
+          kiali_url: b.kiali_url || '',
+          quay_url: b.quay_url || '',
+        },
         fields: [
           { name: 'api_url', label: 'Cluster API URL', placeholder: 'https://api.cluster:6443' },
           { name: 'namespaces', label: 'Monitored Namespaces', type: 'textarea', rows: 3, hint: 'comma-separated' },
-        ], ok: 'Settings saved', save: (v) => post('/settings', v) })
+          { name: 'prometheus_url', label: 'Prometheus URL', placeholder: 'http://localhost:9090' },
+          { name: 'loki_url', label: 'Loki URL', placeholder: 'http://localhost:3100' },
+          { name: 'alertmanager_url', label: 'Alertmanager URL', placeholder: 'http://localhost:9093' },
+          { name: 'grafana_url', label: 'Grafana URL', placeholder: 'http://localhost:3000' },
+          { name: 'kiali_url', label: 'Kiali URL', placeholder: 'http://localhost:20001' },
+          { name: 'quay_url', label: 'Quay Registry URL', placeholder: 'http://localhost:8080' },
+        ],
+        ok: 'Settings saved',
+        save: (v) => {
+          const payload = {
+            api_url: v.api_url,
+            namespaces: v.namespaces,
+            backends: {
+              prometheus_url: v.prometheus_url,
+              loki_url: v.loki_url,
+              alertmanager_url: v.alertmanager_url,
+              grafana_url: v.grafana_url,
+              kiali_url: v.kiali_url,
+              quay_url: v.quay_url,
+            }
+          }
+          return post('/settings', payload)
+        }
+      })
     }
     if (/add connection/.test(L)) {
       return openDrawer({ title: 'Add Cluster Connection', values: { name: '', api_url: '', token: '', tls: 'verify' },
