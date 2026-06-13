@@ -256,6 +256,7 @@ export const CRUD_SPECS = {
         fields: [{ name: 'name', label: 'Name', required: true }, { name: 'scope', label: 'Scope', type: 'select', options: ['read-only', 'clusters:write', 'full'] }, { name: 'expires', label: 'Expires', type: 'date' }] },
       { name: 'Audit', api: 'ops/audit', readOnly: true,
         columns: [{ key: 'time', label: 'Time' }, { key: 'actor', label: 'Actor' }, { key: 'action', label: 'Action' }, { key: 'target', label: 'Target' }, { key: 'result', label: 'Result', badge: true }] },
+      { name: 'Settings', readOnly: true, render: () => <SettingsForm /> },
     ],
   },
 

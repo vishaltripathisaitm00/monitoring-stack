@@ -219,7 +219,7 @@ export function getSpecs() {
       views: {
         Overview: { title: 'Signal Summary', table: { cols: ['Signal', 'Coverage', 'Status'], rows: [
           ['Metrics', '100%', P('ok', 'Healthy')], ['Logs', '100%', P('ok', 'Healthy')], ['Traces', '94%', P('warn', 'Partial')],
-        ] } },
+        ] }, actions: ['Open Dashboards Console', 'Open Metrics Console', 'Open Logs Console'] },
         Metrics: { title: 'Metrics', table: { cols: ['Metric', 'Value', 'Status'], rows: [
           ['API p99', '142ms', P('ok', 'Healthy')], ['etcd fsync', '82ms', P('crit', 'High')],
         ] } },
@@ -376,7 +376,7 @@ export function getSpecs() {
       views: {
         Overview: { title: 'Top Repositories', table: { cols: ['Repository', 'Tags', 'Pulls/24h', 'Status'], rows: [
           ['sbi/banking-core', '48', '1.2k', P('ok', 'Healthy')], ['sbi/card-gateway', '31', '880', P('ok', 'Healthy')],
-        ] }, actions: ['Force Mirror Sync'] },
+        ] }, actions: ['Force Mirror Sync', 'Open Registry Console'] },
         Repositories: { title: 'Repositories', table: { cols: ['Name', 'Visibility', 'Tags', 'Status'], rows: [
           ['sbi/banking-core', 'Private', '48', P('ok', 'Active')], ['sbi/retail-web', 'Private', '22', P('ok', 'Active')],
         ] } },
@@ -659,7 +659,7 @@ export function getSpecs() {
       meta: [{ k: 'Services', v: 'live' }], tabs: ['Overview', 'Topology', 'Services', 'Workloads', 'Traffic'],
       kpis: [{ label: 'Services', value: '—', state: 'info' }, { label: 'Virtual Services', value: '—', state: 'ok' }, { label: 'Workloads', value: '—', state: 'info' }, { label: 'Error Rate', value: '0.8%', state: 'warn' }],
       insights: [{ level: 'warn', text: 'Latency spike on routes matching /api/v1/checkout — 1.8× baseline; inspect the reviews→ratings hop.' }],
-      views: { Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService'], rows: [] } } },
+      views: { Overview: { title: 'Mesh Services', table: { cols: ['Service', 'Port', 'Endpoints', 'VirtualService'], rows: [] }, actions: ['Open Mesh Console'] } },
     },
 
     /* ─── LOGGING CENTER */
@@ -668,7 +668,7 @@ export function getSpecs() {
       meta: [{ k: 'Streams', v: 'live' }], tabs: ['Overview', 'Streams', 'Search', 'Anomalies'],
       kpis: [{ label: 'Active Streams', value: '—', state: 'info' }, { label: 'Ingest Rate', value: '—', state: 'info' }, { label: 'Retention', value: '—', state: 'ok' }, { label: 'Anomalies', value: '2', state: 'warn' }],
       insights: [{ level: 'warn', text: 'Error-log pattern detected in retail-web after the latest deploy — 18 errors/s, 3.2× baseline.' }],
-      views: { Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'], rows: [] } } },
+      views: { Overview: { title: 'Top Log Streams', table: { cols: ['Namespace', 'Streams'], rows: [] }, actions: ['Open Logs Console'] } },
     },
 
     /* ─── TRACING CENTER */
