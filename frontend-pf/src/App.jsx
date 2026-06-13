@@ -236,6 +236,14 @@ export default function App() {
   }, [staticSpec, live])
 
   useEffect(() => { document.documentElement.classList.toggle('pf-v6-theme-dark', theme === 'dark') }, [theme])
+
+  /* URL hash routing — refresh keeps your place, back/forward works, deep links */
+  useEffect(() => { if (location.hash.slice(1) !== view) history.replaceState(null, '', `#${view}`) }, [view])
+  useEffect(() => {
+    const h = () => { const v = location.hash.slice(1) || 'home'; setView(VALID_VIEWS.has(v) ? v : 'home') }
+    window.addEventListener('hashchange', h)
+    return () => window.removeEventListener('hashchange', h)
+  }, [])
   const loadEvents = useCallback(() => api('/events').then(setEvents).catch(() => {}), [])
   useEffect(() => { if (loggedIn) { loadEvents(); const t = setInterval(loadEvents, 20000); return () => clearInterval(t) } }, [loggedIn, loadEvents])
 
@@ -395,11 +403,13 @@ export default function App() {
         </nav>
 
         <main className="coi-main">
-          {view === 'incidents'
-            ? <IncidentCenter key="incidents" onAction={handleAction} flash={flash} />
-            : CRUD_SPECS[view]
-              ? <CrudModule key={view} spec={CRUD_SPECS[view]} />
-              : <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />}
+          <ErrorBoundary resetKey={view}>
+            {view === 'incidents'
+              ? <IncidentCenter key="incidents" onAction={handleAction} flash={flash} />
+              : CRUD_SPECS[view]
+                ? <CrudModule key={view} spec={CRUD_SPECS[view]} />
+                : <Module key={view} spec={spec} live={!!live} loading={loadingLive} onAction={handleAction} />}
+          </ErrorBoundary>
         </main>
 
         {aiOpen && <AiPane spec={CRUD_SPECS[view] || spec} onAction={handleAction} onClose={() => setAiOpen(false)} />}
