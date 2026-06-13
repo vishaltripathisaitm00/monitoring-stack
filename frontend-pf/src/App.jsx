@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, Component } from 'react'
 import { Module, EditDrawer } from './coi.jsx'
 import { CrudModule } from './crud.jsx'
 import { getSpecs } from './moduleSpecs.jsx'
@@ -166,9 +166,38 @@ function LiveConsole({ cfg, onClose }) {
   )
 }
 
+/* ── Error boundary — a broken panel never white-screens the whole app ────── */
+class ErrorBoundary extends Component {
+  constructor(props) { super(props); this.state = { err: null } }
+  static getDerivedStateFromError(err) { return { err } }
+  componentDidUpdate(prev) { if (prev.resetKey !== this.props.resetKey && this.state.err) this.setState({ err: null }) }
+  render() {
+    if (this.state.err) {
+      return (
+        <div style={{ padding: 40 }}>
+          <div style={{ maxWidth: 560, background: 'var(--moh-surface)', border: '1px solid var(--state-crit)', borderRadius: 8, padding: 24 }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--moh-text-heading)', marginBottom: 8 }}>⚠ This panel hit an error</div>
+            <p style={{ fontSize: 13, color: 'var(--moh-text-muted)', margin: '0 0 14px' }}>The rest of the platform is unaffected. Details below — try another center or reload.</p>
+            <pre style={{ fontSize: 12, color: 'var(--state-crit)', background: 'var(--moh-surface-2)', border: '1px solid var(--moh-border)', borderRadius: 6, padding: 12, overflow: 'auto', maxHeight: 180 }}>{String(this.state.err?.stack || this.state.err)}</pre>
+            <button onClick={() => this.setState({ err: null })} style={{ marginTop: 14, fontSize: 13, fontWeight: 700, padding: '8px 16px', borderRadius: 6, background: 'var(--state-info)', border: 'none', color: '#fff', cursor: 'pointer' }}>Retry</button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+/* known view keys (nav + custom) for hash-routing validation */
+const VALID_VIEWS = new Set([...NAV.flatMap(g => g.items.map(i => i[0])), 'incidents'])
+const initialView = () => {
+  const h = (typeof location !== 'undefined' ? location.hash.slice(1) : '') || 'home'
+  return VALID_VIEWS.has(h) ? h : 'home'
+}
+
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(() => localStorage.getItem('moh_logged_in') === 'true')
-  const [view, setView] = useState('home')
+  const [view, setView] = useState(initialView)
   const [theme, setTheme] = useState('dark')
   const [navMode, setNavMode] = useState('auto')   // 'auto' (hover-expand) | 'pinned'
   const [aiOpen, setAiOpen] = useState(true)
