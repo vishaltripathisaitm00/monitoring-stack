@@ -393,29 +393,51 @@ def _http_json(url, headers, body, timeout=30):
         return json.loads(r.read().decode())
 
 
-def ai_chat(prompt, context=""):
-    """Route to Groq (primary, vision.md) → Anthropic → deterministic local synthesis."""
+def ai_chat(prompt, context="", cfg=None):
+    """Route to the configured AI provider (its API key/URL/model) → env keys →
+    deterministic local synthesis. Groq is the default OpenAI-compatible target."""
     sys = ("You are Meghadoot AI, the operations copilot for an air-gapped OpenShift "
            "banking platform. Be concise, technical and action-oriented.")
-    groq = os.environ.get("GROQ_API_KEY", "").strip()
-    anth = os.environ.get("MOH_ANTHROPIC_API_KEY", "").strip()
     user = (context + "\n\n" + prompt).strip()
+    cfg = cfg or {}
+    ckey = (cfg.get("apiKey") or "").strip()
+    cmodel = (cfg.get("model") or "").strip()
+    cbase = (cfg.get("baseUrl") or "").strip().rstrip("/")
+    is_anthropic = "anthropic" in (cfg.get("type", "") + cfg.get("name", "")).lower()
+    groq_env = os.environ.get("GROQ_API_KEY", "").strip()
+    anth_env = os.environ.get("MOH_ANTHROPIC_API_KEY", "").strip()
     try:
-        if groq:
+        # 1) explicitly configured provider
+        if ckey and is_anthropic:
+            d = _http_json("https://api.anthropic.com/v1/messages",
+                           {"x-api-key": ckey, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
+                           {"model": cmodel or "claude-opus-4-8", "max_tokens": 700, "system": sys,
+                            "messages": [{"role": "user", "content": user}]})
+            return {"provider": cfg.get("name", "Anthropic"), "reply": d["content"][0]["text"]}
+        if ckey:  # OpenAI-compatible (Groq, OpenAI, vLLM, Ollama…)
+            base = cbase or "https://api.groq.com/openai/v1"
+            d = _http_json(f"{base}/chat/completions",
+                           {"Authorization": f"Bearer {ckey}", "Content-Type": "application/json"},
+                           {"model": cmodel or "llama-3.3-70b-versatile",
+                            "messages": [{"role": "system", "content": sys}, {"role": "user", "content": user}],
+                            "max_tokens": 700})
+            return {"provider": cfg.get("name", "AI Provider"), "reply": d["choices"][0]["message"]["content"]}
+        # 2) environment keys
+        if groq_env:
             d = _http_json("https://api.groq.com/openai/v1/chat/completions",
-                           {"Authorization": f"Bearer {groq}", "Content-Type": "application/json"},
+                           {"Authorization": f"Bearer {groq_env}", "Content-Type": "application/json"},
                            {"model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
                             "messages": [{"role": "system", "content": sys}, {"role": "user", "content": user}],
                             "max_tokens": 700})
             return {"provider": "Groq", "reply": d["choices"][0]["message"]["content"]}
-        if anth:
+        if anth_env:
             d = _http_json("https://api.anthropic.com/v1/messages",
-                           {"x-api-key": anth, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
+                           {"x-api-key": anth_env, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
                            {"model": os.environ.get("MOH_ANTHROPIC_MODEL", "claude-opus-4-8"),
                             "max_tokens": 700, "system": sys, "messages": [{"role": "user", "content": user}]})
             return {"provider": "Anthropic", "reply": d["content"][0]["text"]}
     except Exception as e:  # noqa: BLE001 — air-gapped fallback below
-        return {"provider": "local", "reply": _local_synth(prompt) + f"\n\n_(external AI unavailable: {e})_"}
+        return {"provider": "local", "reply": _local_synth(prompt) + f"\n\n_(provider error: {e})_"}
     return {"provider": "local", "reply": _local_synth(prompt)}
 
 
