@@ -731,10 +731,14 @@ export function getSpecs() {
     /* ─── INCIDENT CORRELATION (rendered by IncidentCenter, spec is for the AI pane) */
     incidents: {
       title: 'Incident Correlation',
+      tabs: ['Overview'],
       insights: [
         { level: 'crit', text: 'INC-204: etcd fsync latency on PROD-01 master-0 — root cause WAL fsync > 80ms. Runbook etcd-defrag is mapped.' },
         { level: 'info', text: 'Blast radius is contained to PROD-01; DR pair PROD-02 is unaffected.' },
       ],
+      views: {
+        Overview: { title: 'Incident Overview', table: { cols: ['ID', 'Incident', 'Severity'], rows: [['INC-204', 'etcd fsync latency', P('crit', 'Critical')]] } }
+      },
       actions: ['Open Security Console'],
     },
 
