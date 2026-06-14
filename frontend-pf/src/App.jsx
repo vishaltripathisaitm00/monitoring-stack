@@ -288,6 +288,7 @@ export default function App() {
     'logs console': ['loki_url', 'Meghadoot Logs'],
     'metrics console': ['prometheus_url', 'Meghadoot Metrics'],
     'registry console': ['quay_url', 'Meghadoot Registry'],
+    'openshift console': ['openshift_url', 'OpenShift Web Console'],
   }
 
   /* ── editable / actionable workflows wired to the backend ── */
