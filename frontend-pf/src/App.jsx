@@ -336,6 +336,11 @@ export default function App() {
           grafana_url: b.grafana_url || '',
           kiali_url: b.kiali_url || '',
           quay_url: b.quay_url || '',
+          ai_provider_name: s.ai_provider_name || 'Groq',
+          ai_provider_type: s.ai_provider_type || 'Hosted',
+          ai_model: s.ai_model || 'llama-3.3-70b-versatile',
+          ai_api_key: s.ai_api_key || '',
+          ai_base_url: s.ai_base_url || 'https://api.groq.com/openai/v1',
         },
         fields: [
           { name: 'api_url', label: 'Cluster API URL', placeholder: 'https://api.cluster:6443' },
@@ -346,12 +351,22 @@ export default function App() {
           { name: 'grafana_url', label: 'Grafana URL', placeholder: 'http://localhost:3000' },
           { name: 'kiali_url', label: 'Kiali URL', placeholder: 'http://localhost:20001' },
           { name: 'quay_url', label: 'Quay Registry URL', placeholder: 'http://localhost:8080' },
+          { name: 'ai_provider_name', label: 'AI Provider Name', type: 'select', options: ['Groq', 'Anthropic', 'vLLM (in-cluster)', 'Ollama (air-gapped)', 'OpenAI', 'Custom'] },
+          { name: 'ai_provider_type', label: 'Connection Type', type: 'select', options: ['Hosted', 'Self-hosted', 'Local'] },
+          { name: 'ai_model', label: 'Model Name / Tag', placeholder: 'llama-3.3-70b-versatile' },
+          { name: 'ai_api_key', label: 'AI API Key', type: 'password', placeholder: 'gsk_... / sk-ant-...' },
+          { name: 'ai_base_url', label: 'AI Base URL', placeholder: 'https://api.groq.com/openai/v1' }
         ],
         ok: 'Settings saved',
         save: (v) => {
           const payload = {
             api_url: v.api_url,
             namespaces: v.namespaces,
+            ai_provider_name: v.ai_provider_name,
+            ai_provider_type: v.ai_provider_type,
+            ai_model: v.ai_model,
+            ai_api_key: v.ai_api_key,
+            ai_base_url: v.ai_base_url,
             backends: {
               prometheus_url: v.prometheus_url,
               loki_url: v.loki_url,
