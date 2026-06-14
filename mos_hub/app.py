@@ -1258,10 +1258,58 @@ def get_cmdb():
     return {"assets": OPS.list("assets")}
 
 
+@app.get("/api/v1/ai-platform/overview")
+def get_ai_platform_overview():
+    data = _centers.ai_platform()
+    return [{"name": m["name"], "runtime": m["runtime"], "replicas": m["replicas"], "status": m["status"]} for m in data.get("models", [])]
+
+
+@app.get("/api/v1/ai-platform/models")
+def get_ai_platform_models():
+    data = _centers.ai_platform()
+    return [{"name": m["name"], "version": m["version"], "stage": m["stage"], "status": m["status"]} for m in data.get("models", [])]
+
+
+@app.get("/api/v1/ai-platform/serving")
+def get_ai_platform_serving():
+    data = _centers.ai_platform()
+    return [{"endpoint": e["path"], "model": e["model"], "p99": e["p99"], "status": e["status"]} for e in data.get("endpoints", [])]
+
+
+@app.get("/api/v1/ai-platform/gpus")
+def get_ai_platform_gpus():
+    data = _centers.ai_platform()
+    return [{"name": g["name"], "type": g["type"], "util": f"{g['util']}%", "temp": f"{g['temp']}°C", "status": g["status"]} for g in data.get("gpus", [])]
+
+
 @app.post("/api/v1/ai/chat")
 async def ai_chat(request: Request):
     body = await request.json()
-    return _centers.ai_chat(body.get("prompt", ""), body.get("context", ""))
+    
+    # Load settings.json
+    s = load_settings()
+    cfg = {
+        "name": s.get("ai_provider_name") or "Groq",
+        "type": s.get("ai_provider_type") or "Hosted (OpenAI-compatible)",
+        "model": s.get("ai_model") or "llama-3.3-70b-versatile",
+        "apiKey": s.get("ai_api_key") or "",
+        "baseUrl": s.get("ai_base_url") or ""
+    }
+    
+    # If the user configured an active provider in the operable marketplace/AI Providers, override with that
+    provs = OPS.list("aiProviders")
+    active = next((p for p in provs if p.get("status") == "Primary" or p.get("default") == "Yes"), None)
+    if not active and provs:
+        active = provs[0]
+        
+    if active:
+        cfg["name"] = active.get("name") or cfg["name"]
+        cfg["type"] = active.get("type") or cfg["type"]
+        cfg["model"] = active.get("model") or cfg["model"]
+        cfg["apiKey"] = active.get("apiKey") or cfg["apiKey"]
+        cfg["baseUrl"] = active.get("baseUrl") or cfg["baseUrl"]
+        
+    return _centers.ai_chat(body.get("prompt", ""), body.get("context", ""), cfg=cfg)
 
 
 @app.post("/api/v1/twin/sync")
