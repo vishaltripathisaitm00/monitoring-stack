@@ -131,7 +131,8 @@ show_status() {
   
   local names=(
     "MOH backend/app" "Meghadoot Shield" "Meghadoot Fleet" "Meghadoot Grafana" 
-    "Meghadoot Quay" "Meghadoot Kiali" "Meghadoot Perses" "Meghadoot Loki/Tempo" "PatternFly Dev Server"
+    "Meghadoot Quay" "Meghadoot Kiali" "Meghadoot Perses" "Meghadoot Loki/Tempo"
+    "OpenShift Console" "PatternFly Dev Server"
   )
   
   for i in "${!PORTS[@]}"; do
@@ -161,6 +162,7 @@ case "${1:-all}" in
     start_kiali
     start_perses
     start_loki_tempo
+    start_openshift
     start_moh
     cd mos_hub && exec python app.py
     ;;
@@ -180,6 +182,10 @@ case "${1:-all}" in
     start_fleet
     wait
     ;;
+  openshift|ocp)
+    start_openshift
+    wait
+    ;;
   pf-dev)
     free_port 5174
     cd frontend-pf
@@ -193,5 +199,5 @@ case "${1:-all}" in
     show_status
     ;;
   *)
-    echo "unknown command: $1  (use: all | backend | shield | fleet | pf-dev | stop | status)"; exit 1;;
+    echo "unknown command: $1  (use: all | backend | shield | fleet | openshift | pf-dev | stop | status)"; exit 1;;
 esac
