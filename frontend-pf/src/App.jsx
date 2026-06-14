@@ -679,7 +679,7 @@ export default function App() {
         saving={saving} onChange={setField} onSave={saveDrawer} onClose={() => setDrawer(null)} />
 
       {!chatOpen && <button className="moh-fab" aria-label="Ask Meghadoot" title="Ask Meghadoot" onClick={() => setChatOpen(true)}>🤖</button>}
-      <Chatbot open={chatOpen} onClose={() => setChatOpen(false)} />
+      <Chatbot open={chatOpen} onClose={() => setChatOpen(false)} onAction={handleAction} />
 
       {toast && <div style={{ position: 'fixed', bottom: 40, left: '50%', transform: 'translateX(-50%)', background: 'var(--moh-surface)', border: '1px solid var(--moh-border-accent)', color: 'var(--moh-text)', padding: '10px 18px', borderRadius: 8, fontSize: 13, zIndex: 11000, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>{toast}</div>}
     </div>

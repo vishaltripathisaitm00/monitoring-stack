@@ -41,7 +41,7 @@ function BotBody({ r }) {
   return <div>{r.message}</div>
 }
 
-export default function Chatbot({ open, onClose }) {
+export default function Chatbot({ open, onClose, onAction }) {
   const [msgs, setMsgs] = useState([
     { from: 'bot', r: { type: 'text', message: 'Hi — I am the MOH Co-Pilot. Ask about cluster health, alerts, registries, GPU/AI, virtualization, or logs.' } },
   ])
@@ -66,7 +66,10 @@ export default function Chatbot({ open, onClose }) {
     <div className="moh-chat" role="dialog" aria-label="MOH Co-Pilot">
       <div className="moh-chat-head">
         <span><RobotIcon /> &nbsp;Ask Meghadoot</span>
-        <Button variant="plain" aria-label="close chat" onClick={onClose}><TimesIcon /></Button>
+        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <Button variant="plain" aria-label="Configure AI" onClick={() => onAction?.('Configure AI Provider')} title="Configure AI Provider" style={{ padding: '0 4px', fontSize: 16 }}>⚙️</Button>
+          <Button variant="plain" aria-label="close chat" onClick={onClose}><TimesIcon /></Button>
+        </div>
       </div>
       <div className="moh-chat-body">
         {msgs.map((m, i) => (
