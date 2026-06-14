@@ -663,7 +663,7 @@ export function getSpecs() {
       meta: [{ k: 'Nodes', v: 'live' }], tabs: ['Overview', 'Nodes', 'Storage', 'Network'],
       kpis: [{ label: 'Nodes', value: '—', state: 'info' }, { label: 'Ready', value: '—', state: 'ok' }, { label: 'Storage Used', value: '—', state: 'warn' }, { label: 'Network', value: 'OK', state: 'ok' }],
       insights: [{ level: 'info', text: 'Physical and virtual infrastructure inventory federated from the cluster API — read-only and non-intrusive.' }],
-      views: { Overview: { title: 'Nodes', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Status'], rows: [] } } },
+      views: { Overview: { title: 'Nodes', table: { cols: ['Node', 'Role', 'CPU', 'Memory', 'Status'], rows: [] }, actions: ['Open OpenShift Console'] } },
     },
 
     /* ─── CLUSTER CENTER */
