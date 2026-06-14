@@ -323,6 +323,10 @@ def _ops_seed():
             {"id": _uid("nr"), "name": "Warning → Email + Slack", "severity": "Warning", "channels": "Email, Slack", "status": "Enabled"},
             {"id": _uid("nr"), "name": "Info → Slack", "severity": "Info", "channels": "Slack", "status": "Enabled"},
         ],
+        "guardrails": [
+            {"id": _uid("gr"), "policy": "PII redaction", "scope": "All endpoints", "status": "Enforced"},
+            {"id": _uid("gr"), "policy": "Prompt-injection filter", "scope": "All endpoints", "status": "Enforced"},
+        ],
         "audit": [],
     }
 
