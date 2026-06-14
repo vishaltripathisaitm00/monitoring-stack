@@ -15,6 +15,25 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..
 DEPLOYMENTS_DIR = os.path.join(PROJECT_ROOT, "deployments")
 
 
+def fast_walk(directory, max_depth=3, exclude=None):
+    """Walk directories limiting depth and excluding heavy paths for speed."""
+    if not os.path.exists(directory):
+        return
+    directory = directory.rstrip(os.path.sep)
+    num_sep = directory.count(os.path.sep)
+    
+    if exclude is None:
+        exclude = {"node_modules", "dist", "build", ".git", ".venv", "opendatahub-odh-manifests"}
+        
+    for root, dirs, files in os.walk(directory):
+        dirs[:] = [d for d in dirs if d not in exclude]
+        yield root, dirs, files
+        
+        num_sep_this = root.count(os.path.sep)
+        if num_sep + max_depth <= num_sep_this:
+            del dirs[:]
+
+
 def scan_grafana_dashboards():
     """Walk deployments/ to find actual Grafana dashboards."""
     dashboards = []
@@ -23,9 +42,7 @@ def scan_grafana_dashboards():
         return dashboards
 
     count = 0
-    for root, _, files in os.walk(DEPLOYMENTS_DIR):
-        if "node_modules" in root or "dist" in root or "build" in root:
-            continue
+    for root, _, files in fast_walk(DEPLOYMENTS_DIR, max_depth=3):
         for file in files:
             if file.endswith(".json") and ("dashboard" in file.lower() or "dashboards" in file.lower()):
                 file_path = os.path.join(root, file)
@@ -75,9 +92,7 @@ def scan_prometheus_rules():
         return rules
 
     count = 0
-    for root, _, files in os.walk(DEPLOYMENTS_DIR):
-        if "node_modules" in root or "dist" in root or "build" in root:
-            continue
+    for root, _, files in fast_walk(DEPLOYMENTS_DIR, max_depth=3):
         for file in files:
             if file.endswith(".yaml") or file.endswith(".yml"):
                 lower_file = file.lower()
@@ -118,7 +133,7 @@ def scan_prometheus_rules():
                                     if count >= 50:
                                         break
                                 if count >= 50:
-                                    break
+                                        break
                     except Exception:
                         pass
             if count >= 50:
@@ -142,7 +157,7 @@ def scan_acs_policies():
         if not os.path.exists(dir_path):
             continue
             
-        for root, _, files in os.walk(dir_path):
+        for root, _, files in fast_walk(dir_path, max_depth=3):
             for file in files:
                 if file.endswith(".yaml") or file.endswith(".yml"):
                     file_path = os.path.join(root, file)
@@ -197,7 +212,7 @@ def scan_mesh_config():
         return mesh_configs
 
     count = 0
-    for root, _, files in os.walk(istio_dir):
+    for root, _, files in fast_walk(istio_dir, max_depth=3):
         for file in files:
             if file.endswith(".yaml") or file.endswith(".yml"):
                 file_path = os.path.join(root, file)
@@ -244,7 +259,7 @@ def scan_virtual_machines():
     if not os.path.exists(kubevirt_dir):
         return vms
 
-    for root, _, files in os.walk(kubevirt_dir):
+    for root, _, files in fast_walk(kubevirt_dir, max_depth=3):
         for file in files:
             if file.endswith(".yaml") or file.endswith(".yml"):
                 file_path = os.path.join(root, file)
@@ -286,9 +301,9 @@ def scan_ai_models():
         if not os.path.exists(t_dir):
             continue
         files_checked = 0
-        for root, _, files in os.walk(t_dir):
-            if "node_modules" in root or "dist" in root or "build" in root or ".git" in root:
-                continue
+        
+        # OpenDataHub manifests are huge, so walk with max_depth=2 and allow opendatahub-odh-manifests specifically
+        for root, _, files in fast_walk(t_dir, max_depth=2, exclude={"node_modules", "dist", "build", ".git", ".venv"}):
             for file in files:
                 files_checked += 1
                 if files_checked > 200:
@@ -329,7 +344,7 @@ def scan_gitops_apps():
         t_dir = os.path.join(DEPLOYMENTS_DIR, t)
         if not os.path.exists(t_dir):
             continue
-        for root, _, files in os.walk(t_dir):
+        for root, _, files in fast_walk(t_dir, max_depth=3):
             for file in files:
                 if file.endswith(".yaml") or file.endswith(".yml"):
                     file_path = os.path.join(root, file)
@@ -366,7 +381,7 @@ def scan_automation_rules():
         t_dir = os.path.join(DEPLOYMENTS_DIR, t)
         if not os.path.exists(t_dir):
             continue
-        for root, _, files in os.walk(t_dir):
+        for root, _, files in fast_walk(t_dir, max_depth=3):
             for file in files:
                 if file.endswith(".yaml") or file.endswith(".yml"):
                     file_path = os.path.join(root, file)
@@ -403,7 +418,7 @@ def scan_security_findings():
         t_dir = os.path.join(DEPLOYMENTS_DIR, t)
         if not os.path.exists(t_dir):
             continue
-        for root, _, files in os.walk(t_dir):
+        for root, _, files in fast_walk(t_dir, max_depth=3):
             for file in files:
                 if file.endswith(".yaml") or file.endswith(".yml"):
                     file_path = os.path.join(root, file)
@@ -439,7 +454,7 @@ def scan_logging_pipelines():
         t_dir = os.path.join(DEPLOYMENTS_DIR, t)
         if not os.path.exists(t_dir):
             continue
-        for root, _, files in os.walk(t_dir):
+        for root, _, files in fast_walk(t_dir, max_depth=3):
             for file in files:
                 if file.endswith(".yaml") or file.endswith(".yml") or file.endswith(".json") or file.endswith(".conf"):
                     pipelines.append({
@@ -468,7 +483,7 @@ def scan_oci_registries():
     if not os.path.exists(harbor_dir):
         return registries
 
-    for root, _, files in os.walk(harbor_dir):
+    for root, _, files in fast_walk(harbor_dir, max_depth=3):
         for file in files:
             if file.endswith(".yaml") or file.endswith(".yml"):
                 registries.append({
