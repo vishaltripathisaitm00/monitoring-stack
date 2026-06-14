@@ -285,8 +285,14 @@ def scan_ai_models():
         t_dir = os.path.join(DEPLOYMENTS_DIR, t)
         if not os.path.exists(t_dir):
             continue
+        files_checked = 0
         for root, _, files in os.walk(t_dir):
+            if "node_modules" in root or "dist" in root or "build" in root or ".git" in root:
+                continue
             for file in files:
+                files_checked += 1
+                if files_checked > 200:
+                    break
                 if file.endswith(".yaml") or file.endswith(".yml"):
                     file_path = os.path.join(root, file)
                     try:
@@ -304,6 +310,8 @@ def scan_ai_models():
                                     })
                     except Exception:
                         pass
+            if files_checked > 200:
+                break
     return models if models else [
         {"name": "granite-13b-chat", "namespace": "sbi-ai-models", "framework": "vLLM", "gpu": "NVIDIA A100", "status": "Ready"},
         {"name": "llama-3-8b-instruct", "namespace": "sbi-ai-models", "framework": "vLLM", "gpu": "NVIDIA L40S", "status": "Ready"}
