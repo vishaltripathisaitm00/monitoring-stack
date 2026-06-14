@@ -627,30 +627,34 @@ html:not(.pf-v6-theme-dark) .pf-v6-c-nav__link.pf-m-current {
 
 /* Dark glass cards */
 html.pf-v6-theme-dark .pf-v6-c-card {
-  background: #151A21 !important;
-  border: 1px solid #1F2937 !important;
-  box-shadow: none !important;
+  background: rgba(21, 26, 33, 0.75) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35) !important;
 }
 html.pf-v6-theme-dark .pf-v6-c-card:hover {
-  background: #1C2430 !important;
-  border-color: #374151 !important;
-  box-shadow: none !important;
-  transform: none !important;
+  background: rgba(28, 36, 48, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.50) !important;
+  transform: translateY(-2px) !important;
 }
 html.pf-v6-theme-dark .pf-v6-c-card__title,
 html.pf-v6-theme-dark .pf-v6-c-card__header-main { color: #f1f5f9 !important; }
 
 /* Light glass cards */
 html:not(.pf-v6-theme-dark) .pf-v6-c-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E5E7EB !important;
-  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(124, 58, 237, 0.12) !important;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.06) !important;
 }
 html:not(.pf-v6-theme-dark) .pf-v6-c-card:hover {
-  background: #F9FAFB !important;
-  border-color: #D1D5DB !important;
-  box-shadow: none !important;
-  transform: none !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(124, 58, 237, 0.22) !important;
+  box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.12) !important;
+  transform: translateY(-2px) !important;
 }
 html:not(.pf-v6-theme-dark) .pf-v6-c-card__title,
 html:not(.pf-v6-theme-dark) .pf-v6-c-card__header-main { color: #0f0c2e !important; }
@@ -777,32 +781,46 @@ html:not(.pf-v6-theme-dark) textarea:focus {
 /* ═══════════════════════════════════════════════════════════════════════════
    BUTTONS — Liquid Glass primary
    ═══════════════════════════════════════════════════════════════════════════ */
+.pf-v6-c-button {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
 .pf-v6-c-button.pf-m-primary {
   background: #EE0000 !important;
   border: none !important; border-radius: 6px !important;
   color: #fff !important; font-weight: 600 !important;
   box-shadow: 0 1px 2px rgba(238,0,0,0.30) !important;
-  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease) !important;
   font-family: "Red Hat Text", system-ui, sans-serif !important;
 }
 .pf-v6-c-button.pf-m-primary:hover {
   background: #CC0000 !important;
-  box-shadow: 0 2px 6px rgba(238,0,0,0.40) !important;
-  transform: none !important;
+  box-shadow: 0 4px 12px rgba(238,0,0,0.45) !important;
+  transform: translateY(-1px) scale(1.02) !important;
 }
-.pf-v6-c-button.pf-m-primary:active { transform: translateY(0) !important; }
+.pf-v6-c-button.pf-m-primary:active {
+  transform: translateY(1px) scale(0.98) !important;
+}
 .pf-v6-c-button.pf-m-plain { background: transparent !important; }
 
 html.pf-v6-theme-dark .pf-v6-c-button.pf-m-secondary {
   background: rgba(14,18,44,0.55) !important; border: 1px solid rgba(255,255,255,0.12) !important;
   border-radius: 10px !important; color: #c4b5fd !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08) !important;
-  
 }
 html.pf-v6-theme-dark .pf-v6-c-button.pf-m-secondary:hover {
   background: rgba(124,58,237,0.18) !important; border-color: rgba(124,58,237,0.35) !important; color: #fff !important;
+  transform: translateY(-1px) scale(1.02) !important;
 }
-html.pf-v6-theme-dark .pf-v6-c-button.pf-m-tertiary { color: #a78bfa !important; border-color: rgba(124,58,237,0.25) !important; }
+html.pf-v6-theme-dark .pf-v6-c-button.pf-m-secondary:active {
+  transform: translateY(1px) scale(0.98) !important;
+}
+html.pf-v6-theme-dark .pf-v6-c-button.pf-m-tertiary {
+  color: #a78bfa !important;
+  border-color: rgba(124,58,237,0.25) !important;
+}
+html.pf-v6-theme-dark .pf-v6-c-button.pf-m-tertiary:hover {
+  transform: translateY(-1px) scale(1.02) !important;
+}
 html.pf-v6-theme-dark .pf-v6-c-button.pf-m-link { color: #c4b5fd !important; }
 html.pf-v6-theme-dark .pf-v6-c-button.pf-m-warning {
   background: linear-gradient(135deg, #f59e0b, #d97706) !important;
