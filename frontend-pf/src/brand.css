@@ -450,17 +450,21 @@ html:not(.pf-v6-theme-dark) body::before {
 }
 
 html.pf-v6-theme-dark .moh-masthead {
-  background: #1e2022 !important;
-  border-bottom: 1px solid #2e3135 !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.45) !important;
+  background: rgba(22, 22, 26, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3) !important;
 }
 html.pf-v6-theme-dark .moh-masthead::after {
   display: none !important;
 }
 html:not(.pf-v6-theme-dark) .moh-masthead {
-  background: #ffffff !important;
-  border-bottom: 1px solid #dadce0 !important;
-  box-shadow: 0 1px 2px rgba(60,64,67,0.20) !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03) !important;
 }
 html:not(.pf-v6-theme-dark) .moh-masthead::after {
   display: none !important;
@@ -537,13 +541,17 @@ html:not(.pf-v6-theme-dark) .moh-icon-btn:hover { color: #1e1b4b !important; bac
 
 html.pf-v6-theme-dark .pf-v6-c-page__sidebar,
 html.pf-v6-theme-dark .pf-v6-c-page__sidebar-body {
-  background: #1e2022 !important;
-  border-right: 1px solid #2e3135 !important;
+  background: rgba(22, 22, 26, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 html:not(.pf-v6-theme-dark) .pf-v6-c-page__sidebar,
 html:not(.pf-v6-theme-dark) .pf-v6-c-page__sidebar-body {
-  background: #ffffff !important;
-  border-right: 1px solid #dadce0 !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
 .pf-v6-c-nav, .pf-v6-c-nav__list { background: transparent !important; }
 
