@@ -14,7 +14,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
 # Ports used by MOH and its mock/federated services
-PORTS=(8080 8081 8082 3000 3001 3002 3003 3004 5174)
+PORTS=(8080 8081 8082 3000 3001 3002 3003 3004 3005 5174)
 
 # ── release a port: kill whatever is listening, then wait until free ─────────
 free_port() {
@@ -98,6 +98,12 @@ start_loki_tempo() {
   free_port 3004
   echo "Meghadoot Loki/Tempo    -> http://localhost:3004  (log: /tmp/moh_loki_tempo.log)"
   python "$ROOT/deployments/loki_tempo_server.py" &> /tmp/moh_loki_tempo.log &
+}
+
+start_openshift() {
+  free_port 3005
+  echo "OpenShift Web Console   -> http://localhost:3005  (log: /tmp/moh_openshift.log)"
+  python "$ROOT/deployments/openshift_server.py" &> /tmp/moh_openshift.log &
 }
 
 start_moh() {
