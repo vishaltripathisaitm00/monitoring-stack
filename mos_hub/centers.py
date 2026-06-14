@@ -258,7 +258,7 @@ class IamStore:
 # ════════════════════════════════════════════════════════ Ops store (generic CRUD)
 OPS_COLLECTIONS = ("connections", "integrations", "pipelines", "runbooks", "tenants",
                    "gitopsApps", "policies", "aiProviders", "knowledge", "assets",
-                   "notifRules", "audit")
+                   "notifRules", "audit", "guardrails")
 
 
 def _ops_seed():

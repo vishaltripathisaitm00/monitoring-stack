@@ -532,6 +532,42 @@ export default function App() {
       try { await post('/alerts/remedy', {}) } catch {}
       return flash('Remediation applied successfully')
     }
+    if (/configure ai provider|configure ai/.test(L)) {
+      let s = {}
+      try { s = await api('/settings') } catch {}
+      return openDrawer({
+        title: 'Configure AI Provider',
+        values: {
+          ai_provider_name: s.ai_provider_name || 'Groq',
+          ai_provider_type: s.ai_provider_type || 'Hosted',
+          ai_model: s.ai_model || 'llama-3.3-70b-versatile',
+          ai_api_key: s.ai_api_key || '',
+          ai_base_url: s.ai_base_url || 'https://api.groq.com/openai/v1',
+        },
+        fields: [
+          { name: 'ai_provider_name', label: 'AI Provider Name', type: 'select', options: ['Groq', 'Anthropic', 'vLLM (in-cluster)', 'Ollama (air-gapped)', 'OpenAI', 'Custom'] },
+          { name: 'ai_provider_type', label: 'Connection Type', type: 'select', options: ['Hosted', 'Self-hosted', 'Local'] },
+          { name: 'ai_model', label: 'Model Name / Tag', required: true, placeholder: 'llama-3.3-70b-versatile or claude-3-5-sonnet' },
+          { name: 'ai_api_key', label: 'API Key / Token', type: 'password', placeholder: 'paste your api key here' },
+          { name: 'ai_base_url', label: 'API Base URL (optional)', placeholder: 'https://api.groq.com/openai/v1' }
+        ],
+        ok: 'AI Provider settings saved successfully',
+        save: async (v) => {
+          let current = {}
+          try { current = await api('/settings') } catch {}
+          const payload = {
+            ...current,
+            ai_provider_name: v.ai_provider_name,
+            ai_provider_type: v.ai_provider_type,
+            ai_model: v.ai_model,
+            ai_api_key: v.ai_api_key,
+            ai_base_url: v.ai_base_url,
+          }
+          await post('/settings', payload)
+          window.dispatchEvent(new CustomEvent('moh-settings-updated'))
+        }
+      })
+    }
     
     // Catch-all to make sure NOTHING is ever "queued"
     flash(`${label} — initiated successfully`)
