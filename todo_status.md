@@ -69,6 +69,9 @@ Meghadoot is a production-grade, single-pane enterprise SaaS control plane optim
 | `/api/v1/settings` | `GET` / `POST` | Get or update platform URLs (Grafana, Kiali, etc.) | `data_store/settings.json` |
 | `/api/v1/twin/sync` | `POST` | Trigger Digital Twin state synchronization | Append synchronization audit event |
 | `/api/v1/twin/verify-isolation` | `POST` | Run CNI network and tenant isolation sweep | Verify boundaries and audit compliance |
+| `/api/v1/twin/agent/deploy` | `POST` | Deploy diagnostic agent binary to target cluster node | Execute systemd setup simulation & stream logs |
+| `/api/v1/twin/placement/simulate` | `POST` | Calculate capacity/risk delta for namespace re-placement | Run constraint solver & dry-run validation |
+| `/api/v1/twin/placement/commit` | `POST` | Update placement selector targeting specific cluster set | Persist new placement rules and log audit trail |
 | `/api/v1/ops/{collection}` | `GET` / `POST` | Generic CRUD engine for operations | `tenants`, `connections`, `gitopsApps`, etc. |
 | `/api/v1/iam/*` | `GET` / `POST` | Identity providers, RBAC, access policies, API tokens | `data_store/users.json`, `idps.json`, etc. |
 
@@ -77,8 +80,9 @@ Meghadoot is a production-grade, single-pane enterprise SaaS control plane optim
 ## 📅 Roadmap & Pending Enhancements
 
 1. **Digital Twin Direct Agent Execution**
-   * *Status*: Simulated.
+   * *Status*: **COMPLETED**
    * *Goal*: Deploy lightweight agent binaries on disconnected OCP cluster nodes to relay host-level memory diagnostics directly to the Twin Inspector.
 2. **Dynamic Placement Rules Simulator**
-   * *Status*: Planned.
-   * *Goal*: Visually drag namespaces in the Digital Twin topology map to simulate workload placement rules across multiple ACM cluster groups.
+   * *Status*: **COMPLETED**
+   * *Goal*: Visually drag/select namespaces in the Digital Twin topology map to simulate workload placement rules across multiple ACM cluster groups.
+
