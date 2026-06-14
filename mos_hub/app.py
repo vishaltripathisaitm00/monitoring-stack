@@ -1352,6 +1352,104 @@ async def twin_verify_isolation():
     }
 
 
+# Store active agents in memory to simulate persistence during runtime
+_active_twin_agents = set()
+
+@app.post("/api/v1/twin/agent/deploy")
+async def twin_agent_deploy(body: dict):
+    cluster = body.get("cluster", "PROD-01")
+    node = body.get("node", "worker-0")
+    key = f"{cluster}:{node}"
+    _active_twin_agents.add(key)
+    
+    append_event({
+        "id": f"ev-{int(datetime.now().timestamp())}",
+        "title": "Agent Binary Deployed",
+        "type": "Info",
+        "target": "operations",
+        "message": f"Meghadoot telemetry agent successfully deployed on {cluster}/{node} for live diagnostic relay.",
+        "timestamp": now_str(),
+        "read": False
+    })
+    
+    return {
+        "status": "success",
+        "logs": [
+            f"Connecting to host {node}.{cluster.lower()}.sbi.local...",
+            "Downloading agent binary: curl -s -L http://meop-hub.local/bin/meop-agent-linux-amd64 -o /usr/local/bin/meop-agent",
+            "Setting executable permissions: chmod +x /usr/local/bin/meop-agent",
+            "Registering systemd unit: systemctl enable --now meop-agent",
+            "Establishing mutual TLS connection with Meghadoot Gateway (twin-gateway.sbi.local)...",
+            "Handshake successful. Streaming host metrics at 5-second intervals.",
+            f"Agent for {cluster}/{node} is now ACTIVE and reporting."
+        ]
+    }
+
+
+@app.post("/api/v1/twin/placement/simulate")
+async def twin_placement_simulate(body: dict):
+    namespace = body.get("namespace", "sbi-banking-prod")
+    target_cluster = body.get("targetCluster", "PROD-02")
+    
+    # Calculate mock metrics based on target cluster name
+    is_hot = target_cluster == "PROD-02"
+    cpu_before = 68 if target_cluster == "PROD-02" else 12
+    mem_before = 59 if target_cluster == "PROD-02" else 15
+    
+    cpu_after = cpu_before + 18
+    mem_after = mem_before + 22
+    
+    risk_score = 88 if is_hot else 96
+    warnings = []
+    if cpu_after > 80:
+        warnings.append(f"Capacity warning: CPU load on {target_cluster} will rise to {cpu_after}%, exceeding the 80% safety threshold.")
+    if mem_after > 80:
+        warnings.append(f"Capacity warning: Memory utilization on {target_cluster} will rise to {mem_after}%, exceeding the 80% safety threshold.")
+        
+    rollback_plan = f"oc label namespace {namespace} purpose=banking environment=production --overwrite"
+    
+    return {
+        "status": "success",
+        "cpuBefore": f"{cpu_before}%",
+        "cpuAfter": f"{cpu_after}%",
+        "memBefore": f"{mem_before}%",
+        "memAfter": f"{mem_after}%",
+        "warnings": warnings,
+        "rollbackPlan": rollback_plan,
+        "riskScore": risk_score,
+        "verdict": "WARNING" if warnings else "SAFE"
+    }
+
+
+@app.post("/api/v1/twin/placement/commit")
+async def twin_placement_commit(body: dict):
+    namespace = body.get("namespace", "sbi-banking-prod")
+    target_cluster = body.get("targetCluster", "PROD-02")
+    
+    append_event({
+        "id": f"ev-{int(datetime.now().timestamp())}",
+        "title": "ACM Placement Updated",
+        "type": "Info",
+        "target": "governance",
+        "message": f"Updated ACM Placement Rule for {namespace} targeting cluster {target_cluster}.",
+        "timestamp": now_str(),
+        "read": False
+    })
+    
+    # Also log to ops audit database
+    append_audit({
+        "timestamp": now_str(),
+        "action": "UPDATE_PLACEMENT_RULE",
+        "user": "admin",
+        "detail": f"Shifted namespace {namespace} placement selector targeting cluster {target_cluster}."
+    })
+    
+    return {
+        "status": "success",
+        "message": f"ACM Placement Rule committed successfully. Pod migration initiated for namespace {namespace}."
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
