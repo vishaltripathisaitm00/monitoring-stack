@@ -379,4 +379,51 @@ export const CRUD_SPECS = {
         columns: [{ key: 'name', label: 'Channel' }, { key: 'category', label: 'Category' }, { key: 'target', label: 'Target' }, { key: 'status', label: 'Status', badge: true }] },
     ],
   },
+  'ai-platform': {
+    title: 'AI Platform', subtitle: 'Models, serving, GPUs and inference',
+    meta: [{ k: 'GPUs', v: '8' }], backend: true,
+    kpisLoad: async () => {
+      const provs = await iget('ops/aiProviders')
+      return [
+        { label: 'Served Models', value: '12', state: 'ok' },
+        { label: 'GPU Utilisation', value: '84%', state: 'warn' },
+        { label: 'AI Providers', value: String(provs.length), state: 'ok' },
+        { label: 'Avg GPU Temp', value: '62°C', state: 'ok' },
+      ]
+    },
+    insights: [
+      { level: 'info', text: 'vLLM replica auto-scaled to meet checkout-assist demand; latency within target.' },
+      { level: 'warn', text: 'GPU node gpu-2 at 88% sustained — consider rebalancing inference pods.' },
+    ],
+    tabs: [
+      { name: 'Overview', readOnly: true, api: 'ai-platform/overview',
+        columns: [{ key: 'name', label: 'Model' }, { key: 'runtime', label: 'Runtime' }, { key: 'replicas', label: 'Replicas' }, { key: 'status', label: 'Status', badge: true }] },
+      { name: 'Models', readOnly: true, api: 'ai-platform/models',
+        columns: [{ key: 'name', label: 'Model' }, { key: 'version', label: 'Version' }, { key: 'stage', label: 'Stage' }, { key: 'status', label: 'Status', badge: true }] },
+      { name: 'Serving', readOnly: true, api: 'ai-platform/serving',
+        columns: [{ key: 'endpoint', label: 'Endpoint' }, { key: 'model', label: 'Model' }, { key: 'p99', label: 'p99' }, { key: 'status', label: 'Status', badge: true }] },
+      { name: 'GPUs', readOnly: true, api: 'ai-platform/gpus',
+        columns: [{ key: 'name', label: 'GPU' }, { key: 'type', label: 'Type' }, { key: 'util', label: 'Util' }, { key: 'temp', label: 'Temp' }, { key: 'status', label: 'Status', badge: true }] },
+      { name: 'Providers', api: 'ops/aiProviders', singular: 'Provider',
+        columns: [{ key: 'name', label: 'Provider' }, { key: 'type', label: 'Type' }, { key: 'model', label: 'Model' }, { key: 'keySet', label: 'API Key', render: (v, r) => (r.apiKey ? '🔑 set' : '—') }, { key: 'status', label: 'Status', badge: true }, { key: 'default', label: 'Default' }],
+        defaults: { type: 'Hosted (OpenAI-compatible)', status: 'Connected', default: 'No' },
+        fields: [
+          { name: 'name', label: 'Provider Name', required: true, placeholder: 'Groq / Anthropic / OpenAI / Ollama / vLLM' },
+          { name: 'type', label: 'Type', type: 'select', options: ['Hosted (OpenAI-compatible)', 'Hosted (Anthropic)', 'Self-hosted', 'Local'] },
+          { name: 'baseUrl', label: 'Base URL / Endpoint', placeholder: 'https://api.groq.com/openai/v1' },
+          { name: 'apiKey', label: 'API Key', type: 'password', placeholder: 'gsk_… / sk-ant-… (stored encrypted; leave blank to keep)' },
+          { name: 'model', label: 'Model', placeholder: 'llama-3.3-70b-versatile', hint: 'The model id sent to the provider' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Primary', 'Connected', 'Disabled'] },
+          { name: 'default', label: 'Default for AI features', type: 'select', options: ['Yes', 'No'] },
+        ] },
+      { name: 'Guardrails', api: 'ops/guardrails', singular: 'Policy',
+        columns: [{ key: 'policy', label: 'Policy' }, { key: 'scope', label: 'Scope' }, { key: 'status', label: 'Status', badge: true }],
+        defaults: { status: 'Enforced' },
+        fields: [
+          { name: 'policy', label: 'Policy Name', required: true },
+          { name: 'scope', label: 'Scope' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Enforced', 'Disabled'] }
+        ] },
+    ]
+  }
 }

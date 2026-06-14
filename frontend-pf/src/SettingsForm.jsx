@@ -13,7 +13,12 @@ export default function SettingsForm() {
     alertmanager_url: '',
     grafana_url: '',
     kiali_url: '',
-    quay_url: ''
+    quay_url: '',
+    ai_provider_name: 'Groq',
+    ai_provider_type: 'Hosted',
+    ai_model: 'llama-3.3-70b-versatile',
+    ai_api_key: '',
+    ai_base_url: 'https://api.groq.com/openai/v1'
   })
 
   useEffect(() => {
@@ -28,7 +33,12 @@ export default function SettingsForm() {
           alertmanager_url: b.alertmanager_url || '',
           grafana_url: b.grafana_url || '',
           kiali_url: b.kiali_url || '',
-          quay_url: b.quay_url || ''
+          quay_url: b.quay_url || '',
+          ai_provider_name: s.ai_provider_name || 'Groq',
+          ai_provider_type: s.ai_provider_type || 'Hosted',
+          ai_model: s.ai_model || 'llama-3.3-70b-versatile',
+          ai_api_key: s.ai_api_key || '',
+          ai_base_url: s.ai_base_url || 'https://api.groq.com/openai/v1'
         })
       })
       .catch(err => console.error(err))
@@ -47,6 +57,11 @@ export default function SettingsForm() {
       const payload = {
         api_url: values.api_url,
         namespaces: values.namespaces,
+        ai_provider_name: values.ai_provider_name,
+        ai_provider_type: values.ai_provider_type,
+        ai_model: values.ai_model,
+        ai_api_key: values.ai_api_key,
+        ai_base_url: values.ai_base_url,
         backends: {
           prometheus_url: values.prometheus_url,
           loki_url: values.loki_url,
@@ -79,7 +94,14 @@ export default function SettingsForm() {
     { name: 'alertmanager_url', label: 'Alertmanager URL', placeholder: 'http://localhost:9093', section: 'Observability' },
     { name: 'grafana_url', label: 'Grafana URL', placeholder: 'http://localhost:3000', section: 'Observability' },
     { name: 'kiali_url', label: 'Kiali URL', placeholder: 'http://localhost:20001', section: 'Service Mesh' },
-    { name: 'quay_url', label: 'Quay Registry URL', placeholder: 'http://localhost:8080', section: 'Registry' }
+    { name: 'quay_url', label: 'Quay Registry URL', placeholder: 'http://localhost:8080', section: 'Registry' },
+    
+    // AI Copilot Section
+    { name: 'ai_provider_name', label: 'AI Provider Name', type: 'select', options: ['Groq', 'Anthropic', 'vLLM (in-cluster)', 'Ollama (air-gapped)', 'OpenAI', 'Custom'], section: 'AI Copilot' },
+    { name: 'ai_provider_type', label: 'Connection Type', type: 'select', options: ['Hosted', 'Self-hosted', 'Local'], section: 'AI Copilot' },
+    { name: 'ai_model', label: 'Model Name / Tag', placeholder: 'llama-3.3-70b-versatile', section: 'AI Copilot' },
+    { name: 'ai_api_key', label: 'API Key / Token', type: 'password', placeholder: 'gsk_... / sk-ant-... (redacted on save)', section: 'AI Copilot' },
+    { name: 'ai_base_url', label: 'API Base URL (optional)', placeholder: 'https://api.groq.com/openai/v1', section: 'AI Copilot' }
   ]
 
   const renderSection = (title, items) => (
@@ -108,9 +130,27 @@ export default function SettingsForm() {
                   resize: 'vertical'
                 }}
               />
+            ) : f.type === 'select' ? (
+              <select
+                value={values[f.name]}
+                onChange={e => handleChange(f.name, e.target.value)}
+                style={{
+                  background: 'var(--moh-input-bg)',
+                  border: '1px solid var(--moh-input-border)',
+                  borderRadius: 6,
+                  color: 'var(--moh-text)',
+                  padding: '8px 12px',
+                  fontSize: 13,
+                  cursor: 'pointer'
+                }}
+              >
+                {f.options.map(opt => (
+                  <option key={opt} value={opt} style={{ background: 'var(--moh-surface-2)' }}>{opt}</option>
+                ))}
+              </select>
             ) : (
               <input
-                type="text"
+                type={f.type === 'password' ? 'password' : 'text'}
                 value={values[f.name]}
                 onChange={e => handleChange(f.name, e.target.value)}
                 placeholder={f.placeholder}
@@ -130,7 +170,7 @@ export default function SettingsForm() {
     </div>
   )
 
-  const sections = ['Core', 'Observability', 'Service Mesh', 'Registry']
+  const sections = ['Core', 'Observability', 'Service Mesh', 'Registry', 'AI Copilot']
 
   return (
     <form onSubmit={handleSave} style={{ background: 'var(--moh-surface)', border: '1px solid var(--moh-border)', borderRadius: 8, padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
