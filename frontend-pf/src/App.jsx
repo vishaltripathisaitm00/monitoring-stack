@@ -198,7 +198,7 @@ const initialView = () => {
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(() => localStorage.getItem('moh_logged_in') === 'true')
   const [view, setView] = useState(initialView)
-  const [theme, setTheme] = useState('dark')
+  const [theme, setTheme] = useState('light')
   const [navMode, setNavMode] = useState('auto')   // 'auto' (hover-expand) | 'pinned'
   const [aiOpen, setAiOpen] = useState(true)
   const [cmdkOpen, setCmdkOpen] = useState(false)
